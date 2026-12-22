@@ -8,6 +8,7 @@ import {
   OnInit,
   Renderer2,
   ViewChild,
+  inject,
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -27,8 +28,9 @@ import {
   SecurityService,
 } from '@app/core/services';
 import { isCommonErrorShow } from '@environments/environment';
+import { TranslocoService } from '@app/core/i18n';
 declare var $: any;
-import { Subscription } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 @Component({
   selector: 'app-appuserrole',
@@ -47,7 +49,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
   public isDelete = false;
 
   // Page display prevention Message
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   //Pagination
   public totalRows: number = 0;
@@ -67,8 +69,9 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
   public error_message: any;
   private subscription: Subscription = new Subscription();
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
-  deleteConfirmationMessage =
-    MessageConstants.APP_USER_ROLE_DELETE_CONFIRMATION_MSG;
+  private transloco = inject(TranslocoService);
+  /** translation key, shown through the transloco pipe */
+  deleteConfirmationMessage = 'security.role.deleteConfirm';
   private itemIdToDelete: string | null = null;
   constructor(
     @Inject(DOCUMENT) private document: Document,
@@ -91,7 +94,10 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.titleService.setTitle(MessageConstants.APP_USER_ROLE_TITLE);
+    this.transloco
+      .load(`security/${this.transloco.getActiveLang()}`)
+      .pipe(take(1))
+      .subscribe(() => this.titleService.setTitle(this.transloco.translate('security.role.pageTitle')));
     this.createForm();
     this.getAllAppUserRolesPagination(this.currentPage, this.pageSize);
   }
@@ -117,6 +123,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
         '',
         [Validators.required, CustomValidators.englishText(1, 50)],
       ], // English text validator
+      RoleNameAr: ['', [Validators.maxLength(50)]], // optional Arabic name (D4)
       Description: [
         '',
         [Validators.required, CustomValidators.englishText(1, 100)],
@@ -141,7 +148,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
             this.updatePageIndices();
           } else {
             this.notifyService.showError(
-              MessageConstants.APP_USER_ROLE_NOT_FOUND_MEG,
+              'security.role.notFound',
               MessageConstants.GENERAL_ERROR_TITLE
             );
             return;
@@ -152,7 +159,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
           this.error_message = error.error;
           this.notifyService.showError(
             isCommonErrorShow
-              ? MessageConstants.INTERNAL_ERROR_MEG
+              ? 'common.toast.internalError'
               : this.error_message,
             MessageConstants.GENERAL_ERROR_TITLE
           );
@@ -190,7 +197,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
   // CREATE UPDATE & DELETE
   // ===============================================================================================================
   createUpdateAppUserRole(appUserRole): void {
-    let roleRequest: RoleSaveUpdateRequest = new RoleSaveUpdateRequest();
+    let roleRequest: RoleSaveUpdateRequest & { RoleNameAr?: string } = new RoleSaveUpdateRequest();
     this.loadingService.setLoading(true);
     if (this.appUserRoleForm.invalid) {
       this.loadingService.setLoading(false);
@@ -201,6 +208,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
       roleRequest.ActionName = 'Save';
       roleRequest.Id = null;
       roleRequest.RoleName = appUserRole['RoleName'];
+      roleRequest.RoleNameAr = appUserRole['RoleNameAr'] || null;
       roleRequest.Description = appUserRole['Description'];
       roleRequest.CreateUpdateBy = appUserRole['CreateUpdateBy'];
       roleRequest.IsActive = appUserRole['IsActive'];
@@ -208,6 +216,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
       roleRequest.ActionName = 'Update';
       roleRequest.Id = appUserRole['Id'];
       roleRequest.RoleName = appUserRole['RoleName'];
+      roleRequest.RoleNameAr = appUserRole['RoleNameAr'] || null;
       roleRequest.Description = appUserRole['Description'];
       roleRequest.CreateUpdateBy = appUserRole['CreateUpdateBy'];
       roleRequest.IsActive = appUserRole['IsActive'];
@@ -218,14 +227,14 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadingService.setLoading(false);
         if (response.Success) {
           this.notifyService.showSuccess(
-            response.Message,
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE
           );
           this.getAllAppUserRolesPagination(this.currentPage, this.pageSize);
           this.resetForm();
         } else {
           this.notifyService.showError(
-            response.Message,
+            this.notifyService.apiMessage(response),
             MessageConstants.GENERAL_ERROR_TITLE
           );
         }
@@ -235,7 +244,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
         this.error_message = error.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE
         );
@@ -249,13 +258,14 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
       this.appUserRoleForm.patchValue({
         Id: role.Id,
         RoleName: role.RoleName,
+        RoleNameAr: (role as AppUserRoleResponse & { RoleNameAr?: string }).RoleNameAr ?? '',
         Description: role.Description,
         CreateUpdateBy: this.appUserProfileId,
         IsActive: role.IsActive,
       });
     } else {
       this.notifyService.showError(
-        MessageConstants.APP_USER_ROLE_NOT_FOUND_TO_UPDATE_MEG,
+        'security.role.notFoundToUpdate',
         MessageConstants.GENERAL_ERROR_TITLE
       );
     }
@@ -276,13 +286,13 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadingService.setLoading(false);
         if (response.Success) {
           this.notifyService.showSuccess(
-            response.Message,
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE
           );
           this.getAllAppUserRolesPagination(this.currentPage, this.pageSize);
         } else {
           this.notifyService.showError(
-            response.Message,
+            this.notifyService.apiMessage(response),
             MessageConstants.GENERAL_ERROR_TITLE
           );
         }
@@ -292,7 +302,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
         this.error_message = error.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE
         );
@@ -309,6 +319,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
     this.appUserRoleForm.reset({
       Id: null,
       RoleName: '',
+      RoleNameAr: '',
       Description: '',
       CreateUpdateBy: this.appUserProfileId,
       IsActive: true,

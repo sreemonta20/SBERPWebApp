@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -16,6 +16,10 @@ import { Branch, Company, BranchRequest } from '@app/core/interface/common';
 import { isCommonErrorShow } from '@environments/environment';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+
+/** Arabic twin (contract §3) until the shared Branch interfaces carry it. */
+type BranchLoc = Branch & { nameAr?: string };
 
 @Component({
   selector: 'app-branch',
@@ -30,7 +34,7 @@ export class BranchComponent implements OnInit {
   public isCreate = false;
   public isUpdate = false;
   public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
   public isEdit: boolean = false;
@@ -53,6 +57,7 @@ export class BranchComponent implements OnInit {
   public error_message: any;
 
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -86,7 +91,8 @@ export class BranchComponent implements OnInit {
       id: [null],
       companyId: [null, Validators.required],
       branchCode: ['', Validators.required],
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.maxLength(200)]],
+      nameAr: ['', Validators.maxLength(200)],
       address: [''],
       city: [''],
       country: [''],
@@ -141,7 +147,7 @@ export class BranchComponent implements OnInit {
         this.loadingService.setLoading(false);
         this.error_message = error?.error;
         this.notifyService.showError(
-          isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message,
+          isCommonErrorShow ? 'common.toast.internalError' : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
       },
@@ -156,6 +162,7 @@ export class BranchComponent implements OnInit {
       companyId: this.companies[0]?.id ?? null,
       branchCode: '',
       name: '',
+      nameAr: '',
       address: '',
       city: '',
       country: '',
@@ -168,7 +175,7 @@ export class BranchComponent implements OnInit {
     this.viewMode = 'form';
   }
 
-  editBranch(b: Branch): void {
+  editBranch(b: BranchLoc): void {
     if (!this.isUpdate) return;
     this.isEdit = true;
     this.branchForm.patchValue({
@@ -176,6 +183,7 @@ export class BranchComponent implements OnInit {
       companyId: b.companyId,
       branchCode: b.branchCode,
       name: b.name,
+      nameAr: b.nameAr ?? '',
       address: b.address ?? '',
       city: b.city ?? '',
       country: b.country ?? '',
@@ -197,19 +205,20 @@ export class BranchComponent implements OnInit {
     if (this.branchForm.invalid) {
       this.branchForm.markAllAsTouched();
       this.notifyService.showWarning(
-        'Please fill the required fields',
+        'validation.formInvalid',
         MessageConstants.GENERAL_WARNING_TITLE,
       );
       return;
     }
 
     const formValue = this.branchForm.value;
-    const request: BranchRequest = {
+    const request: BranchRequest & { nameAr?: string } = {
       actionName: this.isEdit ? 'Update' : 'Save',
       id: formValue.id || undefined,
       companyId: formValue.companyId,
       branchCode: formValue.branchCode,
       name: formValue.name,
+      nameAr: formValue.nameAr,
       address: formValue.address,
       city: formValue.city,
       country: formValue.country,
@@ -226,14 +235,14 @@ export class BranchComponent implements OnInit {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Branch saved successfully',
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           this.viewMode = 'list';
           this.loadBranchesPaging();
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Save failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -242,7 +251,7 @@ export class BranchComponent implements OnInit {
         this.loadingService.setLoading(false);
         this.error_message = error?.error;
         this.notifyService.showError(
-          isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message,
+          isCommonErrorShow ? 'common.toast.internalError' : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
       },
@@ -252,7 +261,7 @@ export class BranchComponent implements OnInit {
   deleteBranch(b: Branch): void {
     if (!this.isDelete || !b?.id) return;
     this.pendingDeleteId = b.id;
-    this.deleteConfirmationMessage = `${b.name} will be inactivated. Are you sure you want to remove this branch?`;
+    this.deleteConfirmationMessage = this.transloco.translate('corehr.branch.deleteConfirm', { name: localizedName(b, 'name', this.transloco.getActiveLang()) });
     this.confirmDialog?.open();
   }
 
@@ -264,13 +273,13 @@ export class BranchComponent implements OnInit {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Branch removed',
+            this.notifyService.apiMessage(response, 'common.toast.deleted'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           this.loadBranchesPaging();
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Remove failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -280,7 +289,7 @@ export class BranchComponent implements OnInit {
         this.loadingService.setLoading(false);
         this.error_message = error?.error;
         this.notifyService.showError(
-          isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message,
+          isCommonErrorShow ? 'common.toast.internalError' : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
         this.pendingDeleteId = '';

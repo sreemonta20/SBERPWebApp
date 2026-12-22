@@ -1,6 +1,6 @@
 <!-- Content Wrapper. Contains page content -->
 <ngx-spinner size="medium" type="ball-clip-rotate-pulse">
-  <p class="text-white">Please Wait..</p>
+  <p class="text-white">{{ 'common.pleaseWait' | transloco }}</p>
 </ngx-spinner>
 @if (isView) {
   <div class="content-wrapper">
@@ -9,12 +9,12 @@
       <div class="container-fluid">
         <div class="row mb-2">
           <div class="col-sm-6">
-            <h1>User Menu Management</h1>
+            <h1>{{ 'security.menu.title' | transloco }}</h1>
           </div>
           <div class="col-sm-6">
             <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a href="#" [routerLink]="['/business/home']">Home</a></li>
-              <li class="breadcrumb-item active">User Menu</li>
+              <li class="breadcrumb-item"><a href="#" [routerLink]="['/business/home']">{{ 'common.home' | transloco }}</a></li>
+              <li class="breadcrumb-item active">{{ 'security.menu.breadcrumb' | transloco }}</li>
             </ol>
           </div>
         </div>
@@ -24,12 +24,12 @@
       <div class="container-fluid">
         <div class="card card-default">
           <div class="card-header">
-            <h3 class="card-title">Create/Edit/Delete User Menu</h3>
+            <h3 class="card-title">{{ 'security.menu.formTitle' | transloco }}</h3>
             <div class="card-tools">
-              <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <button type="button" class="btn btn-tool" data-card-widget="collapse" [title]="'security.shared.collapse' | transloco" [attr.aria-label]="'security.shared.collapse' | transloco">
                 <i class="fas fa-minus"></i>
               </button>
-              <button type="button" class="btn btn-tool" data-card-widget="remove">
+              <button type="button" class="btn btn-tool" data-card-widget="remove" [title]="'common.close' | transloco" [attr.aria-label]="'common.close' | transloco">
                 <i class="fas fa-times"></i>
               </button>
             </div>
@@ -41,18 +41,16 @@
                 <input type="hidden" formControlName="CreateUpdateBy" />
                 <div class="col-md-3 col-sm-3 col-lg-3">
                   <div class="form-group">
-                    <label for="txtName">Menu Name<label style="color: red; margin-bottom: 0rem;">*</label></label>
-                    <input type="text" id="txtName" name="Name" formControlName="Name" class="form-control" />
+                    <label for="txtName">{{ 'security.menu.menuName' | transloco }}<label style="color: red; margin-bottom: 0rem;">*</label></label>
+                    <input type="text" id="txtName" name="Name" formControlName="Name" class="form-control" dir="ltr" maxlength="100" />
                     @if (appUserMenuForm.get('Name').touched && appUserMenuForm.get('Name').invalid) {
                       <div
                         class="error-message">
                         @if (appUserMenuForm.get('Name').errors?.required) {
-                          <div class="text-danger">Menu Name is
-                          required.</div>
+                          <div class="text-danger">{{ 'validation.required' | transloco }}</div>
                         }
                         @if (appUserMenuForm.get('Name').errors?.englishText) {
-                          <div class="text-danger">{{
-                          appUserMenuForm.get('Name').errors?.englishText }}</div>
+                          <div class="text-danger">{{ 'security.menu.menuNameRule' | transloco: { min: 1, max: 100 } }}</div>
                         }
                       </div>
                     }
@@ -60,8 +58,17 @@
                 </div>
                 <div class="col-md-3 col-sm-3 col-lg-3">
                   <div class="form-group">
-                    <label for="txtCssClass">CSS Class <span style="color: red;">*</span></label>
-                    <input type="text" class="form-control" id="txtCssClass" formControlName="CssClass"
+                    <label for="txtNameAr">{{ 'security.menu.menuNameAr' | transloco }}</label>
+                    <input type="text" id="txtNameAr" name="NameAr" formControlName="NameAr" class="form-control" dir="rtl" lang="ar" maxlength="100" />
+                    @if (appUserMenuForm.get('NameAr')?.errors?.maxlength) {
+                      <div class="text-danger">{{ 'validation.maxLength' | transloco: { max: 100 } }}</div>
+                    }
+                  </div>
+                </div>
+                <div class="col-md-3 col-sm-3 col-lg-3">
+                  <div class="form-group">
+                    <label for="txtCssClass">{{ 'security.menu.cssClass' | transloco }} <span style="color: red;">*</span></label>
+                    <input type="text" class="form-control" id="txtCssClass" formControlName="CssClass" dir="ltr"
                       list="cssClassOptions" (input)="onCssClassInput($event)" />
                       <datalist id="cssClassOptions">
                         @for (cssClass of filteredCssClassList; track cssClass) {
@@ -71,7 +78,7 @@
                       @if (appUserMenuForm.get('CssClass').invalid && appUserMenuForm.get('CssClass').touched) {
                         <div
                           class="text-danger">
-                          CSS Class is required.
+                          {{ 'validation.required' | transloco }}
                         </div>
                       }
                     </div>
@@ -80,13 +87,13 @@
                     <div class="form-group form-check">
                       <input type="checkbox" id="chkIsRouteLink" name="IsRouteLink" formControlName="IsRouteLink"
                         class="form-check-input" />
-                        <label for="chkIsRouteLink" class="form-check-label" style="font-weight: bold;">Is RouteLink</label>
+                        <label for="chkIsRouteLink" class="form-check-label" style="font-weight: bold;">{{ 'security.menu.isRouteLink' | transloco }}</label>
                       </div>
                     </div>
                     <div class="col-md-3 col-sm-3 col-lg-3">
                       <div class="form-group">
-                        <label for="txtRouteLink">Route Link <span style="color: red;">*</span></label>
-                        <input type="text" class="form-control" id="txtRouteLink" formControlName="RouteLink"
+                        <label for="txtRouteLink">{{ 'security.menu.routeLink' | transloco }} <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="txtRouteLink" formControlName="RouteLink" dir="ltr"
                           list="routeLinkOptions" (input)="onCssClassInput($event)" />
                           <datalist id="routeLinkOptions">
                             @for (routeLink of filteredRouteLinkList; track routeLink) {
@@ -96,7 +103,7 @@
                           @if (appUserMenuForm.get('RouteLink').invalid && appUserMenuForm.get('RouteLink').touched) {
                             <div
                               class="text-danger">
-                              Route Link is required for a component or a routed module.
+                              {{ 'security.menu.routeLinkRequired' | transloco }}
                             </div>
                           }
                         </div>
@@ -105,8 +112,8 @@
                     <div class="row">
                       <div class="col-md-3 col-sm-3 col-lg-3">
                         <div class="form-group">
-                          <label for="txtRouteLinkClass">Route Link Class <span style="color: red;">*</span></label>
-                          <input type="text" class="form-control" id="txtRouteLinkClass" formControlName="RouteLinkClass"
+                          <label for="txtRouteLinkClass">{{ 'security.menu.routeLinkClass' | transloco }} <span style="color: red;">*</span></label>
+                          <input type="text" class="form-control" id="txtRouteLinkClass" formControlName="RouteLinkClass" dir="ltr"
                             list="routeLinkClassOptions" (input)="onRouteLinkClassInput($event)" />
                             <datalist id="routeLinkClassOptions">
                               @for (routeLinkClass of filteredRouteLinkClassList; track routeLinkClass) {
@@ -117,15 +124,15 @@
                             @if (appUserMenuForm.get('RouteLinkClass').invalid && appUserMenuForm.get('RouteLinkClass').touched) {
                               <div
                                 class="text-danger">
-                                Route Link Class is required.
+                                {{ 'validation.required' | transloco }}
                               </div>
                             }
                           </div>
                         </div>
                         <div class="col-md-3 col-sm-3 col-lg-3">
                           <div class="form-group">
-                            <label for="txtIcon">Icon <span style="color: red;">*</span></label>
-                            <input type="text" class="form-control" id="txtIcon" formControlName="Icon" list="iconOptions"
+                            <label for="txtIcon">{{ 'security.menu.icon' | transloco }} <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control" id="txtIcon" formControlName="Icon" dir="ltr" list="iconOptions"
                               (input)="onIconInput($event)" />
                               <datalist id="iconOptions">
                                 @for (icon of filteredIconList; track icon) {
@@ -135,39 +142,38 @@
                               @if (appUserMenuForm.get('Icon').invalid && appUserMenuForm.get('Icon').touched) {
                                 <div
                                   class="text-danger">
-                                  Icon is required.
+                                  {{ 'validation.required' | transloco }}
                                 </div>
                               }
                             </div>
                           </div>
                           <div class="col-md-3 col-sm-3 col-lg-3">
                             <div class="form-group">
-                              <label for="ddlParentId">Parent Menu@if (!appUserMenuForm.get('IsHeader').value) {
+                              <label for="ddlParentId">{{ 'security.menu.parentMenu' | transloco }}@if (!appUserMenuForm.get('IsHeader').value) {
                                 <span
                                 style="color: red;"> *</span>
                               }</label>
                               <select class="form-control" id="ddlParentId" name="ParentId" formControlName="ParentId">
-                                <option value="" disabled selected>{{ appUserMenuForm.get('IsHeader').value ? 'No parent (top level)' :
-                                'Please select' }}</option>
+                                <option value="" disabled selected>{{ (appUserMenuForm.get('IsHeader').value ? 'security.menu.noParent' : 'common.selectOption') | transloco }}</option>
                                 @for (parentMenu of filteredParentMenuList; track parentMenu) {
                                   <option value={{parentMenu.Id}}>
-                                    {{parentMenu.Name}}
+                                    {{ parentMenu | locName:'Name' }}
                                   </option>
                                 }
                               </select>
                               @if (appUserMenuForm.get('ParentId').invalid && appUserMenuForm.get('ParentId').touched) {
                                 <div
                                   class="text-danger">
-                                  Parent Menu is required.
+                                  {{ 'validation.required' | transloco }}
                                 </div>
                               }
-                              <small class="form-text text-muted">{{ parentMenuHint }}</small>
+                              <small class="form-text text-muted">{{ parentMenuHint ? (parentMenuHint | transloco) : '' }}</small>
                             </div>
                           </div>
                           <div class="col-md-3 col-sm-3 col-lg-3">
                             <div class="form-group">
-                              <label for="txtDropdownIcon">Dropdown Icon</label>
-                              <input type="text" class="form-control" id="txtDropdownIcon" formControlName="DropdownIcon"
+                              <label for="txtDropdownIcon">{{ 'security.menu.dropdownIcon' | transloco }}</label>
+                              <input type="text" class="form-control" id="txtDropdownIcon" formControlName="DropdownIcon" dir="ltr"
                                 list="dropdownIconOptions" (input)="onDropdownIconInput($event)" />
                                 <datalist id="dropdownIconOptions">
                                   @for (dropdownIcon of filteredDropdownIconList; track dropdownIcon) {
@@ -180,19 +186,17 @@
                           <div class="row">
                             <div class="col-md-3 col-sm-3 col-lg-3">
                               <div class="form-group">
-                                <label for="txtSerialNo">Serial No.<label style="color: red; margin-bottom: 0rem;">*</label></label>
-                                <input type="text" class="form-control" id="txtSerialNo" name="SerialNo" formControlName="SerialNo"
+                                <label for="txtSerialNo">{{ 'security.menu.serialNo' | transloco }}<label style="color: red; margin-bottom: 0rem;">*</label></label>
+                                <input type="text" class="form-control" id="txtSerialNo" name="SerialNo" formControlName="SerialNo" dir="ltr" sbNormalizeDigits
                                   [attr.disabled]="isSerialNoDisabled ? true : null" />
                                   @if (appUserMenuForm.get('SerialNo').touched && appUserMenuForm.get('SerialNo').invalid) {
                                     <div
                                       class="error-message">
                                       @if (appUserMenuForm.get('SerialNo').errors?.required) {
-                                        <div class="text-danger">Serial No is
-                                        required.</div>
+                                        <div class="text-danger">{{ 'validation.required' | transloco }}</div>
                                       }
                                       @if (appUserMenuForm.get('SerialNo').errors?.englishText) {
-                                        <div class="text-danger">{{
-                                        appUserMenuForm.get('SerialNo').errors?.englishText }}</div>
+                                        <div class="text-danger">{{ 'validation.pattern' | transloco }}</div>
                                       }
                                     </div>
                                   }
@@ -200,35 +204,34 @@
                               </div>
                               <!-- Menu type: exactly one of Header > Module > Sub Module > Component -->
                               <div class="col-md-9 col-sm-9 col-lg-9">
-                                <label class="d-block">Menu Type <span style="color: red;">*</span></label>
+                                <label class="d-block">{{ 'security.menu.menuType' | transloco }} <span style="color: red;">*</span></label>
                                 <div class="form-check form-check-inline">
                                   <input type="checkbox" id="chkIsHeader" name="IsHeader" formControlName="IsHeader"
                                     class="form-check-input" (change)="onMenuTypeChange('IsHeader')" />
-                                    <label for="chkIsHeader" class="form-check-label" style="font-weight: bold;">Is Header</label>
+                                    <label for="chkIsHeader" class="form-check-label" style="font-weight: bold;">{{ 'security.menu.header' | transloco }}</label>
                                   </div>
                                   <div class="form-check form-check-inline">
                                     <input type="checkbox" id="chkIsModule" name="IsModule" formControlName="IsModule"
                                       class="form-check-input" (change)="onMenuTypeChange('IsModule')" />
-                                      <label for="chkIsModule" class="form-check-label" style="font-weight: bold;">Is Module</label>
+                                      <label for="chkIsModule" class="form-check-label" style="font-weight: bold;">{{ 'security.menu.module' | transloco }}</label>
                                     </div>
                                     <div class="form-check form-check-inline">
                                       <input type="checkbox" id="chkIsSubModule" name="IsSubModule" formControlName="IsSubModule"
                                         class="form-check-input" (change)="onMenuTypeChange('IsSubModule')" />
-                                        <label for="chkIsSubModule" class="form-check-label" style="font-weight: bold;">Is Sub Module</label>
+                                        <label for="chkIsSubModule" class="form-check-label" style="font-weight: bold;">{{ 'security.menu.subModule' | transloco }}</label>
                                       </div>
                                       <div class="form-check form-check-inline">
                                         <input type="checkbox" id="chkIsComponent" name="IsComponent" formControlName="IsComponent"
                                           class="form-check-input" (change)="onMenuTypeChange('IsComponent')" />
-                                          <label for="chkIsComponent" class="form-check-label" style="font-weight: bold;">Is Component</label>
+                                          <label for="chkIsComponent" class="form-check-label" style="font-weight: bold;">{{ 'security.menu.component' | transloco }}</label>
                                         </div>
                                         @if (appUserMenuForm.errors?.menuType && appUserMenuForm.touched) {
                                           <div class="text-danger">
-                                            Select one menu type.
+                                            {{ 'security.menu.selectOneType' | transloco }}
                                           </div>
                                         }
                                         <small class="form-text text-muted">
-                                          Header: sidebar section &middot; Module: a microservice (e.g. Security, Human Resources) &middot;
-                                          Sub Module: a group inside a module (e.g. Recruitment) &middot; Component: a screen with a route link.
+                                          {{ 'security.menu.typeHint' | transloco }}
                                         </small>
                                       </div>
                                     </div>
@@ -237,23 +240,22 @@
                                         <div class="form-group form-check">
                                           <input type="checkbox" id="chkIsActive" name="IsActive" formControlName="IsActive"
                                             class="form-check-input" />
-                                            <label for="chkIsActive" class="form-check-label" style="font-weight: bold;">Is Active</label>
+                                            <label for="chkIsActive" class="form-check-label" style="font-weight: bold;">{{ 'common.active' | transloco }}</label>
                                           </div>
                                         </div>
                                         <div class="col-9  col-sm-9 col-lg-9">
                                           <div class="form-group">
-                                            <label for="txtRemark">Remark</label>
-                                            <textarea id="txtRemark" name="Remark" formControlName="Remark" class="form-control" rows="5"
+                                            <label for="txtRemark">{{ 'common.remarks' | transloco }}</label>
+                                            <textarea id="txtRemark" name="Remark" formControlName="Remark" class="form-control" dir="auto" rows="5"
                                             resize="false"></textarea>
                                           </div>
                                         </div>
                                       </div>
                                     </div>
                                     <div class="card-footer text-right">
-                                      <button type="submit" [disabled]="isEdit? !isUpdate:!isCreate" class="btn btn-sm btn-primary mr-1">{{isEdit?
-                                      'Update':'Save'}}</button>
+                                      <button type="submit" [disabled]="isEdit? !isUpdate:!isCreate" class="btn btn-sm btn-primary mr-1">{{ (isEdit ? 'common.update' : 'common.save') | transloco }}</button>
                                       <button type="button" [disabled]="isEdit? !isUpdate:!isCreate" class="btn btn-sm btn-warning"
-                                      (click)="resetForm();">Clear</button>
+                                      (click)="resetForm();">{{ 'common.clear' | transloco }}</button>
                                     </div>
                                   </form>
                                 </div>
@@ -270,46 +272,46 @@
                                       <!-- Error message -->
                                       @if (error_message) {
                                         <div class="alert alert-danger m-2">
-                                          {{ error_message }}
+                                          {{ errorText }}
                                         </div>
                                       }
                                       <div class="card-body table-responsive p-2">
                                         <table id="appUserMenuTable" class="table table-hover text-nowrap" width="100%">
                                           <thead>
                                             <tr>
-                                              <th>Menu Name</th>
-                                              <th>Header?</th>
-                                              <th>Module?</th>
-                                              <th>Sub Module?</th>
-                                              <th>Component?</th>
-                                              <th>Route Link</th>
-                                              <th>Parent Menu</th>
-                                              <th>Active</th>
-                                              <th>Action</th>
+                                              <th>{{ 'security.menu.menuName' | transloco }}</th>
+                                              <th>{{ 'security.menu.header' | transloco }}</th>
+                                              <th>{{ 'security.menu.module' | transloco }}</th>
+                                              <th>{{ 'security.menu.subModule' | transloco }}</th>
+                                              <th>{{ 'security.menu.component' | transloco }}</th>
+                                              <th>{{ 'security.menu.routeLink' | transloco }}</th>
+                                              <th>{{ 'security.menu.parentMenu' | transloco }}</th>
+                                              <th>{{ 'common.active' | transloco }}</th>
+                                              <th>{{ 'common.actions' | transloco }}</th>
                                             </tr>
                                           </thead>
                                           <tbody>
                                             @for (menu of appUserMenuList; track menu) {
                                               <tr>
-                                                <td>{{ menu.Name }}</td>
-                                                <td>{{ menu.IsHeader ? 'Yes' : 'No' }}</td>
-                                                <td>{{ menu.IsModule ? 'Yes' : 'No' }}</td>
-                                                <td>{{ menu.IsSubModule ? 'Yes' : 'No' }}</td>
-                                                <td>{{ menu.IsComponent ? 'Yes' : 'No' }}</td>
-                                                <td>{{ menu.RouteLink }}</td>
-                                                <td>{{ menu.ParentName }}</td>
-                                                <td>{{ menu.IsActive ? 'Yes' : 'No' }}</td>
+                                                <td dir="auto">{{ menu | locName:'Name' }}</td>
+                                                <td>{{ (menu.IsHeader ? 'common.yes' : 'common.no') | transloco }}</td>
+                                                <td>{{ (menu.IsModule ? 'common.yes' : 'common.no') | transloco }}</td>
+                                                <td>{{ (menu.IsSubModule ? 'common.yes' : 'common.no') | transloco }}</td>
+                                                <td>{{ (menu.IsComponent ? 'common.yes' : 'common.no') | transloco }}</td>
+                                                <td dir="ltr">{{ menu.RouteLink }}</td>
+                                                <td dir="auto">{{ menu | locName:'ParentName' }}</td>
+                                                <td>{{ (menu.IsActive ? 'common.yes' : 'common.no') | transloco }}</td>
                                                 <td>
                                                   <ul class="list-inline m-0">
                                                     <li class="list-inline-item">
                                                       <i class="fa fa-edit" [ngClass]="{ 'disabled-icon': !isUpdate }"
                                                         [style.cursor]="isUpdate ? 'pointer' : 'not-allowed'"
-                                                      (click)="isUpdate && editAppUserMenu(menu)" title="Edit"></i>
+                                                      (click)="isUpdate && editAppUserMenu(menu)" [title]="'common.edit' | transloco"></i>
                                                     </li>
                                                     <li class="list-inline-item">
                                                       <i class="fa fa-trash" [ngClass]="{ 'disabled-icon': !isDelete }"
                                                         [style.cursor]="isDelete ? 'pointer' : 'not-allowed'"
-                                                      (click)="isDelete && deleteAppUserMenu(menu.Id)" title="Delete"></i>
+                                                      (click)="isDelete && deleteAppUserMenu(menu.Id)" [title]="'common.delete' | transloco"></i>
                                                     </li>
                                                   </ul>
                                                 </td>
@@ -328,11 +330,11 @@
                         @if (!isView) {
                           <div class="content-wrapper">
                             <div class="alert alert-danger text-center">
-                              {{ pageDisplayMessage }}
+                              {{ pageDisplayMessage | transloco }}
                             </div>
                           </div>
                         }
 
-                        <app-confirm-dialog #confirmDialog [title]="'Confirm Deletion'" [message]="deleteConfirmationMessage"
-                          [confirmButtonText]="'Delete'" [confirmButtonClass]="'btn-danger'" (confirmed)="executeDelete()">
+                        <app-confirm-dialog #confirmDialog [title]="'common.confirmDialog.deleteTitle' | transloco" [message]="deleteConfirmationMessage | transloco"
+                          [confirmButtonText]="'common.delete' | transloco" [confirmButtonClass]="'btn-danger'" (confirmed)="executeDelete()">
                         </app-confirm-dialog>

@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Attendance Punch Log</h1></div>
+        <div class="col-sm-6"><h1>{{ 'attendance.punch.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Attendance</a></li>
-            <li class="breadcrumb-item active">Punch Log</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'attendance.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'attendance.punch.breadcrumbActive' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,32 +16,32 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       <!-- RECALCULATE -->
       @if (isView && showReprocess) {
         <div class="card card-outline card-warning">
-          <div class="card-header"><h3 class="card-title mt-1">Recalculate daily attendance from punches</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ 'attendance.punch.recalcTitle' | transloco }}</h3></div>
           <div class="card-body">
-            <p class="text-muted small">Check-in = earliest accepted punch of the work day, check-out = latest. Days entered by HR (Excel upload, approved regularization) are not changed.</p>
+            <p class="text-muted small">{{ 'attendance.punch.recalcHint' | transloco }}</p>
             <div class="row">
-              <div class="col-md-3 form-group"><label>From</label><input type="date" class="form-control" [(ngModel)]="reprocessFrom"></div>
-              <div class="col-md-3 form-group"><label>To</label><input type="date" class="form-control" [(ngModel)]="reprocessTo"></div>
+              <div class="col-md-3 form-group"><label for="recalcFrom">{{ 'common.from' | transloco }}</label><input id="recalcFrom" type="date" class="form-control" dir="ltr" [(ngModel)]="reprocessFrom"></div>
+              <div class="col-md-3 form-group"><label for="recalcTo">{{ 'common.to' | transloco }}</label><input id="recalcTo" type="date" class="form-control" dir="ltr" [(ngModel)]="reprocessTo"></div>
               <div class="col-md-4 form-group">
-                <label>Employee</label>
-                <select class="form-control" [(ngModel)]="reprocessEmployeeId">
-                  <option value="">All employees</option>
+                <label for="recalcEmployee">{{ 'common.employee' | transloco }}</label>
+                <select id="recalcEmployee" class="form-control" [(ngModel)]="reprocessEmployeeId">
+                  <option value="">{{ 'attendance.punch.allEmployees' | transloco }}</option>
                   @for (e of employees; track e) {
-                    <option [value]="e.id">{{ e.fullName }} ({{ e.employeeCode }})</option>
+                    <option [value]="e.id">{{ e | locName:'fullName' }} ({{ e.employeeCode }})</option>
                   }
                 </select>
               </div>
             </div>
           </div>
           <div class="card-footer">
-            <button class="btn btn-warning" (click)="reprocess()"><i class="fas fa-sync-alt mr-1"></i> Recalculate</button>
-            <button class="btn btn-default ml-2" (click)="toggleReprocess()">Close</button>
+            <button class="btn btn-warning" (click)="reprocess()"><i class="fas fa-sync-alt mr-1"></i> {{ 'attendance.punch.recalculate' | transloco }}</button>
+            <button class="btn btn-default ml-2" (click)="toggleReprocess()">{{ 'common.close' | transloco }}</button>
           </div>
         </div>
       }
@@ -50,11 +50,11 @@
       @if (isView) {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Check-ins and check-outs received</h3>
+            <h3 class="card-title mt-1">{{ 'attendance.punch.listTitle' | transloco }}</h3>
             <div>
-              <button class="btn btn-default btn-sm mr-2" (click)="loadPunchesPaging()"><i class="fas fa-redo mr-1"></i> Refresh</button>
+              <button class="btn btn-default btn-sm mr-2" (click)="loadPunchesPaging()"><i class="fas fa-redo mr-1"></i> {{ 'common.refresh' | transloco }}</button>
               @if (isUpdate && !showReprocess) {
-                <button class="btn btn-warning btn-sm" (click)="toggleReprocess()"><i class="fas fa-sync-alt mr-1"></i> Recalculate</button>
+                <button class="btn btn-warning btn-sm" (click)="toggleReprocess()"><i class="fas fa-sync-alt mr-1"></i> {{ 'attendance.punch.recalculate' | transloco }}</button>
               }
             </div>
           </div>
@@ -62,13 +62,13 @@
             <div class="row mb-3">
               <div class="col-md-5">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Employee, PIN, status, source, or a date (yyyy-mm-dd)…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'attendance.punch.searchPlaceholder' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-7 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s" [selected]="s === pageSize">{{ s }}</option>
                   }
@@ -78,33 +78,41 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Time (office)</th><th>Work Day</th><th>Employee</th><th>Source</th><th>Biometric</th><th>Where</th><th class="text-center">Status</th></tr>
+                  <tr>
+                    <th>{{ 'attendance.punch.time' | transloco }}</th>
+                    <th>{{ 'attendance.punch.workDay' | transloco }}</th>
+                    <th>{{ 'common.employee' | transloco }}</th>
+                    <th>{{ 'attendance.punch.source' | transloco }}</th>
+                    <th>{{ 'attendance.punch.biometric' | transloco }}</th>
+                    <th>{{ 'attendance.punch.where' | transloco }}</th>
+                    <th class="text-center">{{ 'common.status' | transloco }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @if (punchList.length === 0) {
-                    <tr><td colspan="7" class="text-center text-muted">No punches received yet.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted">{{ 'attendance.punch.noRecords' | transloco }}</td></tr>
                   }
                   @for (p of punchList; track p) {
                     <tr>
-                      <td>{{ p.punchLocalTime | date: 'dd MMM yyyy HH:mm:ss' }} <small class="text-muted">({{ punchTypeName(p.punchTypeId) }})</small></td>
-                      <td>{{ p.attendanceDate | date: 'dd MMM yyyy' }}</td>
+                      <td><span dir="ltr">{{ p.punchLocalTime | locDate: 'dd MMM yyyy HH:mm:ss' }}</span> <small class="text-muted">({{ punchTypeKey(p.punchTypeId) | transloco }})</small></td>
+                      <td>{{ p.attendanceDate | locDate: 'dd MMM yyyy' }}</td>
                       <td>
                         @if (p.employeeName) {
-                          <span>{{ p.employeeName }}<div><small class="text-muted">{{ p.employeeCode }}</small></div></span>
+                          <span><span dir="auto">{{ p | locName:'employeeName' }}</span><div><small class="text-muted" dir="ltr">{{ p.employeeCode }}</small></div></span>
                         }
                         @if (!p.employeeName) {
-                          <span class="text-muted">Unknown PIN {{ p.deviceUserPin }}</span>
+                          <span class="text-muted">{{ 'attendance.punch.unknownPin' | transloco: { pin: p.deviceUserPin } }}</span>
                         }
                       </td>
-                      <td>{{ p.sourceName }}@if (p.deviceName) {
-                        <div><small class="text-muted">{{ p.deviceName }}</small></div>
+                      <td>{{ p | locName:'sourceName' }}@if (p.deviceName) {
+                        <div><small class="text-muted" dir="auto">{{ p | locName:'deviceName' }}</small></div>
                       }</td>
-                      <td>{{ p.biometricTypeName || '—' }}</td>
-                      <td><small>{{ p.locationCheck || p.clientIp }}</small></td>
+                      <td>{{ p.biometricTypeName ? (p | locName:'biometricTypeName') : '—' }}</td>
+                      <td dir="ltr"><small>{{ p.locationCheck || p.clientIp }}</small></td>
                       <td class="text-center">
-                        <span class="badge" [ngClass]="statusBadge(p.statusId)">{{ p.statusName }}</span>
+                        <span class="badge" [ngClass]="statusBadge(p.statusId)">{{ p | locName:'statusName' }}</span>
                         @if (p.rejectReason) {
-                          <div><small class="text-danger">{{ p.rejectReason }}</small></div>
+                          <div><small class="text-danger" dir="auto">{{ p.rejectReason }}</small></div>
                         }
                       </td>
                     </tr>
@@ -114,13 +122,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ totalRows ? ('common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows }) : ('common.table.showingEmpty' | transloco) }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>

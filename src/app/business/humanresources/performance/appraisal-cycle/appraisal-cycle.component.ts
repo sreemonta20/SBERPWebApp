@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonService, LoaderService, NotificationService } from '@app/core/services';
@@ -40,6 +41,7 @@ export class AppraisalCycleComponent implements OnInit {
   private pendingAction: { id: string; status?: number; initiate?: boolean } | null = null;
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private readonly transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -118,7 +120,7 @@ export class AppraisalCycleComponent implements OnInit {
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.form.value, createUpdateBy: this.appUserProfileId };
@@ -126,16 +128,16 @@ export class AppraisalCycleComponent implements OnInit {
     this.performanceService.createUpdateAppraisalCycle(request).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.saveFailed'), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
   }
 
-  activate(row: any): void { this.confirmAction({ id: row.id, status: this.STATUS.Active }, `Activate cycle ${row.cycleCode}?`); }
-  closeCycle(row: any): void { this.confirmAction({ id: row.id, status: this.STATUS.Closed }, `Close cycle ${row.cycleCode}? Goals can no longer change.`); }
-  initiate(row: any): void { this.confirmAction({ id: row.id, initiate: true }, `Initiate reviews for ${row.cycleCode}? One review per employee with goals in this cycle.`); }
+  activate(row: any): void { this.confirmAction({ id: row.id, status: this.STATUS.Active }, this.transloco.translate('performance.cycle.confirmActivate', { code: row.cycleCode })); }
+  closeCycle(row: any): void { this.confirmAction({ id: row.id, status: this.STATUS.Closed }, this.transloco.translate('performance.cycle.confirmClose', { code: row.cycleCode })); }
+  initiate(row: any): void { this.confirmAction({ id: row.id, initiate: true }, this.transloco.translate('performance.cycle.confirmInitiate', { code: row.cycleCode })); }
 
   private confirmAction(action: { id: string; status?: number; initiate?: boolean }, msg: string): void {
     if (!this.isUpdate) return;
@@ -147,7 +149,7 @@ export class AppraisalCycleComponent implements OnInit {
   remove(row: any): void {
     if (!this.isDelete || !row?.id) return;
     this.pendingAction = null; this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Cycle ${row.cycleCode} will be inactivated. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('performance.cycle.confirmRemove', { code: row.cycleCode });
     this.confirmDialog?.open();
   }
 
@@ -162,8 +164,8 @@ export class AppraisalCycleComponent implements OnInit {
     obs.subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.actionFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingAction = null;
       },
       error: (e) => { this.handleError(e); this.pendingAction = null; },
@@ -176,8 +178,8 @@ export class AppraisalCycleComponent implements OnInit {
     this.performanceService.deleteAppraisalCycle(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Removed', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Remove failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.removeFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingDeleteId = '';
       },
       error: (e) => { this.handleError(e); this.pendingDeleteId = ''; },
@@ -201,6 +203,6 @@ export class AppraisalCycleComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : (this.error_message || 'common.toast.unexpected'), MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

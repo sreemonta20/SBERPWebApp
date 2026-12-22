@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Biometric Registrations</h1></div>
+        <div class="col-sm-6"><h1>{{ 'attendance.biometric.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Attendance</a></li>
-            <li class="breadcrumb-item active">Biometric Registrations</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'attendance.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'attendance.biometric.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,29 +16,29 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       <!-- LIST -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Registered employees</h3>
+            <h3 class="card-title mt-1">{{ 'attendance.biometric.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openEnrollForm()"><i class="fas fa-door-open mr-1"></i> Enrol on door terminal</button>
+              <button class="btn btn-primary btn-sm" (click)="openEnrollForm()"><i class="fas fa-door-open mr-1"></i> {{ 'attendance.biometric.enrol' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by employee / registration no. / PIN / status…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'attendance.biometric.searchPlaceholder' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -48,36 +48,49 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Registration No.</th><th>Employee</th><th>Type</th><th>Method</th><th>Device</th><th>Last Used</th><th class="text-center">Status</th><th class="text-center" style="width:80px">Actions</th></tr>
+                  <tr>
+                    <th>{{ 'attendance.biometric.registrationNo' | transloco }}</th>
+                    <th>{{ 'common.employee' | transloco }}</th>
+                    <th>{{ 'common.type' | transloco }}</th>
+                    <th>{{ 'attendance.biometric.method' | transloco }}</th>
+                    <th>{{ 'attendance.biometric.device' | transloco }}</th>
+                    <th>{{ 'attendance.biometric.lastUsed' | transloco }}</th>
+                    <th class="text-center">{{ 'common.status' | transloco }}</th>
+                    <th class="text-center" style="width:80px">{{ 'common.actions' | transloco }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @if (registrationList.length === 0) {
-                    <tr><td colspan="8" class="text-center text-muted">No registrations yet.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted">{{ 'attendance.biometric.noRecords' | transloco }}</td></tr>
                   }
                   @for (r of registrationList; track r) {
                     <tr>
-                      <td><small>{{ r.registrationNo }}</small></td>
-                      <td>{{ r.employeeName }}<div><small class="text-muted">{{ r.employeeCode }}</small></div></td>
-                      <td><i class="fas mr-1" [class.fa-fingerprint]="r.biometricTypeId === 1" [class.fa-user-circle]="r.biometricTypeId === 2"></i>{{ r.biometricTypeName }}</td>
-                      <td>{{ r.methodName }}</td>
+                      <td dir="ltr"><small>{{ r.registrationNo }}</small></td>
+                      <td><span dir="auto">{{ r | locName:'employeeName' }}</span><div><small class="text-muted" dir="ltr">{{ r.employeeCode }}</small></div></td>
+                      <td><i class="fas mr-1" [class.fa-fingerprint]="r.biometricTypeId === 1" [class.fa-user-circle]="r.biometricTypeId === 2"></i>{{ r | locName:'biometricTypeName' }}</td>
+                      <td>
+                        @if (r.methodId === 1) { {{ 'attendance.biometric.methodMobile' | transloco }} }
+                        @else if (r.methodId === 2) { {{ 'attendance.biometric.methodTerminal' | transloco }} }
+                        @else { {{ r.methodName }} }
+                      </td>
                       <td>
                         @if (r.methodId === 1) {
-                          <span>{{ r.devicePlatform }} {{ r.deviceModel }}</span>
+                          <span dir="ltr">{{ r.devicePlatform }} {{ r.deviceModel }}</span>
                         }
                         @if (r.methodId === 2) {
-                          <span>{{ r.deviceName || 'Any terminal' }} · PIN {{ r.deviceUserPin }}</span>
+                          <span><span dir="auto">{{ r.deviceName ? (r | locName:'deviceName') : ('attendance.biometric.anyTerminal' | transloco) }}</span> · {{ 'attendance.biometric.pinValue' | transloco: { pin: r.deviceUserPin } }}</span>
                         }
                       </td>
-                      <td>{{ r.lastUsedDate ? (r.lastUsedDate + 'Z' | date: 'dd MMM yyyy HH:mm') : '—' }}</td>
+                      <td dir="ltr">{{ r.lastUsedDate ? (r.lastUsedDate + 'Z' | locDate: 'dd MMM yyyy HH:mm') : '—' }}</td>
                       <td class="text-center">
-                        <span class="badge" [ngClass]="statusBadge(r.statusId)">{{ r.statusName }}</span>
+                        <span class="badge" [ngClass]="statusBadge(r.statusId)">{{ r | locName:'statusName' }}</span>
                         @if (r.revokedReason) {
-                          <div><small class="text-muted">{{ r.revokedReason }}</small></div>
+                          <div><small class="text-muted" dir="auto">{{ r.revokedReason }}</small></div>
                         }
                       </td>
                       <td class="text-center action-icons">
                         @if (isDelete && r.statusId !== 3) {
-                          <a title="Revoke" (click)="revoke(r)"><i class="fas fa-ban text-danger"></i></a>
+                          <a [title]="'attendance.biometric.revoke' | transloco" [attr.aria-label]="'attendance.biometric.revoke' | transloco" (click)="revoke(r)"><i class="fas fa-ban text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -87,13 +100,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ totalRows ? ('common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows }) : ('common.table.showingEmpty' | transloco) }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -102,49 +115,48 @@
       <!-- DOOR-TERMINAL ENROLMENT -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">Enrol employee on a door terminal</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ 'attendance.biometric.formTitle' | transloco }}</h3></div>
           <form [formGroup]="enrollForm" (ngSubmit)="saveEnrollment()">
             <div class="card-body">
-              <p class="text-muted small">First enrol the finger / face on the terminal itself under a user ID (PIN). Then link that PIN to the employee here.
-              If the PIN equals the employee code, punches are matched even without this step.</p>
+              <p class="text-muted small">{{ 'attendance.biometric.formHint' | transloco }}</p>
               <div class="row">
                 <div class="col-md-5 form-group">
-                  <label>Employee <span class="text-danger">*</span></label>
-                  <select class="form-control" formControlName="employeeId">
-                    <option value="">— select —</option>
+                  <label for="bioEmployee">{{ 'common.employee' | transloco }} <span class="text-danger">*</span></label>
+                  <select id="bioEmployee" class="form-control" formControlName="employeeId">
+                    <option value="">{{ 'common.selectOption' | transloco }}</option>
                     @for (e of employees; track e) {
-                      <option [value]="e.id">{{ e.fullName }} ({{ e.employeeCode }})</option>
+                      <option [value]="e.id">{{ e | locName:'fullName' }} ({{ e.employeeCode }})</option>
                     }
                   </select>
                 </div>
                 <div class="col-md-3 form-group">
-                  <label>Biometric type <span class="text-danger">*</span></label>
-                  <select class="form-control" formControlName="biometricTypeId">
-                    <option [ngValue]="1">Fingerprint</option>
-                    <option [ngValue]="2">Face</option>
+                  <label for="bioType">{{ 'attendance.biometric.biometricType' | transloco }} <span class="text-danger">*</span></label>
+                  <select id="bioType" class="form-control" formControlName="biometricTypeId">
+                    <option [ngValue]="1">{{ 'attendance.biometric.fingerprint' | transloco }}</option>
+                    <option [ngValue]="2">{{ 'attendance.biometric.face' | transloco }}</option>
                   </select>
                 </div>
-                <div class="col-md-4 form-group"><label>Terminal user ID / PIN <span class="text-danger">*</span></label><input class="form-control" formControlName="deviceUserPin"></div>
+                <div class="col-md-4 form-group"><label for="bioPin">{{ 'attendance.biometric.terminalPin' | transloco }} <span class="text-danger">*</span></label><input id="bioPin" class="form-control" dir="ltr" sbNormalizeDigits formControlName="deviceUserPin"></div>
               </div>
               <div class="row">
                 <div class="col-md-5 form-group">
-                  <label>Terminal</label>
-                  <select class="form-control" formControlName="attendanceDeviceId">
-                    <option value="">Any terminal</option>
+                  <label for="bioDevice">{{ 'attendance.biometric.terminal' | transloco }}</label>
+                  <select id="bioDevice" class="form-control" formControlName="attendanceDeviceId">
+                    <option value="">{{ 'attendance.biometric.anyTerminal' | transloco }}</option>
                     @for (d of devices; track d) {
-                      <option [value]="d.id">{{ d.name }} ({{ d.deviceCode }})</option>
+                      <option [value]="d.id">{{ d | locName }} ({{ d.deviceCode }})</option>
                     }
                   </select>
                 </div>
               </div>
               <div class="custom-control custom-checkbox">
                 <input type="checkbox" class="custom-control-input" id="consent" formControlName="consentGiven">
-                <label class="custom-control-label" for="consent">The employee has given written consent to biometric attendance.</label>
+                <label class="custom-control-label" for="consent">{{ 'attendance.biometric.consent' | transloco }}</label>
               </div>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

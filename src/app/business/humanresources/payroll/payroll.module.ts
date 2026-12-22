@@ -9,6 +9,7 @@ import { SalaryStructureComponent } from './salary-structure/salary-structure.co
 import { PayrollRunComponent } from './payroll-run/payroll-run.component';
 import { LoanComponent } from './loan/loan.component';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
+import { SB_I18N, provideTranslocoScope } from '@app/core/i18n';
 
 /**
  * Payroll business module — mirrors CoreHRModule shape. Each component
@@ -29,6 +30,8 @@ import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialo
     FormsModule,
     NgxSpinnerModule,
     ConfirmDialogComponent,
+    ...SB_I18N,
   ],
+  providers: [provideTranslocoScope('payroll')],
 })
 export class PayrollModule {}

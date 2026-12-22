@@ -1,5 +1,5 @@
 <ngx-spinner size="medium" type="ball-clip-rotate-pulse">
-  <p class="text-white">Please Wait..</p>
+  <p class="text-white">{{ 'common.pleaseWait' | transloco }}</p>
 </ngx-spinner>
 
 @if (isView) {
@@ -8,28 +8,30 @@
       <div class="container-fluid">
         <div class="row mb-2">
           <div class="col-sm-6">
-            <h1>HR Settings</h1>
+            <h1>{{ 'corehr.hrSettings.title' | transloco }}</h1>
           </div>
           <div class="col-sm-6">
             <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a [routerLink]="['/business/home']">Home</a></li>
-              <li class="breadcrumb-item active">HR Settings</li>
+              <li class="breadcrumb-item"><a [routerLink]="['/business/home']">{{ 'common.home' | transloco }}</a></li>
+              <li class="breadcrumb-item active">{{ 'corehr.hrSettings.title' | transloco }}</li>
             </ol>
           </div>
         </div>
       </div>
     </section>
+
     <section class="content">
       <div class="container-fluid">
         <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()">
           <input type="hidden" formControlName="id" />
           <input type="hidden" formControlName="createUpdateBy" />
+
           <!-- ====== Attendance Source ====== -->
           <div class="card card-primary card-outline">
             <div class="card-header">
-              <h3 class="card-title">Attendance Source</h3>
+              <h3 class="card-title">{{ 'corehr.hrSettings.attendanceSource' | transloco }}</h3>
               <div class="card-tools">
-                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse" [title]="'corehr.shared.collapse' | transloco" [attr.aria-label]="'corehr.shared.collapse' | transloco">
                   <i class="fas fa-minus"></i>
                 </button>
               </div>
@@ -38,23 +40,23 @@
               <div class="row">
                 <div class="col-md-6">
                   <div class="form-group">
-                    <label>Source <span class="text-danger">*</span></label>
-                    <select formControlName="attendanceSource" class="form-control">
-                      <option [ngValue]="1">Manual Excel Upload</option>
-                      <option [ngValue]="2">Biometric (Fingerprint / Face / Iris)</option>
+                    <label for="hsSource">{{ 'corehr.hrSettings.source' | transloco }} <span class="text-danger">*</span></label>
+                    <select id="hsSource" formControlName="attendanceSource" class="form-control">
+                      <option [ngValue]="1">{{ 'corehr.hrSettings.sourceManual' | transloco }}</option>
+                      <option [ngValue]="2">{{ 'corehr.hrSettings.sourceBiometric' | transloco }}</option>
                     </select>
                   </div>
                 </div>
                 @if (attendanceSource === 2) {
                   <div class="col-md-6">
                     <div class="form-group">
-                      <label>Biometric Provider</label>
-                      <select formControlName="biometricProvider" class="form-control">
-                        <option [ngValue]="null">— Select —</option>
-                        <option [ngValue]="1">Fingerprint</option>
-                        <option [ngValue]="2">Face</option>
-                        <option [ngValue]="3">Iris</option>
-                        <option [ngValue]="4">Multi-modal</option>
+                      <label for="hsProvider">{{ 'corehr.hrSettings.biometricProvider' | transloco }}</label>
+                      <select id="hsProvider" formControlName="biometricProvider" class="form-control">
+                        <option [ngValue]="null">{{ 'common.selectOption' | transloco }}</option>
+                        <option [ngValue]="1">{{ 'corehr.hrSettings.providerFingerprint' | transloco }}</option>
+                        <option [ngValue]="2">{{ 'corehr.hrSettings.providerFace' | transloco }}</option>
+                        <option [ngValue]="3">{{ 'corehr.hrSettings.providerIris' | transloco }}</option>
+                        <option [ngValue]="4">{{ 'corehr.hrSettings.providerMulti' | transloco }}</option>
                       </select>
                     </div>
                   </div>
@@ -62,25 +64,26 @@
               </div>
               @if (attendanceSource === 2) {
                 <div class="form-group">
-                  <label>Biometric DB Connection String</label>
-                  <input type="text" formControlName="biometricConnectionString" class="form-control"
+                  <label for="hsConn">{{ 'corehr.hrSettings.connectionString' | transloco }}</label>
+                  <input id="hsConn" type="text" formControlName="biometricConnectionString" class="form-control" dir="ltr"
                     placeholder="Server=...;Database=...;User Id=...;Password=..." />
-                  <small class="text-muted">Stored encrypted at rest. Read-only access is enough.</small>
+                  <small class="text-muted">{{ 'corehr.hrSettings.connectionStringHint' | transloco }}</small>
                 </div>
                 <div class="form-group">
-                  <label>Source Object (table or SP)</label>
-                  <input type="text" formControlName="biometricSourceObject" class="form-control"
-                    placeholder="e.g. dbo.vw_DailyPunches" />
+                  <label for="hsSourceObj">{{ 'corehr.hrSettings.sourceObject' | transloco }}</label>
+                  <input id="hsSourceObj" type="text" formControlName="biometricSourceObject" class="form-control" dir="ltr"
+                    placeholder="dbo.vw_DailyPunches" />
                 </div>
               }
             </div>
           </div>
+
           <!-- ====== Work Hours & Leave ====== -->
           <div class="card card-primary card-outline">
             <div class="card-header">
-              <h3 class="card-title">Work Hours &amp; Leave</h3>
+              <h3 class="card-title">{{ 'corehr.hrSettings.workHoursLeave' | transloco }}</h3>
               <div class="card-tools">
-                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse" [title]="'corehr.shared.collapse' | transloco" [attr.aria-label]="'corehr.shared.collapse' | transloco">
                   <i class="fas fa-minus"></i>
                 </button>
               </div>
@@ -89,54 +92,54 @@
               <div class="row">
                 <div class="col-md-3">
                   <div class="form-group">
-                    <label>Office Start</label>
-                    <input type="text" formControlName="officeStartTime" class="form-control"
+                    <label for="hsStart">{{ 'corehr.hrSettings.officeStart' | transloco }}</label>
+                    <input id="hsStart" type="text" formControlName="officeStartTime" class="form-control" dir="ltr" sbNormalizeDigits
                       placeholder="08:30" />
                   </div>
                 </div>
                 <div class="col-md-3">
                   <div class="form-group">
-                    <label>Office End</label>
-                    <input type="text" formControlName="officeEndTime" class="form-control"
+                    <label for="hsEnd">{{ 'corehr.hrSettings.officeEnd' | transloco }}</label>
+                    <input id="hsEnd" type="text" formControlName="officeEndTime" class="form-control" dir="ltr" sbNormalizeDigits
                       placeholder="17:30" />
                   </div>
                 </div>
                 <div class="col-md-3">
                   <div class="form-group">
-                    <label>Grace (min)</label>
-                    <input type="number" formControlName="gracePeriodMinutes" class="form-control" />
+                    <label for="hsGrace">{{ 'corehr.hrSettings.graceMinutes' | transloco }}</label>
+                    <input id="hsGrace" type="number" formControlName="gracePeriodMinutes" class="form-control" dir="ltr" sbNormalizeDigits />
                   </div>
                 </div>
                 <div class="col-md-3">
                   <div class="form-group">
-                    <label>Weekly Off Days (CSV)</label>
-                    <input type="text" formControlName="weeklyOffDays" class="form-control"
+                    <label for="hsOff">{{ 'corehr.hrSettings.weeklyOffDays' | transloco }}</label>
+                    <input id="hsOff" type="text" formControlName="weeklyOffDays" class="form-control" dir="ltr" sbNormalizeDigits
                       placeholder="5,6" />
-                    <small class="text-muted">0=Sun … 6=Sat. UAE default: 5,6</small>
+                    <small class="text-muted">{{ 'corehr.hrSettings.weeklyOffDaysHint' | transloco }}</small>
                   </div>
                 </div>
                 <div class="col-md-4">
                   <div class="form-group">
-                    <label>Annual Leave (days)</label>
-                    <input type="number" formControlName="annualLeaveDays" class="form-control" />
+                    <label for="hsAnnual">{{ 'corehr.hrSettings.annualLeaveDays' | transloco }}</label>
+                    <input id="hsAnnual" type="number" formControlName="annualLeaveDays" class="form-control" dir="ltr" sbNormalizeDigits />
                   </div>
                 </div>
                 <div class="col-md-4">
                   <div class="form-group">
-                    <label>Sick Leave (days)</label>
-                    <input type="number" formControlName="sickLeaveDays" class="form-control" />
+                    <label for="hsSick">{{ 'corehr.hrSettings.sickLeaveDays' | transloco }}</label>
+                    <input id="hsSick" type="number" formControlName="sickLeaveDays" class="form-control" dir="ltr" sbNormalizeDigits />
                   </div>
                 </div>
                 <div class="col-md-4">
                   <div class="form-group">
-                    <label>Casual Leave (days)</label>
-                    <input type="number" formControlName="casualLeaveDays" class="form-control" />
+                    <label for="hsCasual">{{ 'corehr.hrSettings.casualLeaveDays' | transloco }}</label>
+                    <input id="hsCasual" type="number" formControlName="casualLeaveDays" class="form-control" dir="ltr" sbNormalizeDigits />
                   </div>
                 </div>
                 <div class="col-md-4">
                   <div class="form-group">
-                    <label>Auto-process Time</label>
-                    <input type="text" formControlName="autoProcessTime" class="form-control"
+                    <label for="hsAutoTime">{{ 'corehr.hrSettings.autoProcessTime' | transloco }}</label>
+                    <input id="hsAutoTime" type="text" formControlName="autoProcessTime" class="form-control" dir="ltr" sbNormalizeDigits
                       placeholder="23:30" />
                   </div>
                 </div>
@@ -144,87 +147,88 @@
                   <div class="form-group form-check">
                     <input type="checkbox" id="autoProc" formControlName="autoProcessEnabled"
                       class="form-check-input" />
-                    <label class="form-check-label" for="autoProc">Auto-process enabled</label>
+                    <label class="form-check-label" for="autoProc">{{ 'corehr.hrSettings.autoProcessEnabled' | transloco }}</label>
                   </div>
                 </div>
                 <div class="col-md-4 d-flex align-items-end">
                   <div class="form-group form-check">
                     <input type="checkbox" id="hrSettingsActive" formControlName="isActive"
                       class="form-check-input" />
-                    <label class="form-check-label" for="hrSettingsActive">Active</label>
+                    <label class="form-check-label" for="hrSettingsActive">{{ 'common.active' | transloco }}</label>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+
           <!-- ====== Biometric Attendance (mobile app / door terminal) ====== -->
           <div class="card card-primary card-outline">
             <div class="card-header">
               <h3 class="card-title">
-                <i class="fas fa-fingerprint mr-1"></i> Biometric Attendance (mobile app / door terminal)
+                <i class="fas fa-fingerprint mr-1"></i> {{ 'corehr.hrSettings.biometricAttendance' | transloco }}
               </h3>
             </div>
             <div class="card-body">
               <div class="row">
                 <div class="col-md-4">
                   <div class="form-group">
-                    <label>Office time zone</label>
-                    <input type="text" formControlName="timeZoneId" class="form-control" placeholder="Asia/Dubai" />
+                    <label for="hsTz">{{ 'corehr.hrSettings.timeZone' | transloco }}</label>
+                    <input id="hsTz" type="text" formControlName="timeZoneId" class="form-control" dir="ltr" placeholder="Asia/Dubai" />
                   </div>
                 </div>
                 <div class="col-md-4">
                   <div class="form-group">
-                    <label>Work-day cut-off (HH:mm)</label>
-                    <input type="text" formControlName="attendanceDayCutoffTime" class="form-control" placeholder="04:00" />
-                    <small class="text-muted">A punch before this time counts for the previous day (night shifts).</small>
+                    <label for="hsCutoff">{{ 'corehr.hrSettings.dayCutoff' | transloco }}</label>
+                    <input id="hsCutoff" type="text" formControlName="attendanceDayCutoffTime" class="form-control" dir="ltr" sbNormalizeDigits placeholder="04:00" />
+                    <small class="text-muted">{{ 'corehr.hrSettings.dayCutoffHint' | transloco }}</small>
                   </div>
                 </div>
                 <div class="col-md-4">
                   <div class="form-group">
-                    <label>Minimum minutes between check-in and check-out</label>
-                    <input type="number" formControlName="minMinutesBetweenInOut" class="form-control" />
-                    <small class="text-muted">Earliest punch = check-in, latest = check-out once this gap is reached.</small>
+                    <label for="hsMinGap">{{ 'corehr.hrSettings.minMinutesInOut' | transloco }}</label>
+                    <input id="hsMinGap" type="number" formControlName="minMinutesBetweenInOut" class="form-control" dir="ltr" sbNormalizeDigits />
+                    <small class="text-muted">{{ 'corehr.hrSettings.minMinutesInOutHint' | transloco }}</small>
                   </div>
                 </div>
               </div>
               <div class="row">
                 <div class="col-md-4">
                   <div class="form-group">
-                    <label>Ignore repeat punches within (minutes)</label>
-                    <input type="number" formControlName="duplicatePunchMinutes" class="form-control" />
+                    <label for="hsDup">{{ 'corehr.hrSettings.duplicatePunchMinutes' | transloco }}</label>
+                    <input id="hsDup" type="number" formControlName="duplicatePunchMinutes" class="form-control" dir="ltr" sbNormalizeDigits />
                   </div>
                 </div>
                 <div class="col-md-4 d-flex align-items-end">
                   <div class="form-group form-check">
                     <input type="checkbox" id="mobileAtt" formControlName="mobileAttendanceEnabled" class="form-check-input" />
-                    <label class="form-check-label" for="mobileAtt">Mobile app check-in enabled</label>
+                    <label class="form-check-label" for="mobileAtt">{{ 'corehr.hrSettings.mobileAttendanceEnabled' | transloco }}</label>
                   </div>
                 </div>
                 <div class="col-md-4 d-flex align-items-end">
                   <div class="form-group form-check">
                     <input type="checkbox" id="officeNet" formControlName="requireOfficeNetwork" class="form-check-input" />
-                    <label class="form-check-label" for="officeNet">Mobile check-in only inside an Office Zone</label>
+                    <label class="form-check-label" for="officeNet">{{ 'corehr.hrSettings.requireOfficeZone' | transloco }}</label>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+
           <!-- ====== Data Security & Privacy ====== -->
           <div class="card card-primary card-outline">
             <div class="card-header">
               <h3 class="card-title">
-                <i class="fas fa-shield-alt mr-1"></i> Data Security &amp; Privacy
+                <i class="fas fa-shield-alt mr-1"></i> {{ 'corehr.hrSettings.dataSecurity' | transloco }}
               </h3>
               <div class="card-tools">
-                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse" [title]="'corehr.shared.collapse' | transloco" [attr.aria-label]="'corehr.shared.collapse' | transloco">
                   <i class="fas fa-minus"></i>
                 </button>
               </div>
             </div>
             <div class="card-body">
               <p class="text-muted">
-                Controls how employee and HR data is handled across the module.
-                Additional data-security and privacy options will be added here over time.
+                {{ 'corehr.hrSettings.dataSecurityIntro' | transloco }}
               </p>
               <div class="row">
                 <div class="col-md-6">
@@ -232,55 +236,59 @@
                     <input type="checkbox" id="hardDelete" formControlName="isHardDelete"
                       class="form-check-input" />
                     <label class="form-check-label" for="hardDelete">
-                      Permanently delete records (hard delete)
+                      {{ 'corehr.hrSettings.hardDelete' | transloco }}
                     </label>
                     <small class="form-text text-muted">
-                      When off, removed records are only inactivated (soft delete)
-                      and can be recovered later.
+                      {{ 'corehr.hrSettings.hardDeleteHint' | transloco }}
                     </small>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+
           <div class="card-footer bg-transparent border-0 px-0">
             <button type="submit" class="btn btn-sm btn-primary"
               [disabled]="saving || (!isCreate && !isUpdate)">
-              <i class="fas fa-save"></i> {{ saving ? 'Saving...' : 'Save Settings' }}
+              <i class="fas fa-save"></i> {{ (saving ? 'corehr.hrSettings.saving' : 'corehr.hrSettings.saveSettings') | transloco }}
             </button>
           </div>
         </form>
+
         <!-- ====== Manual Attendance Upload (only when source = 1) ====== -->
         @if (attendanceSource === 1) {
           <div class="card card-success card-outline">
             <div class="card-header">
-              <h3 class="card-title">Manual Attendance Upload</h3>
+              <h3 class="card-title">{{ 'corehr.hrSettings.manualUpload' | transloco }}</h3>
             </div>
             <div class="card-body">
               <p class="text-muted">
-                Expected header row:
-                <code>EmployeeCode | Date | CheckIn | CheckOut | Status</code>.
-                Dates and times accept any standard format; unknown employee codes are
-                skipped and reported.
+                {{ 'corehr.hrSettings.expectedHeader' | transloco }}
+                <code dir="ltr">EmployeeCode | Date | CheckIn | CheckOut | Status</code>.
+                {{ 'corehr.hrSettings.uploadHint' | transloco }}
               </p>
               <div class="custom-file mb-3" style="max-width:520px">
                 <input type="file" class="custom-file-input" id="excelFile" accept=".xlsx,.xls"
                   (change)="onFileChange($event)" />
-                <label class="custom-file-label" for="excelFile">
-                  {{ selectedFile?.name || 'Choose Excel file' }}
+                <label class="custom-file-label" for="excelFile" [attr.data-browse]="'corehr.shared.browse' | transloco">
+                  @if (selectedFile?.name) {
+                    <bdi>{{ selectedFile?.name }}</bdi>
+                  } @else {
+                    {{ 'corehr.hrSettings.chooseExcel' | transloco }}
+                  }
                 </label>
               </div>
               <button type="button" class="btn btn-success btn-sm" (click)="uploadAttendance()"
                 [disabled]="!selectedFile || uploading">
                 <i class="fas fa-upload"></i>
-                {{ uploading ? 'Uploading...' : 'Upload & Process' }}
+                {{ (uploading ? 'corehr.hrSettings.uploading' : 'corehr.hrSettings.uploadProcess') | transloco }}
               </button>
               @if (uploadResult; as r) {
                 <div class="mt-3 alert alert-info">
-                  <strong>Batch:</strong> {{ r.batchId }}<br />
-                  <strong>Total:</strong> {{ r.totalRows }} •
-                  <strong>Success:</strong> {{ r.successRows }} •
-                  <strong>Failed:</strong> {{ r.failedRows }}
+                  <strong>{{ 'corehr.hrSettings.batch' | transloco }}</strong> <span dir="ltr">{{ r.batchId }}</span><br />
+                  <strong>{{ 'corehr.hrSettings.totalRows' | transloco }}</strong> {{ r.totalRows }} •
+                  <strong>{{ 'corehr.hrSettings.successRows' | transloco }}</strong> {{ r.successRows }} •
+                  <strong>{{ 'corehr.hrSettings.failedRows' | transloco }}</strong> {{ r.failedRows }}
                 </div>
               }
             </div>
@@ -294,226 +302,7 @@
 @if (!isView) {
   <div class="content-wrapper">
     <div class="alert alert-danger text-center">
-      {{ pageDisplayMessage }}
+      {{ pageDisplayMessage | transloco }}
     </div>
   </div>
 }
-
-<!-- <ngx-spinner size="medium" type="ball-clip-rotate-pulse">
-<p class="text-white">Please Wait..</p>
-</ngx-spinner>
-
-<div class="content-wrapper" *ngIf="isView">
-
-  <section class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1>HR Settings</h1>
-        </div>
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a [routerLink]="['/business/home']">Home</a></li>
-            <li class="breadcrumb-item active">HR Settings</li>
-          </ol>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="content">
-    <div class="container-fluid">
-
-      <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()">
-        <input type="hidden" formControlName="id" />
-        <input type="hidden" formControlName="createUpdateBy" />
-
-
-        <div class="card card-primary card-outline">
-          <div class="card-header">
-            <h3 class="card-title">Attendance Source</h3>
-            <div class="card-tools">
-              <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                <i class="fas fa-minus"></i>
-              </button>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="form-group">
-                  <label>Source <span class="text-danger">*</span></label>
-                  <select formControlName="attendanceSource" class="form-control">
-                    <option [ngValue]="1">Manual Excel Upload</option>
-                    <option [ngValue]="2">Biometric (Fingerprint / Face / Iris)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-6" *ngIf="attendanceSource === 2">
-                <div class="form-group">
-                  <label>Biometric Provider</label>
-                  <select formControlName="biometricProvider" class="form-control">
-                    <option [ngValue]="null">— Select —</option>
-                    <option [ngValue]="1">Fingerprint</option>
-                    <option [ngValue]="2">Face</option>
-                    <option [ngValue]="3">Iris</option>
-                    <option [ngValue]="4">Multi-modal</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <ng-container *ngIf="attendanceSource === 2">
-              <div class="form-group">
-                <label>Biometric DB Connection String</label>
-                <input type="text" formControlName="biometricConnectionString" class="form-control"
-                  placeholder="Server=...;Database=...;User Id=...;Password=..." />
-                <small class="text-muted">Stored encrypted at rest. Read-only access is enough.</small>
-              </div>
-              <div class="form-group">
-                <label>Source Object (table or SP)</label>
-                <input type="text" formControlName="biometricSourceObject" class="form-control"
-                  placeholder="e.g. dbo.vw_DailyPunches" />
-              </div>
-            </ng-container>
-          </div>
-        </div>
-
-
-        <div class="card card-primary card-outline">
-          <div class="card-header">
-            <h3 class="card-title">Work Hours &amp; Leave</h3>
-            <div class="card-tools">
-              <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                <i class="fas fa-minus"></i>
-              </button>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-3">
-                <div class="form-group">
-                  <label>Office Start</label>
-                  <input type="text" formControlName="officeStartTime" class="form-control"
-                    placeholder="08:30" />
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="form-group">
-                  <label>Office End</label>
-                  <input type="text" formControlName="officeEndTime" class="form-control"
-                    placeholder="17:30" />
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="form-group">
-                  <label>Grace (min)</label>
-                  <input type="number" formControlName="gracePeriodMinutes" class="form-control" />
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="form-group">
-                  <label>Weekly Off Days (CSV)</label>
-                  <input type="text" formControlName="weeklyOffDays" class="form-control"
-                    placeholder="5,6" />
-                  <small class="text-muted">0=Sun … 6=Sat. UAE default: 5,6</small>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <div class="form-group">
-                  <label>Annual Leave (days)</label>
-                  <input type="number" formControlName="annualLeaveDays" class="form-control" />
-                </div>
-              </div>
-              <div class="col-md-4">
-                <div class="form-group">
-                  <label>Sick Leave (days)</label>
-                  <input type="number" formControlName="sickLeaveDays" class="form-control" />
-                </div>
-              </div>
-              <div class="col-md-4">
-                <div class="form-group">
-                  <label>Casual Leave (days)</label>
-                  <input type="number" formControlName="casualLeaveDays" class="form-control" />
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <div class="form-group">
-                  <label>Auto-process Time</label>
-                  <input type="text" formControlName="autoProcessTime" class="form-control"
-                    placeholder="23:30" />
-                </div>
-              </div>
-              <div class="col-md-4 d-flex align-items-end">
-                <div class="form-group form-check">
-                  <input type="checkbox" id="autoProc" formControlName="autoProcessEnabled"
-                    class="form-check-input" />
-                  <label class="form-check-label" for="autoProc">Auto-process enabled</label>
-                </div>
-              </div>
-              <div class="col-md-4 d-flex align-items-end">
-                <div class="form-group form-check">
-                  <input type="checkbox" id="hrSettingsActive" formControlName="isActive"
-                    class="form-check-input" />
-                  <label class="form-check-label" for="hrSettingsActive">Active</label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card-footer">
-            <button type="submit" class="btn btn-sm btn-primary"
-              [disabled]="saving || (!isCreate && !isUpdate)">
-              <i class="fas fa-save"></i> {{ saving ? 'Saving...' : 'Save Settings' }}
-            </button>
-          </div>
-        </div>
-      </form>
-
-
-      <div class="card card-success card-outline" *ngIf="attendanceSource === 1">
-        <div class="card-header">
-          <h3 class="card-title">Manual Attendance Upload</h3>
-        </div>
-        <div class="card-body">
-          <p class="text-muted">
-            Expected header row:
-            <code>EmployeeCode | Date | CheckIn | CheckOut | Status</code>.
-            Dates and times accept any standard format; unknown employee codes are
-            skipped and reported.
-          </p>
-
-          <div class="custom-file mb-3" style="max-width:520px">
-            <input type="file" class="custom-file-input" id="excelFile" accept=".xlsx,.xls"
-              (change)="onFileChange($event)" />
-            <label class="custom-file-label" for="excelFile">
-              {{ selectedFile?.name || 'Choose Excel file' }}
-            </label>
-          </div>
-
-          <button type="button" class="btn btn-success btn-sm" (click)="uploadAttendance()"
-            [disabled]="!selectedFile || uploading">
-            <i class="fas fa-upload"></i>
-            {{ uploading ? 'Uploading...' : 'Upload & Process' }}
-          </button>
-
-          <div *ngIf="uploadResult as r" class="mt-3 alert alert-info">
-            <strong>Batch:</strong> {{ r.batchId }}<br />
-            <strong>Total:</strong> {{ r.totalRows }} •
-            <strong>Success:</strong> {{ r.successRows }} •
-            <strong>Failed:</strong> {{ r.failedRows }}
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-</div>
-
-<div class="content-wrapper" *ngIf="!isView">
-  <div class="alert alert-danger text-center">
-    {{ pageDisplayMessage }}
-  </div>
-</div> -->

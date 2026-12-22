@@ -1,1 +1,75 @@
-{}
+{
+  "module": "التوظيف",
+  "toast": {
+    "saveFailed": "تعذر حفظ السجل.",
+    "actionFailed": "تعذر إتمام الإجراء.",
+    "moveFailed": "تعذر نقل المتقدم."
+  },
+  "requisition": {
+    "title": "طلبات التوظيف",
+    "breadcrumb": "طلبات التوظيف",
+    "listTitle": "قائمة طلبات التوظيف",
+    "newButton": "طلب توظيف جديد",
+    "searchPlaceholder": "البحث بالرمز…",
+    "position": "الوظيفة",
+    "vacancies": "الشواغر",
+    "postings": "الإعلانات",
+    "empty": "لا توجد طلبات توظيف.",
+    "formTitleNew": "طلب توظيف جديد",
+    "formTitleEdit": "تعديل طلب التوظيف",
+    "selectPosition": "-- اختر الوظيفة --",
+    "requiredBy": "مطلوب بحلول",
+    "minExperience": "الحد الأدنى للخبرة (سنوات)",
+    "budgetMin": "الحد الأدنى للميزانية",
+    "budgetMax": "الحد الأقصى للميزانية",
+    "replacement": "بديل؟",
+    "backfill": "شغل وظيفة شاغرة بسبب مغادرة",
+    "qualification": "المؤهل المطلوب",
+    "justification": "المبررات"
+  },
+  "jobPosting": {
+    "title": "إعلانات الوظائف",
+    "breadcrumb": "إعلانات الوظائف",
+    "listTitle": "قائمة الإعلانات",
+    "newButton": "إعلان جديد",
+    "searchPlaceholder": "البحث بالعنوان / الرمز…",
+    "location": "الموقع",
+    "applicants": "المتقدمون",
+    "remote": "عن بُعد",
+    "empty": "لا توجد إعلانات وظائف.",
+    "publish": "نشر",
+    "pipeline": "مسار المتقدمين",
+    "formTitleNew": "إعلان وظيفة جديد",
+    "formTitleEdit": "تعديل إعلان الوظيفة",
+    "approvedRequisition": "طلب التوظيف المعتمد",
+    "selectRequisition": "-- اختر طلب توظيف معتمدًا --",
+    "onlyApprovedHint": "يمكن الإعلان عن طلبات التوظيف المعتمدة فقط.",
+    "responsibilities": "المسؤوليات",
+    "requirements": "المتطلبات",
+    "workLocation": "موقع العمل",
+    "remoteQuestion": "عن بُعد؟",
+    "remoteFriendly": "يتيح العمل عن بُعد",
+    "salaryRange": "نطاق الراتب",
+    "closingDate": "تاريخ الإغلاق"
+  },
+  "pipeline": {
+    "title": "مسار المتقدمين",
+    "breadcrumb": "مسار المتقدمين",
+    "jobPosting": "إعلان الوظيفة",
+    "selectPosting": "-- اختر إعلانًا --",
+    "applicantCount": "عدد المتقدمين: {{count}}",
+    "choosePosting": "اختر إعلانًا لعرض مسار المتقدمين إليه.",
+    "years": "{{count}} سنوات",
+    "resume": "السيرة الذاتية",
+    "advance": "نقل إلى المرحلة التالية",
+    "confirmReject": "هل تريد رفض طلب {{name}}؟",
+    "stages": {
+      "applied": "تم التقديم",
+      "screening": "الفرز",
+      "shortlisted": "القائمة المختصرة",
+      "interviewing": "المقابلة",
+      "offer": "العرض الوظيفي",
+      "hired": "تم التعيين"
+    }
+  }
+}

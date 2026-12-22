@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { SB_I18N, provideTranslocoScope } from '@app/core/i18n';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'; 
 import { NgxSpinnerModule } from 'ngx-spinner';
@@ -17,12 +18,14 @@ import { ConfirmDialogComponent } from "@app/shared/confirm-dialog/confirm-dialo
     RoleMenuComponent
   ],
   imports: [
+    ...SB_I18N,
     CommonModule,
     SecurityRoutingModule,
     ReactiveFormsModule,
     FormsModule,
     NgxSpinnerModule,
     ConfirmDialogComponent
-]
+],
+  providers: [provideTranslocoScope('security')],
 })
 export class SecurityModule { }

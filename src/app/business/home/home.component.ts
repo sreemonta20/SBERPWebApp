@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
   Renderer2,
+  inject,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -19,6 +20,7 @@ import {
   SessionStorageService,
   ValidationFormsService,
 } from '@app/core/services/index';
+import { TranslocoService } from '@app/core/i18n';
 import { ScriptLoaderService } from '@app/core/services/script-loader.service';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { Subject, filter, take, takeUntil, tap } from 'rxjs';
@@ -40,6 +42,7 @@ const DASHBOARD_LIBRARIES = [
   styleUrls: ['./home.component.css'],
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
+  private transloco = inject(TranslocoService);
   // Current User
   public appUserProfileId: string = '';
 
@@ -68,7 +71,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.titleService.setTitle(MessageConstants.HOME_DASHBOARD_TITLE);
+    this.titleService.setTitle(this.transloco.translate('common.dashboard'));
     this.loadUserData();
   }
 

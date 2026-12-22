@@ -182,7 +182,7 @@ export class RequisitionComponent implements OnInit, AfterViewInit {
   saveRequisition(): void {
     if (this.requisitionForm.invalid) {
       this.requisitionForm.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const v = this.requisitionForm.value;
@@ -210,11 +210,11 @@ export class RequisitionComponent implements OnInit, AfterViewInit {
       next: (response: any) => {
         this.loadingService.setLoading(false);
         if (response?.success) {
-          this.notifyService.showSuccess(response.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(response, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.viewMode = 'list';
           this.loadRequisitionsPaging();
         } else {
-          this.notifyService.showWarning(response?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+          this.notifyService.showWarning(this.notifyService.apiMessage(response, 'recruitment.toast.saveFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         }
       },
       error: (error) => this.handleError(error),
@@ -241,10 +241,10 @@ export class RequisitionComponent implements OnInit, AfterViewInit {
 
   private afterAction(response: any): void {
     if (response?.success) {
-      this.notifyService.showSuccess(response.message, MessageConstants.GENERAL_SUCCESS_TITLE);
+      this.notifyService.showSuccess(this.notifyService.apiMessage(response, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE);
       this.loadRequisitionsPaging();
     } else {
-      this.notifyService.showWarning(response?.message || 'Action failed', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning(this.notifyService.apiMessage(response, 'recruitment.toast.actionFailed'), MessageConstants.GENERAL_WARNING_TITLE);
     }
   }
 
@@ -276,7 +276,7 @@ export class RequisitionComponent implements OnInit, AfterViewInit {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
     this.notifyService.showError(
-      isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message,
+      isCommonErrorShow ? 'common.toast.internalError' : (this.error_message || 'common.toast.unexpected'),
       MessageConstants.GENERAL_ERROR_TITLE,
     );
   }

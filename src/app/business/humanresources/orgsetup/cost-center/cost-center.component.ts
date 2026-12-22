@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonService, LoaderService, NotificationService } from '@app/core/services';
@@ -9,6 +9,7 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
 
 @Component({
   selector: 'app-cost-center',
@@ -19,7 +20,7 @@ import { take } from 'rxjs';
 export class CostCenterComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false; public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
   public isEdit = false;
@@ -38,6 +39,7 @@ export class CostCenterComponent implements OnInit {
   private pendingDeleteId = '';
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -62,12 +64,14 @@ export class CostCenterComponent implements OnInit {
   initForm(): void {
     this.form = this.formBuilder.group({
       id: [null],
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.maxLength(200)]],
+      nameAr: ['', Validators.maxLength(200)],
       companyId: [null],
       branchId: [null],
       parentCostCenterId: [null],
       ownerEmployeeId: [null],
       description: [''],
+      descriptionAr: ['', Validators.maxLength(300)],
       createUpdateBy: [this.appUserProfileId],
     });
   }
@@ -111,6 +115,7 @@ export class CostCenterComponent implements OnInit {
   openCreate(): void { this.isEdit = false; this.initForm(); this.viewMode = 'form'; }
   openEdit(row: any): void {
     this.isEdit = true;
+    this.initForm();
     this.form.patchValue({ ...row, createUpdateBy: this.appUserProfileId });
     this.viewMode = 'form';
   }
@@ -124,9 +129,9 @@ export class CostCenterComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message || MessageConstants.GENERAL_SUCCESS_TITLE, MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.backToList();
-        } else { this.notifyService.showWarning(res?.message || MessageConstants.GENERAL_WARNING_TITLE, MessageConstants.GENERAL_WARNING_TITLE); }
+        } else { this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE); }
       },
       error: (err) => { this.loadingService.setLoading(false); this.handleError(err); },
     });
@@ -134,7 +139,7 @@ export class CostCenterComponent implements OnInit {
 
   confirmDelete(row: any): void {
     this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Delete cost center "${row.name}"?`;
+    this.deleteConfirmationMessage = this.transloco.translate('orgsetup.costCenter.deleteConfirm', { name: localizedName(row, 'name', this.transloco.getActiveLang()) });
     this.confirmDialog.open();
   }
   onDeleteConfirmed(): void {
@@ -142,8 +147,8 @@ export class CostCenterComponent implements OnInit {
     this.service.delete(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else { this.notifyService.showWarning(res?.message, MessageConstants.GENERAL_WARNING_TITLE); }
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else { this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE); }
       },
       error: (err) => { this.loadingService.setLoading(false); this.handleError(err); },
     });
@@ -151,6 +156,6 @@ export class CostCenterComponent implements OnInit {
 
   private handleError(err: any): void {
     this.error_message = err;
-    if (isCommonErrorShow) this.notifyService.showError(MessageConstants.INTERNAL_ERROR_MEG, MessageConstants.GENERAL_ERROR_TITLE);
+    if (isCommonErrorShow) this.notifyService.showError('common.toast.internalError', MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

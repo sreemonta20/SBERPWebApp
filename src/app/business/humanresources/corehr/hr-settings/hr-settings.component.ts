@@ -29,7 +29,7 @@ export class HrSettingsComponent implements OnInit, AfterViewInit {
   public isCreate = false;
   public isUpdate = false;
   public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   // Form
   public settingsForm!: FormGroup;
@@ -146,7 +146,7 @@ export class HrSettingsComponent implements OnInit, AfterViewInit {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -158,7 +158,7 @@ export class HrSettingsComponent implements OnInit, AfterViewInit {
     if (this.settingsForm.invalid) {
       this.settingsForm.markAllAsTouched();
       this.notifyService.showWarning(
-        'Please fix the highlighted fields',
+        'validation.formInvalid',
         MessageConstants.GENERAL_WARNING_TITLE,
       );
       return;
@@ -177,12 +177,12 @@ export class HrSettingsComponent implements OnInit, AfterViewInit {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Settings saved',
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Save failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -193,7 +193,7 @@ export class HrSettingsComponent implements OnInit, AfterViewInit {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -222,12 +222,12 @@ export class HrSettingsComponent implements OnInit, AfterViewInit {
         if (response?.success) {
           this.uploadResult = response.result;
           this.notifyService.showSuccess(
-            response.message || 'Attendance imported',
+            this.notifyService.apiMessage(response, 'corehr.hrSettings.attendanceImported'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Upload failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -238,7 +238,7 @@ export class HrSettingsComponent implements OnInit, AfterViewInit {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );

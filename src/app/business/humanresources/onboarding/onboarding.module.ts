@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxSpinnerModule } from 'ngx-spinner';
+import { SB_I18N, provideTranslocoScope } from '@app/core/i18n';
 
 import { OnboardingRoutingModule } from './onboarding.routes';
 import { OnboardingComponent } from './onboarding/onboarding.component';
@@ -22,6 +23,8 @@ import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialo
     FormsModule,
     NgxSpinnerModule,
     ConfirmDialogComponent,
+    ...SB_I18N,
   ],
+  providers: [provideTranslocoScope('onboarding')],
 })
 export class OnboardingModule {}

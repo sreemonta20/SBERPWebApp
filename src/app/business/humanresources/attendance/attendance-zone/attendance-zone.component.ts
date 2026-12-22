@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -11,6 +11,8 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+import { LanguageService } from '@app/core/services/language.service';
 
 /**
  * Office zones: where a mobile check-in is allowed. A punch passes when the phone's IP is in an
@@ -26,7 +28,7 @@ import { take } from 'rxjs';
 export class AttendanceZoneComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false; public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
   public isEdit = false;
@@ -43,6 +45,9 @@ export class AttendanceZoneComponent implements OnInit {
   private pendingDeleteId = '';
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
 
   constructor(
     public router: Router,
@@ -66,6 +71,7 @@ export class AttendanceZoneComponent implements OnInit {
       id: [null],
       zoneCode: ['', Validators.required],
       name: ['', Validators.required],
+      nameAr: ['', [Validators.maxLength(100)]],
       allowedIpRanges: [''],
       allowedWifiBssids: [''],
       latitude: [null],
@@ -109,7 +115,7 @@ export class AttendanceZoneComponent implements OnInit {
     this.isEdit = true;
     this.initializeForm();
     this.zoneForm.patchValue({
-      id: row.id, zoneCode: row.zoneCode, name: row.name, allowedIpRanges: row.allowedIpRanges,
+      id: row.id, zoneCode: row.zoneCode, name: row.name, nameAr: row.nameAr ?? '', allowedIpRanges: row.allowedIpRanges,
       allowedWifiBssids: row.allowedWifiBssids, latitude: row.latitude, longitude: row.longitude,
       radiusMeters: row.radiusMeters, remarks: row.remarks, isActive: row.isActive !== false,
     });
@@ -121,7 +127,7 @@ export class AttendanceZoneComponent implements OnInit {
   saveZone(): void {
     if (this.zoneForm.invalid) {
       this.zoneForm.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.zoneForm.value, createUpdateBy: this.appUserProfileId };
@@ -130,9 +136,9 @@ export class AttendanceZoneComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.viewMode = 'list'; this.loadZonesPaging();
-        } else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        } else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -141,7 +147,9 @@ export class AttendanceZoneComponent implements OnInit {
   deleteZone(row: any): void {
     if (!this.isDelete || !row?.id) return;
     this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Zone ${row.name} will be inactivated. Mobile check-ins from it will be refused. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('attendance.zone.confirmInactivate', {
+      name: localizedName(row, 'name', this.language.lang()),
+    });
     this.confirmDialog?.open();
   }
 
@@ -151,8 +159,8 @@ export class AttendanceZoneComponent implements OnInit {
     this.attendanceService.deleteAttendanceZone(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Removed', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadZonesPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Remove failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadZonesPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingDeleteId = '';
       },
       error: (e) => { this.handleError(e); this.pendingDeleteId = ''; },
@@ -167,6 +175,7 @@ export class AttendanceZoneComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    // HttpErrorResponse -> api.<messageCode> text when known, else the server's (localized) message
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : error, MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

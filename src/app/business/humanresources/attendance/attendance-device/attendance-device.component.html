@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Attendance Devices</h1></div>
+        <div class="col-sm-6"><h1>{{ 'attendance.device.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Attendance</a></li>
-            <li class="breadcrumb-item active">Attendance Devices</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'attendance.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'attendance.device.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,15 +16,15 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       @if (isView && newDeviceKey) {
         <div class="alert alert-info">
-          <strong>Device key (shown only once):</strong>
-          <code class="ml-2 user-select-all">{{ newDeviceKey }}</code>
-          <div class="small mt-1">Enter it in the device bridge as the <code>X-Device-Key</code> header. Only its hash is stored; if it is lost, edit the device and tick "New device key".</div>
-          <button type="button" class="close" (click)="newDeviceKey = null"><span>&times;</span></button>
+          <strong>{{ 'attendance.device.keyTitle' | transloco }}</strong>
+          <code class="ml-2 user-select-all" dir="ltr">{{ newDeviceKey }}</code>
+          <div class="small mt-1">{{ 'attendance.device.keyHint' | transloco }}</div>
+          <button type="button" class="close" [attr.aria-label]="'common.close' | transloco" (click)="newDeviceKey = null"><span>&times;</span></button>
         </div>
       }
 
@@ -32,22 +32,22 @@
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Door Terminals</h3>
+            <h3 class="card-title mt-1">{{ 'attendance.device.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Device</button>
+              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'attendance.device.new' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / name / serial…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'attendance.device.searchPlaceholder' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -57,29 +57,38 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Code</th><th>Name</th><th>Serial No.</th><th>Protocol</th><th>Location</th><th>Last Seen</th><th class="text-center">Status</th><th class="text-center" style="width:110px">Actions</th></tr>
+                  <tr>
+                    <th>{{ 'common.code' | transloco }}</th>
+                    <th>{{ 'common.name' | transloco }}</th>
+                    <th>{{ 'attendance.device.serialNo' | transloco }}</th>
+                    <th>{{ 'attendance.device.protocol' | transloco }}</th>
+                    <th>{{ 'attendance.device.location' | transloco }}</th>
+                    <th>{{ 'attendance.device.lastSeen' | transloco }}</th>
+                    <th class="text-center">{{ 'common.status' | transloco }}</th>
+                    <th class="text-center" style="width:110px">{{ 'common.actions' | transloco }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @if (deviceList.length === 0) {
-                    <tr><td colspan="8" class="text-center text-muted">No devices registered yet.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted">{{ 'attendance.device.noRecords' | transloco }}</td></tr>
                   }
                   @for (d of deviceList; track d) {
                     <tr>
-                      <td>{{ d.deviceCode }}</td>
-                      <td>{{ d.name }}<div><small class="text-muted">{{ d.vendor }} {{ d.model }}</small></div></td>
-                      <td>{{ d.serialNumber }}</td>
-                      <td>{{ d.protocolName }}</td>
-                      <td>{{ d.location }}@if (d.ipAddress) {
-                        <div><small class="text-muted">IP {{ d.ipAddress }}</small></div>
+                      <td dir="ltr">{{ d.deviceCode }}</td>
+                      <td><span dir="auto">{{ d | locName }}</span><div><small class="text-muted" dir="ltr">{{ d.vendor }} {{ d.model }}</small></div></td>
+                      <td dir="ltr">{{ d.serialNumber }}</td>
+                      <td>{{ protocolKey(d.protocol) ? (protocolKey(d.protocol) | transloco) : d.protocolName }}</td>
+                      <td><span dir="auto">{{ d.location }}</span>@if (d.ipAddress) {
+                        <div><small class="text-muted">{{ 'attendance.device.ip' | transloco }} <span dir="ltr">{{ d.ipAddress }}</span></small></div>
                       }</td>
-                      <td>{{ d.lastSeenDate ? (d.lastSeenDate + 'Z' | date: 'dd MMM yyyy HH:mm') : 'Never' }}</td>
-                      <td class="text-center"><span class="badge" [class.badge-success]="d.isActive" [class.badge-secondary]="!d.isActive">{{ d.isActive ? 'Active' : 'Inactive' }}</span></td>
+                      <td>{{ d.lastSeenDate ? (d.lastSeenDate + 'Z' | locDate: 'dd MMM yyyy HH:mm') : ('attendance.device.never' | transloco) }}</td>
+                      <td class="text-center"><span class="badge" [class.badge-success]="d.isActive" [class.badge-secondary]="!d.isActive">{{ (d.isActive ? 'common.active' : 'common.inactive') | transloco }}</span></td>
                       <td class="text-center action-icons">
                         @if (isUpdate) {
-                          <a title="Edit" (click)="editDevice(d)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="editDevice(d)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isDelete && d.isActive) {
-                          <a title="Inactivate" (click)="deleteDevice(d)"><i class="fas fa-trash text-danger"></i></a>
+                          <a [title]="'attendance.inactivate' | transloco" [attr.aria-label]="'attendance.inactivate' | transloco" (click)="deleteDevice(d)"><i class="fas fa-trash text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -89,13 +98,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ totalRows ? ('common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows }) : ('common.table.showingEmpty' | transloco) }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -104,56 +113,63 @@
       <!-- FORM -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Attendance Device</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'attendance.device.formEdit' : 'attendance.device.formNew') | transloco }}</h3></div>
           <form [formGroup]="deviceForm" (ngSubmit)="saveDevice()">
             <div class="card-body">
               <div class="row">
-                <div class="col-md-3 form-group"><label>Code <span class="text-danger">*</span></label><input class="form-control" formControlName="deviceCode" placeholder="DEV-01"></div>
-                <div class="col-md-5 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name" placeholder="Main entrance"></div>
-                <div class="col-md-4 form-group"><label>Serial No. <span class="text-danger">*</span></label><input class="form-control" formControlName="serialNumber" placeholder="As shown in the device's System Info"></div>
+                <div class="col-md-3 form-group"><label for="devCode">{{ 'common.code' | transloco }} <span class="text-danger">*</span></label><input id="devCode" class="form-control" dir="ltr" formControlName="deviceCode" placeholder="DEV-01"></div>
+                <div class="col-md-5 form-group"><label for="devName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="devName" class="form-control" dir="ltr" formControlName="name" [placeholder]="'attendance.device.namePlaceholder' | transloco"></div>
+                <div class="col-md-4 form-group"><label for="devSerial">{{ 'attendance.device.serialNo' | transloco }} <span class="text-danger">*</span></label><input id="devSerial" class="form-control" dir="ltr" formControlName="serialNumber" [placeholder]="'attendance.device.serialPlaceholder' | transloco"></div>
               </div>
               <div class="row">
-                <div class="col-md-3 form-group"><label>Vendor</label><input class="form-control" formControlName="vendor"></div>
-                <div class="col-md-3 form-group"><label>Model</label><input class="form-control" formControlName="model"></div>
+                <div class="col-md-5 offset-md-3 form-group">
+                  <label for="devNameAr">{{ 'common.nameAr' | transloco }}</label>
+                  <input id="devNameAr" type="text" class="form-control" formControlName="nameAr" dir="rtl" lang="ar" maxlength="100">
+                  @if (deviceForm.get('nameAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 100 } }}</small>
+                  }
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3 form-group"><label for="devVendor">{{ 'attendance.device.vendor' | transloco }}</label><input id="devVendor" class="form-control" dir="ltr" formControlName="vendor"></div>
+                <div class="col-md-3 form-group"><label for="devModel">{{ 'attendance.device.model' | transloco }}</label><input id="devModel" class="form-control" dir="ltr" formControlName="model"></div>
                 <div class="col-md-3 form-group">
-                  <label>Protocol <span class="text-danger">*</span></label>
-                  <select class="form-control" formControlName="protocol">
-                    @for (p of protocols; track p) {
-                      <option [ngValue]="p.id">{{ p.name }}</option>
+                  <label for="devProtocol">{{ 'attendance.device.protocol' | transloco }} <span class="text-danger">*</span></label>
+                  <select id="devProtocol" class="form-control" formControlName="protocol">
+                    @for (p of protocols; track p.id) {
+                      <option [ngValue]="p.id">{{ p.key | transloco }}</option>
                     }
                   </select>
                 </div>
-                <div class="col-md-3 form-group"><label>Fixed IP (optional)</label><input class="form-control" formControlName="ipAddress" placeholder="192.168.1.50"></div>
+                <div class="col-md-3 form-group"><label for="devIp">{{ 'attendance.device.fixedIp' | transloco }}</label><input id="devIp" class="form-control" dir="ltr" sbNormalizeDigits formControlName="ipAddress" placeholder="192.168.1.50"></div>
               </div>
               <div class="row">
-                <div class="col-md-6 form-group"><label>Location</label><input class="form-control" formControlName="location"></div>
-                <div class="col-md-6 form-group"><label>Remarks</label><input class="form-control" formControlName="remarks"></div>
+                <div class="col-md-6 form-group"><label for="devLocation">{{ 'attendance.device.location' | transloco }}</label><input id="devLocation" class="form-control" dir="auto" formControlName="location"></div>
+                <div class="col-md-6 form-group"><label for="devRemarks">{{ 'common.remarks' | transloco }}</label><input id="devRemarks" class="form-control" dir="auto" formControlName="remarks"></div>
               </div>
               <div class="row">
                 <div class="col-md-3">
                   <div class="custom-control custom-switch">
                     <input type="checkbox" class="custom-control-input" id="devActive" formControlName="isActive">
-                    <label class="custom-control-label" for="devActive">Active</label>
+                    <label class="custom-control-label" for="devActive">{{ 'common.active' | transloco }}</label>
                   </div>
                 </div>
                 @if (isEdit && +deviceForm.value.protocol === 2) {
                   <div class="col-md-5">
                     <div class="custom-control custom-switch">
                       <input type="checkbox" class="custom-control-input" id="devKey" formControlName="regenerateKey">
-                      <label class="custom-control-label" for="devKey">New device key (the old one stops working)</label>
+                      <label class="custom-control-label" for="devKey">{{ 'attendance.device.newKey' | transloco }}</label>
                     </div>
                   </div>
                 }
               </div>
               @if (+deviceForm.value.protocol === 1) {
-                <p class="text-muted small mt-3 mb-0">
-                  On the terminal: Menu → Comm. → Cloud Server Setting → server address = this server (API gateway), port 5200, HTTPS if the terminal supports it.
-                </p>
+                <p class="text-muted small mt-3 mb-0">{{ 'attendance.device.zkHint' | transloco }}</p>
               }
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

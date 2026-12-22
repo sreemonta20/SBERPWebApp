@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Monthly Attendance Summary</h1></div>
+        <div class="col-sm-6"><h1>{{ 'attendance.summary.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Attendance</a></li>
-            <li class="breadcrumb-item active">Summary</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'attendance.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'attendance.summary.breadcrumbActive' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,7 +16,7 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       @if (isView) {
@@ -24,19 +24,19 @@
           <div class="card-header">
             <div class="row align-items-center">
               <div class="col-md-3">
-                <label class="mb-0 mr-2">Month</label>
-                <input type="month" class="form-control form-control-sm d-inline-block" style="width:60%" [(ngModel)]="month" (change)="load()">
+                <label class="mb-0 mr-2" for="summaryMonth">{{ 'attendance.summary.month' | transloco }}</label>
+                <input id="summaryMonth" type="month" class="form-control form-control-sm d-inline-block" style="width:60%" dir="ltr" [(ngModel)]="month" (change)="load()">
               </div>
               <div class="col-md-4">
-                <label class="mb-0 mr-2">Department</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:60%" [(ngModel)]="departmentId" (change)="load()">
-                  <option value="">All</option>
+                <label class="mb-0 mr-2" for="summaryDepartment">{{ 'common.department' | transloco }}</label>
+                <select id="summaryDepartment" class="form-control form-control-sm d-inline-block" style="width:60%" [(ngModel)]="departmentId" (change)="load()">
+                  <option value="">{{ 'common.all' | transloco }}</option>
                   @for (d of departments; track d) {
-                    <option [value]="d.id">{{ d.name }}</option>
+                    <option [value]="d.id">{{ d | locName }}</option>
                   }
                 </select>
               </div>
-              <div class="col-md-5 text-right text-muted"><span>{{ rows.length }} employee(s)</span></div>
+              <div class="col-md-5 text-right text-muted"><span>{{ 'attendance.summary.employeeCount' | transloco: { count: rows.length } }}</span></div>
             </div>
           </div>
           <div class="card-body">
@@ -44,27 +44,27 @@
               <table class="table table-hover table-bordered list-table">
                 <thead>
                   <tr>
-                    <th>Code</th><th>Employee</th><th>Department</th>
-                    <th class="text-center">Present</th><th class="text-center">Absent</th>
-                    <th class="text-center">Leave</th><th class="text-center">Half</th>
-                    <th class="text-center">Late</th><th class="text-center">Total Hrs</th>
+                    <th>{{ 'common.code' | transloco }}</th><th>{{ 'common.employee' | transloco }}</th><th>{{ 'common.department' | transloco }}</th>
+                    <th class="text-center">{{ 'attendance.summary.present' | transloco }}</th><th class="text-center">{{ 'attendance.summary.absent' | transloco }}</th>
+                    <th class="text-center">{{ 'attendance.summary.leave' | transloco }}</th><th class="text-center">{{ 'attendance.summary.half' | transloco }}</th>
+                    <th class="text-center">{{ 'attendance.summary.late' | transloco }}</th><th class="text-center">{{ 'attendance.summary.totalHours' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @if (rows.length === 0) {
-                    <tr><td colspan="9" class="text-center text-muted">No data for the selected month.</td></tr>
+                    <tr><td colspan="9" class="text-center text-muted">{{ 'attendance.summary.noData' | transloco }}</td></tr>
                   }
                   @for (r of rows; track r) {
                     <tr>
-                      <td>{{ r.employeeCode }}</td>
-                      <td>{{ r.fullName }}</td>
-                      <td>{{ r.departmentName }}</td>
+                      <td dir="ltr">{{ r.employeeCode }}</td>
+                      <td dir="auto">{{ r | locName:'fullName' }}</td>
+                      <td dir="auto">{{ r | locName:'departmentName' }}</td>
                       <td class="text-center"><span class="badge badge-success">{{ r.presentDays }}</span></td>
                       <td class="text-center"><span class="badge badge-danger">{{ r.absentDays }}</span></td>
                       <td class="text-center"><span class="badge badge-info">{{ r.leaveDays }}</span></td>
                       <td class="text-center">{{ r.halfDays }}</td>
                       <td class="text-center"><span class="badge badge-warning">{{ r.lateDays }}</span></td>
-                      <td class="text-center">{{ r.totalHours }}</td>
+                      <td class="text-center" dir="ltr">{{ r.totalHours }}</td>
                     </tr>
                   }
                 </tbody>

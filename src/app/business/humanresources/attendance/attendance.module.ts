@@ -12,6 +12,7 @@ import { AttendancePunchComponent } from './attendance-punch/attendance-punch.co
 import { AttendanceDeviceComponent } from './attendance-device/attendance-device.component';
 import { AttendanceZoneComponent } from './attendance-zone/attendance-zone.component';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
+import { SB_I18N, provideTranslocoScope } from '@app/core/i18n';
 
 /**
  * Attendance business module — mirrors CoreHRModule shape.
@@ -35,6 +36,8 @@ import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialo
     FormsModule,
     NgxSpinnerModule,
     ConfirmDialogComponent,
+    ...SB_I18N,
   ],
+  providers: [provideTranslocoScope('attendance')],
 })
 export class AttendanceModule {}

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -11,6 +11,8 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+import { LanguageService } from '@app/core/services/language.service';
 
 /** Leave policies: entitlement per type/scope/year, plus a Grant action that
  *  seeds employee balances from the year's active policies. */
@@ -23,7 +25,7 @@ import { take } from 'rxjs';
 export class LeavePolicyComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false; public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
   public isEdit = false;
@@ -44,6 +46,9 @@ export class LeavePolicyComponent implements OnInit {
   private grantPending = false;
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
 
   constructor(
     public router: Router,
@@ -70,6 +75,7 @@ export class LeavePolicyComponent implements OnInit {
       id: [null],
       policyCode: ['', Validators.required],
       name: ['', Validators.required],
+      nameAr: ['', [Validators.maxLength(200)]],
       leaveTypeId: ['', Validators.required],
       departmentId: [''],
       grade: [null],
@@ -119,7 +125,7 @@ export class LeavePolicyComponent implements OnInit {
     if (!this.isUpdate) return;
     this.isEdit = true;
     this.form.patchValue({
-      id: row.id, policyCode: row.policyCode, name: row.name, leaveTypeId: row.leaveTypeId,
+      id: row.id, policyCode: row.policyCode, name: row.name, nameAr: row.nameAr ?? '', leaveTypeId: row.leaveTypeId,
       departmentId: row.departmentId || '', grade: row.grade, annualEntitlement: row.annualEntitlement,
       minServiceMonths: row.minServiceMonths, maxConsecutiveDays: row.maxConsecutiveDays,
       effectiveYear: row.effectiveYear, createUpdateBy: this.appUserProfileId,
@@ -132,7 +138,7 @@ export class LeavePolicyComponent implements OnInit {
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.form.value, createUpdateBy: this.appUserProfileId };
@@ -140,8 +146,8 @@ export class LeavePolicyComponent implements OnInit {
     this.leaveService.createUpdateLeavePolicy(request).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -151,14 +157,16 @@ export class LeavePolicyComponent implements OnInit {
     if (!this.isDelete || !row?.id) return;
     this.grantPending = false;
     this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Policy ${row.name} will be inactivated. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('leave.policy.confirmInactivate', {
+      name: localizedName(row, 'name', this.language.lang()),
+    });
     this.confirmDialog?.open();
   }
 
   grant(): void {
     if (!this.isUpdate) return;
     this.grantPending = true;
-    this.deleteConfirmationMessage = `Grant entitlements to all eligible employees for ${this.grantYear}? Existing balances for ${this.grantYear} will be refreshed.`;
+    this.deleteConfirmationMessage = this.transloco.translate('leave.policy.confirmGrant', { year: this.grantYear });
     this.confirmDialog?.open();
   }
 
@@ -173,8 +181,8 @@ export class LeavePolicyComponent implements OnInit {
     this.leaveService.grantEntitlements({ year: this.grantYear, createUpdateBy: this.appUserProfileId }).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE);
-        else this.notifyService.showWarning(res?.message || 'Grant failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE);
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -186,8 +194,8 @@ export class LeavePolicyComponent implements OnInit {
     this.leaveService.deleteLeavePolicy(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Removed', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Remove failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingDeleteId = '';
       },
       error: (e) => { this.handleError(e); this.pendingDeleteId = ''; },
@@ -202,6 +210,7 @@ export class LeavePolicyComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    // HttpErrorResponse -> api.<messageCode> text when known, else the server's (localized) message
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : error, MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

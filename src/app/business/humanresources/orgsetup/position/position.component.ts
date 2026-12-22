@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonService, LoaderService, NotificationService, HumanResourcesService } from '@app/core/services';
@@ -11,6 +11,7 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
 
 /**
  * Positions — the budgeted SEAT. Full CRUD plus headcount controls (assign/release
@@ -27,7 +28,7 @@ import { take } from 'rxjs';
 export class PositionComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false; public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' | 'tree' = 'list';
   public isEdit = false;
@@ -50,8 +51,9 @@ export class PositionComponent implements OnInit {
 
   public readonly STATUS = { Draft: 1, Open: 2, Filled: 3, OnHold: 4, Closed: 5 };
   public statusList = [
-    { id: 1, name: 'Draft' }, { id: 2, name: 'Open' }, { id: 3, name: 'Filled' },
-    { id: 4, name: 'On Hold' }, { id: 5, name: 'Closed' },
+    { id: 1, key: 'orgsetup.position.status.draft' }, { id: 2, key: 'orgsetup.position.status.open' },
+    { id: 3, key: 'orgsetup.position.status.filled' }, { id: 4, key: 'orgsetup.position.status.onHold' },
+    { id: 5, key: 'orgsetup.position.status.closed' },
   ];
 
   public form!: FormGroup;
@@ -60,6 +62,7 @@ export class PositionComponent implements OnInit {
   private pendingAction: { kind: 'fill' | 'status'; id: string; delta?: number; statusId?: number } | null = null;
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private transloco = inject(TranslocoService);
 
   // tree
   public treeFlat: any[] = [];
@@ -90,7 +93,8 @@ export class PositionComponent implements OnInit {
   initForm(): void {
     this.form = this.formBuilder.group({
       id: [null],
-      title: ['', Validators.required],
+      title: ['', [Validators.required, Validators.maxLength(150)]],
+      titleAr: ['', Validators.maxLength(150)],
       designationId: [null],
       companyId: [null],
       branchId: [null],
@@ -102,6 +106,7 @@ export class PositionComponent implements OnInit {
       effectiveFrom: [null],
       effectiveTo: [null],
       description: [''],
+      descriptionAr: ['', Validators.maxLength(500)],
       createUpdateBy: [this.appUserProfileId],
     });
   }
@@ -154,6 +159,7 @@ export class PositionComponent implements OnInit {
   openCreate(): void { this.isEdit = false; this.initForm(); this.viewMode = 'form'; }
   openEdit(row: any): void {
     this.isEdit = true;
+    this.initForm();
     this.form.patchValue({
       ...row,
       effectiveFrom: row.effectiveFrom ? row.effectiveFrom.substring(0, 10) : null,
@@ -171,8 +177,8 @@ export class PositionComponent implements OnInit {
     this.service.createUpdate(payload).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.backToList(); }
-        else { this.notifyService.showWarning(res?.message, MessageConstants.GENERAL_WARNING_TITLE); }
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.backToList(); }
+        else { this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE); }
       },
       error: (err) => { this.loadingService.setLoading(false); this.handleError(err); },
     });
@@ -186,8 +192,8 @@ export class PositionComponent implements OnInit {
     this.service.setFill({ positionId: id, delta, createUpdateBy: this.appUserProfileId }).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else { this.notifyService.showWarning(res?.message, MessageConstants.GENERAL_WARNING_TITLE); }
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else { this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE); }
       },
       error: (err) => { this.loadingService.setLoading(false); this.handleError(err); },
     });
@@ -199,8 +205,8 @@ export class PositionComponent implements OnInit {
     this.service.setStatus({ id: row.id, statusId, createUpdateBy: this.appUserProfileId }).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else { this.notifyService.showWarning(res?.message, MessageConstants.GENERAL_WARNING_TITLE); }
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else { this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE); }
       },
       error: (err) => { this.loadingService.setLoading(false); this.handleError(err); },
     });
@@ -218,7 +224,7 @@ export class PositionComponent implements OnInit {
 
   confirmDelete(row: any): void {
     this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Close and remove position "${row.title}" (${row.positionCode})?`;
+    this.deleteConfirmationMessage = this.transloco.translate('orgsetup.position.deleteConfirm', { name: localizedName(row, 'title', this.transloco.getActiveLang()), code: row.positionCode });
     this.confirmDialog.open();
   }
   onDeleteConfirmed(): void {
@@ -226,8 +232,8 @@ export class PositionComponent implements OnInit {
     this.service.delete(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else { this.notifyService.showWarning(res?.message, MessageConstants.GENERAL_WARNING_TITLE); }
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else { this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE); }
       },
       error: (err) => { this.loadingService.setLoading(false); this.handleError(err); },
     });
@@ -248,6 +254,6 @@ export class PositionComponent implements OnInit {
 
   private handleError(err: any): void {
     this.error_message = err;
-    if (isCommonErrorShow) this.notifyService.showError(MessageConstants.INTERNAL_ERROR_MEG, MessageConstants.GENERAL_ERROR_TITLE);
+    if (isCommonErrorShow) this.notifyService.showError('common.toast.internalError', MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

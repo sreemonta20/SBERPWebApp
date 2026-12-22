@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonService, LoaderService, NotificationService } from '@app/core/services';
@@ -9,6 +9,8 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+import { LanguageService } from '@app/core/services/language.service';
 
 /** Leave type configuration (paid/half-day/carry-forward/accrual/color). */
 @Component({
@@ -20,7 +22,7 @@ import { take } from 'rxjs';
 export class LeaveTypeComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false; public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
   public isEdit = false;
@@ -37,6 +39,9 @@ export class LeaveTypeComponent implements OnInit {
   private pendingDeleteId = '';
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
 
   constructor(
     public router: Router,
@@ -60,6 +65,7 @@ export class LeaveTypeComponent implements OnInit {
       id: [null],
       leaveTypeCode: ['', Validators.required],
       name: ['', Validators.required],
+      nameAr: ['', [Validators.maxLength(100)]],
       isPaid: [true],
       allowHalfDay: [true],
       requiresAttachment: [false],
@@ -68,6 +74,7 @@ export class LeaveTypeComponent implements OnInit {
       accrualPerMonth: [null],
       colorHex: ['#28a745'],
       description: [''],
+      descriptionAr: ['', [Validators.maxLength(1000)]],
       createUpdateBy: [this.appUserProfileId],
     });
   }
@@ -98,7 +105,8 @@ export class LeaveTypeComponent implements OnInit {
   edit(row: any): void {
     if (!this.isUpdate) return;
     this.isEdit = true;
-    this.form.patchValue({ ...row, createUpdateBy: this.appUserProfileId });
+    this.initForm();
+    this.form.patchValue({ ...row, nameAr: row.nameAr ?? '', descriptionAr: row.descriptionAr ?? '', createUpdateBy: this.appUserProfileId });
     this.viewMode = 'form';
   }
 
@@ -107,7 +115,7 @@ export class LeaveTypeComponent implements OnInit {
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.form.value, createUpdateBy: this.appUserProfileId };
@@ -115,8 +123,8 @@ export class LeaveTypeComponent implements OnInit {
     this.leaveService.createUpdateLeaveType(request).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -125,7 +133,9 @@ export class LeaveTypeComponent implements OnInit {
   remove(row: any): void {
     if (!this.isDelete || !row?.id) return;
     this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Leave type ${row.name} will be inactivated. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('leave.type.confirmInactivate', {
+      name: localizedName(row, 'name', this.language.lang()),
+    });
     this.confirmDialog?.open();
   }
 
@@ -135,8 +145,8 @@ export class LeaveTypeComponent implements OnInit {
     this.leaveService.deleteLeaveType(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Removed', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Remove failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingDeleteId = '';
       },
       error: (e) => { this.handleError(e); this.pendingDeleteId = ''; },
@@ -151,6 +161,7 @@ export class LeaveTypeComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    // HttpErrorResponse -> api.<messageCode> text when known, else the server's (localized) message
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : error, MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

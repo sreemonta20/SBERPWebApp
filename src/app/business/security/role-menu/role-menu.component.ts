@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, AfterViewInit } from '@angular/core';
+import { Component, HostListener, OnInit, AfterViewInit, inject } from '@angular/core';
 
 import {
   SecurityService,
@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { MessageConstants } from '@app/core/constants';
 import { isCommonErrorShow } from '@environments/environment';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
 
 @Component({
   selector: 'app-role-menu',
@@ -21,6 +22,7 @@ import { take } from 'rxjs';
   styleUrl: './role-menu.component.css',
 })
 export class RoleMenuComponent implements OnInit, AfterViewInit {
+  private transloco = inject(TranslocoService);
   // ========================
   // PAGE PERMISSION
   // ========================
@@ -30,7 +32,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
   public isDelete = false;
 
   // Page display prevention Message
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   // ========================
   // ROLE AUTOCOMPLETE
@@ -107,7 +109,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
           this.filteredRoles = this.roles;
         } else {
           this.notifyService.showWarning(
-            res.Message,
+            this.notifyService.apiMessage(res),
             MessageConstants.GENERAL_WARNING_TITLE
           );
         }
@@ -116,7 +118,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
         this.error_message = error.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE
         );
@@ -131,12 +133,14 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
     const term = this.roleSearch.toLowerCase();
     this.filteredRoles = !term
       ? this.roles
-      : this.roles.filter((r) => r.RoleName.toLowerCase().includes(term));
+      : this.roles.filter((r) =>
+          [r.RoleName, (r as AppUserRole & { RoleNameAr?: string }).RoleNameAr]
+            .some((n) => (n ?? '').toLowerCase().includes(term)));
     this.showRoleList = true;
   }
 
   selectRole(role: AppUserRole) {
-    this.roleSearch = role.RoleName;
+    this.roleSearch = localizedName(role, 'RoleName', this.transloco.getActiveLang());
     this.selectedRoleId = role.Id;
     this.showRoleList = false;
 
@@ -162,7 +166,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
     if (!this.selectedRoleId) {
       this.loadingService.setLoading(false);
       this.notifyService.showWarning(
-        MessageConstants.APP_USER_ROLE_NOT_SELECTED_MEG,
+        'security.roleMenu.noRoleSelected',
         MessageConstants.GENERAL_WARNING_TITLE
       );
       return;
@@ -194,7 +198,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
             this.modifiedIndexes.clear();
           } else {
             this.notifyService.showError(
-              res.Message,
+              this.notifyService.apiMessage(res),
               MessageConstants.GENERAL_ERROR_TITLE
             );
           }
@@ -204,7 +208,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
           this.error_message = error.error;
           this.notifyService.showError(
             isCommonErrorShow
-              ? MessageConstants.INTERNAL_ERROR_MEG
+              ? 'common.toast.internalError'
               : this.error_message,
             MessageConstants.GENERAL_ERROR_TITLE
           );
@@ -287,7 +291,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
     if (this.modifiedIndexes.size === 0) {
       this.loadingService.setLoading(false);
       this.notifyService.showWarning(
-        MessageConstants.APP_USER_ROLE_MENU_NO_CHANGE_TO_SAVE_MEG,
+        'security.roleMenu.noChanges',
         MessageConstants.GENERAL_WARNING_TITLE
       );
       return;
@@ -298,7 +302,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
     if (this.hasNewItems() && !this.isCreate) {
       this.loadingService.setLoading(false);
       this.notifyService.showWarning(
-        MessageConstants.APP_USER_ROLE_MENU_NO_CREATE_PERMISSION_MSG,
+        'security.roleMenu.noCreatePermission',
         MessageConstants.GENERAL_PERMISSION_DENIED_TITLE
       );
       return;
@@ -312,7 +316,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
     if (this.hasUpdatedItems() && !this.isUpdate) {
       this.loadingService.setLoading(false);
       this.notifyService.showWarning(
-        MessageConstants.APP_USER_ROLE_MENU_NO_UPDATE_PERMISSION_MSG,
+        'security.roleMenu.noUpdatePermission',
         MessageConstants.GENERAL_PERMISSION_DENIED_TITLE
       );
       return;
@@ -343,13 +347,13 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
 
         if (res.Success) {
           this.notifyService.showSuccess(
-            res.Message,
+            this.notifyService.apiMessage(res, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE
           );
           this.loadRoleMenuPermissions();
         } else {
           this.notifyService.showError(
-            res.Message,
+            this.notifyService.apiMessage(res),
             MessageConstants.GENERAL_ERROR_TITLE
           );
         }
@@ -359,7 +363,7 @@ export class RoleMenuComponent implements OnInit, AfterViewInit {
         this.error_message = error.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE
         );

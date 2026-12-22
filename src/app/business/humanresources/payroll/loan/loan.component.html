@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Loans &amp; Advances</h1></div>
+        <div class="col-sm-6"><h1>{{ 'payroll.loan.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Payroll</a></li>
-            <li class="breadcrumb-item active">Loans</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'payroll.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'payroll.loan.breadcrumbActive' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,29 +16,29 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       <!-- LIST -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Loan List</h3>
+            <h3 class="card-title mt-1">{{ 'payroll.loan.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Loan</button>
+              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'payroll.loan.new' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / employee…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'payroll.searchByCodeEmployee' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -48,30 +48,39 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Code</th><th>Employee</th><th class="text-right">Principal</th><th class="text-right">Installment</th><th class="text-center">Progress</th><th class="text-right">Outstanding</th><th class="text-center">Status</th><th class="text-center" style="width:130px">Actions</th></tr>
+                  <tr>
+                    <th>{{ 'common.code' | transloco }}</th>
+                    <th>{{ 'common.employee' | transloco }}</th>
+                    <th class="text-right">{{ 'payroll.loan.principal' | transloco }}</th>
+                    <th class="text-right">{{ 'payroll.loan.installment' | transloco }}</th>
+                    <th class="text-center">{{ 'payroll.loan.progress' | transloco }}</th>
+                    <th class="text-right">{{ 'payroll.loan.outstanding' | transloco }}</th>
+                    <th class="text-center">{{ 'common.status' | transloco }}</th>
+                    <th class="text-center" style="width:130px">{{ 'common.actions' | transloco }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @if (list.length === 0) {
-                    <tr><td colspan="8" class="text-center text-muted">No loans found.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted">{{ 'payroll.loan.noRecords' | transloco }}</td></tr>
                   }
                   @for (l of list; track l) {
                     <tr>
-                      <td>{{ l.loanCode }}</td>
-                      <td>{{ l.employeeName }}<div><small class="text-muted">{{ l.employeeCode }}</small></div></td>
-                      <td class="text-right">{{ l.principalAmount | number:'1.2-2' }}</td>
-                      <td class="text-right">{{ l.installmentAmount | number:'1.2-2' }}</td>
-                      <td class="text-center">{{ l.paidInstallments }} / {{ l.totalInstallments }}</td>
-                      <td class="text-right">{{ l.outstandingAmount | number:'1.2-2' }}</td>
-                      <td class="text-center"><span [class]="statusBadgeClass(l.statusId)">{{ l.statusName }}</span></td>
+                      <td dir="ltr">{{ l.loanCode }}</td>
+                      <td><span dir="auto">{{ l | locName:'employeeName' }}</span><div><small class="text-muted" dir="ltr">{{ l.employeeCode }}</small></div></td>
+                      <td class="text-right"><span dir="ltr">{{ l.principalAmount | number:'1.2-2' }}</span></td>
+                      <td class="text-right"><span dir="ltr">{{ l.installmentAmount | number:'1.2-2' }}</span></td>
+                      <td class="text-center"><span dir="ltr">{{ l.paidInstallments }} / {{ l.totalInstallments }}</span></td>
+                      <td class="text-right"><span dir="ltr">{{ l.outstandingAmount | number:'1.2-2' }}</span></td>
+                      <td class="text-center"><span [class]="statusBadgeClass(l.statusId)">{{ l | locName:'statusName' }}</span></td>
                       <td class="text-center action-icons">
                         @if (isUpdate && l.statusId === STATUS.Active && l.paidInstallments === 0) {
-                          <a title="Edit" (click)="edit(l)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="edit(l)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isUpdate && l.statusId === STATUS.Active) {
-                          <a title="Close" (click)="close(l)"><i class="fas fa-check-circle text-success"></i></a>
+                          <a [title]="'common.close' | transloco" [attr.aria-label]="'common.close' | transloco" (click)="close(l)"><i class="fas fa-check-circle text-success"></i></a>
                         }
                         @if (isUpdate && l.statusId === STATUS.Active) {
-                          <a title="Cancel" (click)="cancel(l)"><i class="fas fa-ban text-danger"></i></a>
+                          <a [title]="'common.cancel' | transloco" [attr.aria-label]="'common.cancel' | transloco" (click)="cancel(l)"><i class="fas fa-ban text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -81,13 +90,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ totalRows ? ('common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows }) : ('common.table.showingEmpty' | transloco) }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -96,35 +105,35 @@
       <!-- FORM -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Loan</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'payroll.loan.formEdit' : 'payroll.loan.formNew') | transloco }}</h3></div>
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="card-body">
               <div class="row">
                 <div class="col-md-6 form-group">
-                  <label>Employee <span class="text-danger">*</span></label>
-                  <select class="form-control" formControlName="employeeId">
-                    <option value="">-- Select employee --</option>
+                  <label for="loanEmployee">{{ 'common.employee' | transloco }} <span class="text-danger">*</span></label>
+                  <select id="loanEmployee" class="form-control" formControlName="employeeId">
+                    <option value="">{{ 'common.selectOption' | transloco }}</option>
                     @for (e of employees; track e) {
-                      <option [value]="e.id">{{ e.fullName }} ({{ e.employeeCode }})</option>
+                      <option [value]="e.id">{{ e | locName:'fullName' }} ({{ e.employeeCode }})</option>
                     }
                   </select>
                 </div>
-                <div class="col-md-3 form-group"><label>Principal <span class="text-danger">*</span></label><input type="number" step="0.01" class="form-control" formControlName="principalAmount"></div>
-                <div class="col-md-3 form-group"><label>Installment <span class="text-danger">*</span></label><input type="number" step="0.01" class="form-control" formControlName="installmentAmount"></div>
+                <div class="col-md-3 form-group"><label for="loanPrincipal">{{ 'payroll.loan.principal' | transloco }} <span class="text-danger">*</span></label><input id="loanPrincipal" type="number" step="0.01" class="form-control" dir="ltr" sbNormalizeDigits formControlName="principalAmount"></div>
+                <div class="col-md-3 form-group"><label for="loanInstallment">{{ 'payroll.loan.installment' | transloco }} <span class="text-danger">*</span></label><input id="loanInstallment" type="number" step="0.01" class="form-control" dir="ltr" sbNormalizeDigits formControlName="installmentAmount"></div>
               </div>
               <div class="row">
-                <div class="col-md-3 form-group"><label>Total Installments <span class="text-danger">*</span></label><input type="number" class="form-control" formControlName="totalInstallments"></div>
-                <div class="col-md-3 form-group"><label>Start Month <span class="text-danger">*</span></label><input type="number" min="1" max="12" class="form-control" formControlName="startMonth"></div>
-                <div class="col-md-3 form-group"><label>Start Year <span class="text-danger">*</span></label><input type="number" class="form-control" formControlName="startYear"></div>
+                <div class="col-md-3 form-group"><label for="loanCount">{{ 'payroll.loan.totalInstallments' | transloco }} <span class="text-danger">*</span></label><input id="loanCount" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="totalInstallments"></div>
+                <div class="col-md-3 form-group"><label for="loanStartMonth">{{ 'payroll.loan.startMonth' | transloco }} <span class="text-danger">*</span></label><input id="loanStartMonth" type="number" min="1" max="12" class="form-control" dir="ltr" sbNormalizeDigits formControlName="startMonth"></div>
+                <div class="col-md-3 form-group"><label for="loanStartYear">{{ 'payroll.loan.startYear' | transloco }} <span class="text-danger">*</span></label><input id="loanStartYear" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="startYear"></div>
               </div>
               <div class="row">
-                <div class="col-md-12 form-group"><label>Reason</label><input class="form-control" formControlName="reason"></div>
+                <div class="col-md-12 form-group"><label for="loanReason">{{ 'payroll.loan.reason' | transloco }}</label><input id="loanReason" class="form-control" dir="auto" formControlName="reason"></div>
               </div>
-              <p class="text-muted mb-0"><small>Recovery runs automatically during payroll — one installment per payslip, capped at the outstanding balance. The loan closes itself when fully recovered.</small></p>
+              <p class="text-muted mb-0"><small>{{ 'payroll.loan.recoveryHint' | transloco }}</small></p>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -42,6 +43,7 @@ export class GoalComponent implements OnInit {
   private pendingDeleteId = '';
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private readonly transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -137,7 +139,7 @@ export class GoalComponent implements OnInit {
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.form.value, createUpdateBy: this.appUserProfileId };
@@ -145,8 +147,8 @@ export class GoalComponent implements OnInit {
     this.performanceService.createUpdateGoal(request).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.saveFailed'), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -158,8 +160,8 @@ export class GoalComponent implements OnInit {
     const statusId = value >= 100 ? this.STATUS.Completed : this.STATUS.Active;
     this.performanceService.updateGoalProgress({ id: row.id, progressPercent: value, statusId, createUpdateBy: this.appUserProfileId }).subscribe({
       next: (res: any) => {
-        if (res?.success) { this.notifyService.showSuccess('Progress updated', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Update failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess('performance.toast.progressUpdated', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.updateFailed'), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -168,7 +170,7 @@ export class GoalComponent implements OnInit {
   remove(row: any): void {
     if (!this.isDelete || !row?.id) return;
     this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Goal "${row.title}" will be inactivated. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('performance.goal.confirmRemove', { title: row.title });
     this.confirmDialog?.open();
   }
 
@@ -178,8 +180,8 @@ export class GoalComponent implements OnInit {
     this.performanceService.deleteGoal(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Removed', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Remove failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.removeFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingDeleteId = '';
       },
       error: (e) => { this.handleError(e); this.pendingDeleteId = ''; },
@@ -204,6 +206,6 @@ export class GoalComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : (this.error_message || 'common.toast.unexpected'), MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

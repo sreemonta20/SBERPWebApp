@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonService, LoaderService, NotificationService } from '@app/core/services';
@@ -9,6 +10,7 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { localizedName } from '@app/core/i18n';
 
 /** Reusable rated competencies (Communication, Ownership, ...). */
 @Component({
@@ -35,8 +37,10 @@ export class CompetencyComponent implements OnInit {
   public form!: FormGroup;
   public deleteConfirmationMessage = '';
   private pendingDeleteId = '';
+  private descriptionArLoaded = true;
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private readonly transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -60,7 +64,10 @@ export class CompetencyComponent implements OnInit {
       id: [null],
       competencyCode: ['', Validators.required],
       name: ['', Validators.required],
+      // Arabic twins: optional (decision D4), same max length as the backend columns
+      nameAr: ['', [Validators.maxLength(200)]],
       description: [''],
+      descriptionAr: ['', [Validators.maxLength(1000)]],
       sortOrder: [null],
       createUpdateBy: [this.appUserProfileId],
     });
@@ -87,23 +94,49 @@ export class CompetencyComponent implements OnInit {
     });
   }
 
-  openCreateForm(): void { if (!this.isCreate) return; this.isEdit = false; this.initForm(); this.viewMode = 'form'; }
-  edit(row: any): void { if (!this.isUpdate) return; this.isEdit = true; this.form.patchValue({ ...row, createUpdateBy: this.appUserProfileId }); this.viewMode = 'form'; }
+  openCreateForm(): void { if (!this.isCreate) return; this.isEdit = false; this.descriptionArLoaded = true; this.initForm(); this.viewMode = 'form'; }
+  edit(row: any): void {
+    if (!this.isUpdate) return;
+    this.isEdit = true;
+    this.descriptionArLoaded = row?.descriptionAr !== undefined;
+    this.form.reset();
+    this.form.patchValue({ ...row, nameAr: row?.nameAr ?? '', descriptionAr: row?.descriptionAr ?? '', createUpdateBy: this.appUserProfileId });
+    this.viewMode = 'form';
+    // The paging list has no DescriptionAr: read it from the lookup (it returns both Arabic fields).
+    if (!this.descriptionArLoaded) {
+      this.performanceService.getCompetenciesLookup().subscribe({
+        next: (res: any) => {
+          const match = (Array.isArray(res?.result) ? res.result : []).find((c: any) => (c.id ?? c.Id) === row.id);
+          if (match && this.form.value.id === row.id) {
+            this.descriptionArLoaded = true;
+            if (this.form.get('descriptionAr')?.pristine) {
+              this.form.patchValue({ descriptionAr: match.descriptionAr ?? match.DescriptionAr ?? '' });
+            }
+          }
+        },
+        error: () => {},
+      });
+    }
+  }
   cancelForm(): void { this.viewMode = 'list'; this.isEdit = false; }
 
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.form.value, createUpdateBy: this.appUserProfileId };
+    // Arabic description not read and not typed: send null so the backend keeps the stored value.
+    if (this.isEdit && !this.descriptionArLoaded && this.form.get('descriptionAr')?.pristine) {
+      request.descriptionAr = null;
+    }
     this.loadingService.setLoading(true);
     this.performanceService.createUpdateCompetency(request).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.saveFailed'), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -112,7 +145,7 @@ export class CompetencyComponent implements OnInit {
   remove(row: any): void {
     if (!this.isDelete || !row?.id) return;
     this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Competency ${row.name} will be inactivated. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('performance.competency.confirmRemove', { name: localizedName(row, 'name', this.transloco.getActiveLang()) });
     this.confirmDialog?.open();
   }
 
@@ -122,8 +155,8 @@ export class CompetencyComponent implements OnInit {
     this.performanceService.deleteCompetency(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Removed', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Remove failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.removeFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingDeleteId = '';
       },
       error: (e) => { this.handleError(e); this.pendingDeleteId = ''; },
@@ -138,6 +171,6 @@ export class CompetencyComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : (this.error_message || 'common.toast.unexpected'), MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Job Postings</h1></div>
+        <div class="col-sm-6"><h1>{{ 'recruitment.jobPosting.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Recruitment</a></li>
-            <li class="breadcrumb-item active">Job Postings</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'recruitment.module' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'recruitment.jobPosting.breadcrumb' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,17 +16,17 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ 'common.toast.pageNotAllowed' | transloco }}</div>
       }
 
       <!-- LIST -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Posting List</h3>
+            <h3 class="card-title mt-1">{{ 'recruitment.jobPosting.listTitle' | transloco }}</h3>
             @if (isCreate) {
               <button class="btn btn-primary btn-sm" (click)="openCreateForm()">
-                <i class="fas fa-plus mr-1"></i> New Posting
+                <i class="fas fa-plus mr-1"></i> {{ 'recruitment.jobPosting.newButton' | transloco }}
               </button>
             }
           </div>
@@ -34,16 +34,17 @@
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by title / code…"
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'recruitment.jobPosting.searchPlaceholder' | transloco"
+                    [attr.aria-label]="'common.search' | transloco"
                     [(ngModel)]="searchTerm" (keyup.enter)="search()">
                   <span class="input-group-append">
-                    <button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button>
+                    <button class="btn btn-default" (click)="search()" [title]="'common.search' | transloco" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button>
                   </span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" [attr.aria-label]="'common.table.rowsPerPage' | transloco" (change)="changePageSize($event)">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -54,37 +55,37 @@
               <table class="table table-hover table-bordered list-table">
                 <thead>
                   <tr>
-                    <th>Code</th><th>Title</th><th>Location</th>
-                    <th class="text-center">Applicants</th><th class="text-center">Status</th>
-                    <th class="text-center" style="width:180px">Actions</th>
+                    <th>{{ 'common.code' | transloco }}</th><th>{{ 'common.title' | transloco }}</th><th>{{ 'recruitment.jobPosting.location' | transloco }}</th>
+                    <th class="text-center">{{ 'recruitment.jobPosting.applicants' | transloco }}</th><th class="text-center">{{ 'common.status' | transloco }}</th>
+                    <th class="text-center" style="width:180px">{{ 'common.actions' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @if (postingList.length === 0) {
                     <tr>
-                      <td colspan="6" class="text-center text-muted">No job postings found.</td>
+                      <td colspan="6" class="text-center text-muted">{{ 'recruitment.jobPosting.empty' | transloco }}</td>
                     </tr>
                   }
                   @for (j of postingList; track j) {
                     <tr>
-                      <td>{{ j.postingCode }}</td>
-                      <td>{{ j.title }}</td>
-                      <td>{{ j.workLocation }}@if (j.isRemote) {
-                        <span class="badge badge-info ml-1">Remote</span>
+                      <td dir="ltr">{{ j.postingCode }}</td>
+                      <td dir="auto">{{ j.title }}</td>
+                      <td><bdi>{{ j.workLocation }}</bdi>@if (j.isRemote) {
+                        <span class="badge badge-info ml-1">{{ 'recruitment.jobPosting.remote' | transloco }}</span>
                       }</td>
                       <td class="text-center">{{ j.applicantCount }}</td>
-                      <td class="text-center"><span [class]="statusBadgeClass(j.statusId)">{{ j.statusName }}</span></td>
+                      <td class="text-center"><span [class]="statusBadgeClass(j.statusId)">{{ j | locName:'statusName' }}</span></td>
                       <td class="text-center action-icons">
                         @if (isUpdate && j.statusId === STATUS.Draft) {
-                          <a title="Edit" (click)="editPosting(j)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="editPosting(j)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isUpdate && j.statusId === STATUS.Draft) {
-                          <a title="Publish" (click)="publish(j)"><i class="fas fa-bullhorn text-success"></i></a>
+                          <a [title]="'recruitment.jobPosting.publish' | transloco" [attr.aria-label]="'recruitment.jobPosting.publish' | transloco" (click)="publish(j)"><i class="fas fa-bullhorn text-success"></i></a>
                         }
                         @if (isUpdate && j.statusId === STATUS.Published) {
-                          <a title="Close" (click)="close(j)"><i class="fas fa-lock text-dark"></i></a>
+                          <a [title]="'common.close' | transloco" [attr.aria-label]="'common.close' | transloco" (click)="close(j)"><i class="fas fa-lock text-dark"></i></a>
                         }
-                        <a title="Pipeline" (click)="openPipeline(j)"><i class="fas fa-stream text-info"></i></a>
+                        <a [title]="'recruitment.jobPosting.pipeline' | transloco" [attr.aria-label]="'recruitment.jobPosting.pipeline' | transloco" (click)="openPipeline(j)"><i class="fas fa-stream text-info"></i></a>
                       </td>
                     </tr>
                   }
@@ -93,15 +94,15 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ 'common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows } }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1">
                   <a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a>
                 </li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -110,50 +111,56 @@
       <!-- FORM -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Job Posting</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'recruitment.jobPosting.formTitleEdit' : 'recruitment.jobPosting.formTitleNew') | transloco }}</h3></div>
           <form [formGroup]="postingForm" (ngSubmit)="savePosting()">
             <div class="card-body">
               <div class="row">
                 <div class="col-md-6 form-group">
-                  <label>Approved Requisition <span class="text-danger">*</span></label>
-                  <select class="form-control" formControlName="manpowerRequisitionId">
-                    <option [ngValue]="''">-- Select approved requisition --</option>
+                  <label for="jpRequisition">{{ 'recruitment.jobPosting.approvedRequisition' | transloco }} <span class="text-danger">*</span></label>
+                  <select id="jpRequisition" class="form-control" formControlName="manpowerRequisitionId">
+                    <option [ngValue]="''">{{ 'recruitment.jobPosting.selectRequisition' | transloco }}</option>
                     @for (r of approvedRequisitions; track r) {
                       <option [ngValue]="r.id">
-                        {{ r.requisitionCode }} — {{ r.positionTitle }}
+                        {{ r.requisitionCode }} — {{ r | locName:'positionTitle' }}
                       </option>
                     }
                   </select>
-                  <small class="text-muted">Only approved requisitions can be posted.</small>
+                  <small class="text-muted">{{ 'recruitment.jobPosting.onlyApprovedHint' | transloco }}</small>
+                  @if (postingForm.get('manpowerRequisitionId')?.touched && postingForm.get('manpowerRequisitionId')?.errors?.['required']) {
+                    <small class="text-danger d-block">{{ 'validation.required' | transloco }}</small>
+                  }
                 </div>
                 <div class="col-md-6 form-group">
-                  <label>Title <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control" formControlName="title">
+                  <label for="jpTitle">{{ 'common.title' | transloco }} <span class="text-danger">*</span></label>
+                  <input id="jpTitle" type="text" class="form-control" dir="auto" formControlName="title">
+                  @if (postingForm.get('title')?.touched && postingForm.get('title')?.errors?.['required']) {
+                    <small class="text-danger">{{ 'validation.required' | transloco }}</small>
+                  }
                 </div>
               </div>
               <div class="row">
-                <div class="col-md-12 form-group"><label>Description</label><textarea rows="3" class="form-control" formControlName="description"></textarea></div>
+                <div class="col-md-12 form-group"><label for="jpDescription">{{ 'common.description' | transloco }}</label><textarea id="jpDescription" rows="3" class="form-control" dir="auto" formControlName="description"></textarea></div>
               </div>
               <div class="row">
-                <div class="col-md-6 form-group"><label>Responsibilities</label><textarea rows="3" class="form-control" formControlName="responsibilities"></textarea></div>
-                <div class="col-md-6 form-group"><label>Requirements</label><textarea rows="3" class="form-control" formControlName="requirements"></textarea></div>
+                <div class="col-md-6 form-group"><label for="jpResponsibilities">{{ 'recruitment.jobPosting.responsibilities' | transloco }}</label><textarea id="jpResponsibilities" rows="3" class="form-control" dir="auto" formControlName="responsibilities"></textarea></div>
+                <div class="col-md-6 form-group"><label for="jpRequirements">{{ 'recruitment.jobPosting.requirements' | transloco }}</label><textarea id="jpRequirements" rows="3" class="form-control" dir="auto" formControlName="requirements"></textarea></div>
               </div>
               <div class="row">
-                <div class="col-md-4 form-group"><label>Work Location</label><input type="text" class="form-control" formControlName="workLocation"></div>
+                <div class="col-md-4 form-group"><label for="jpLocation">{{ 'recruitment.jobPosting.workLocation' | transloco }}</label><input id="jpLocation" type="text" class="form-control" dir="auto" formControlName="workLocation"></div>
                 <div class="col-md-3 form-group">
-                  <label class="d-block">Remote?</label>
+                  <label class="d-block">{{ 'recruitment.jobPosting.remoteQuestion' | transloco }}</label>
                   <div class="custom-control custom-switch mt-2">
                     <input type="checkbox" class="custom-control-input" id="isRemote" formControlName="isRemote">
-                    <label class="custom-control-label" for="isRemote">Remote-friendly</label>
+                    <label class="custom-control-label" for="isRemote">{{ 'recruitment.jobPosting.remoteFriendly' | transloco }}</label>
                   </div>
                 </div>
-                <div class="col-md-2 form-group"><label>Salary Range</label><input type="text" class="form-control" formControlName="salaryRangeText"></div>
-                <div class="col-md-3 form-group"><label>Closing Date</label><input type="date" class="form-control" formControlName="closingDate"></div>
+                <div class="col-md-2 form-group"><label for="jpSalary">{{ 'recruitment.jobPosting.salaryRange' | transloco }}</label><input id="jpSalary" type="text" class="form-control" dir="ltr" sbNormalizeDigits formControlName="salaryRangeText"></div>
+                <div class="col-md-3 form-group"><label for="jpClosing">{{ 'recruitment.jobPosting.closingDate' | transloco }}</label><input id="jpClosing" type="date" class="form-control" formControlName="closingDate"></div>
               </div>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

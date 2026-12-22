@@ -8,6 +8,7 @@ import {
   Renderer2,
   ChangeDetectorRef,
   ViewChild,
+  inject,
 } from '@angular/core';
 import {
   FormBuilder,
@@ -40,7 +41,12 @@ import {
 } from '@app/core/services/photo.service';
 import { MessageConstants, Common } from '@app/core/constants/index';
 import { isCommonErrorShow } from '@environments/environment';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+import { LanguageService } from '@app/core/services/language.service';
 declare var $: any;
+
+/** Arabic / language fields (contract §3) until the shared request / response classes carry them. */
+type ProfileArFields = { FullNameAr?: string | null; JobTitleAr?: string | null; PreferredLanguage?: string | null };
 import { Observable, Subject, Subscription, of, take } from 'rxjs';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 
@@ -64,7 +70,7 @@ export class AppUserProfileComponent
   destroy$ = new Subject<void>();
   public dataTable: any;
   public isView = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
   public isCreate = false;
   public isUpdate = false;
   public isDelete = false;
@@ -81,8 +87,8 @@ export class AppUserProfileComponent
 
   public initialDataResponse: InitialDataResponse;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
-  deleteConfirmationMessage =
-    MessageConstants.APP_USER_PROFILE_DELETE_CONFIRMATION_MSG;
+  /** translation key, shown through the transloco pipe */
+  deleteConfirmationMessage = 'security.profile.deleteConfirm';
   private itemIdToDelete: string | null = null;
 
   // Profile photo (optional). 'pending' / 'remove' are applied after the profile is saved.
@@ -97,6 +103,8 @@ export class AppUserProfileComponent
   private photoLoad?: Subscription;
   /** A user without the Profiles rights, on their own profile: no list, and role and status are locked. */
   isSelfService = false;
+  private transloco = inject(TranslocoService);
+  private languageService = inject(LanguageService);
 
   constructor(
     private formBuilder: FormBuilder,
@@ -125,7 +133,10 @@ export class AppUserProfileComponent
   }
 
   ngOnInit(): void {
-    this.titleService.setTitle(MessageConstants.APP_USER_PROFILE_TITLE);
+    this.transloco
+      .load(`security/${this.transloco.getActiveLang()}`)
+      .pipe(take(1))
+      .subscribe(() => this.titleService.setTitle(this.transloco.translate('security.profile.pageTitle')));
     this.initializeForm();
     this.initializeFormData();
   }
@@ -160,7 +171,10 @@ export class AppUserProfileComponent
       {
         Id: [null],
         FullName: ['', Validators.required],
+        FullNameAr: ['', Validators.maxLength(200)],
         JobTitle: ['', Validators.maxLength(100)],
+        JobTitleAr: ['', Validators.maxLength(100)],
+        PreferredLanguage: ['en'],
         Address: [''],
         Email: ['', [Validators.required, Validators.email]],
         AppUserRoleId: [null, Validators.required],
@@ -191,14 +205,14 @@ export class AppUserProfileComponent
           this.userRolesList = this.initialDataResponse.userRolesList ?? [];
         } else {
           this.notifyService.showError(
-            MessageConstants.APP_USER_PROFILE_INITIAL_DATA_NOT_FOUND_MEG,
+            'security.shared.initialDataNotFound',
             MessageConstants.GENERAL_ERROR_TITLE
           );
         }
       },
       error: () => {
         this.notifyService.showError(
-          MessageConstants.INTERNAL_ERROR_MEG,
+          'common.toast.internalError',
           MessageConstants.GENERAL_ERROR_TITLE
         );
       },
@@ -255,7 +269,7 @@ export class AppUserProfileComponent
                   data: [],
                 });
                 this.notifyService.showError(
-                  response.Message || MessageConstants.FETCH_DATA_FAILED_MSG,
+                  this.notifyService.apiMessage(response, 'common.toast.loadFailed'),
                   MessageConstants.GENERAL_ERROR_TITLE
                 );
               }
@@ -269,7 +283,7 @@ export class AppUserProfileComponent
               });
               this.notifyService.showError(
                 isCommonErrorShow
-                  ? MessageConstants.INTERNAL_ERROR_MEG
+                  ? 'common.toast.internalError'
                   : error.error,
                 MessageConstants.GENERAL_ERROR_TITLE
               );
@@ -282,35 +296,46 @@ export class AppUserProfileComponent
           orderable: false,
           searchable: false,
           render: (data, type, row) =>
-            `<img src="${DEFAULT_AVATAR_URL}" class="img-circle elevation-1 dt-photo" alt="Photo"
+            `<img src="${DEFAULT_AVATAR_URL}" class="img-circle elevation-1 dt-photo" alt="${this.dtText(this.transloco.translate('security.profile.photo'))}"
                   data-photo-id="${row.Id}" data-photo-key="${row.ProfilePhotoId ?? ''}">`,
         },
-        { data: 'FullName' },
+        {
+          data: 'FullName',
+          render: (data, type, row) => this.dtText(localizedName(row, 'FullName', this.languageService.lang()), 'auto'),
+        },
         {
           data: 'JobTitle',
-          render: (data) => (data ? $('<div>').text(data).html() : '<span class="text-muted">—</span>'),
+          render: (data, type, row) => {
+            const title = localizedName(row, 'JobTitle', this.languageService.lang());
+            return title ? this.dtText(title, 'auto') : '<span class="text-muted">—</span>';
+          },
         },
-        { data: 'Email' },
-        { data: 'RoleName' },
+        { data: 'Email', render: (data) => this.dtText(data, 'ltr') },
+        {
+          data: 'RoleName',
+          render: (data, type, row) => this.dtText(localizedName(row, 'RoleName', this.languageService.lang()), 'auto'),
+        },
         {
           data: 'UserName',
-          render: (data) => data || 'N/A',
+          render: (data) => (data ? this.dtText(data, 'ltr') : this.dtText(this.transloco.translate('security.profile.notAvailable'))),
         },
         {
           data: 'IsActive',
           render: (data, type, row) =>
             `<span class="badge ${
               row.IsActive ? 'badge-success' : 'badge-danger'
-            }">${row.IsActive ? 'Yes' : 'No'}</span>`,
+            }">${this.dtText(this.transloco.translate(row.IsActive ? 'common.yes' : 'common.no'))}</span>`,
         },
         {
           data: null,
           render: (data, type, row) => {
             const editDisabled = this.isUpdate ? '' : 'disabled';
             const deleteDisabled = this.isDelete ? '' : 'disabled';
+            const editTitle = this.dtText(this.transloco.translate('common.edit'));
+            const deleteTitle = this.dtText(this.transloco.translate('common.delete'));
             return `<div class="btn-group btn-group-sm">
-                      <button type="button" class="btn btn-info" ${editDisabled} title="Edit"><i class="fas fa-edit"></i></button>
-                      <button type="button" class="btn btn-danger ml-1" ${deleteDisabled} title="Delete"><i class="fas fa-trash"></i></button>
+                      <button type="button" class="btn btn-info" ${editDisabled} title="${editTitle}" aria-label="${editTitle}"><i class="fas fa-edit"></i></button>
+                      <button type="button" class="btn btn-danger ml-1" ${deleteDisabled} title="${deleteTitle}" aria-label="${deleteTitle}"><i class="fas fa-trash"></i></button>
                     </div>`;
           },
           orderable: false,
@@ -326,6 +351,7 @@ export class AppUserProfileComponent
       searching: true,
       responsive: true,
       destroy: true,
+      language: this.languageService.dataTablesLanguage(),
     });
 
     this.dataTable.on('click', '.btn-info', (e) => {
@@ -361,18 +387,21 @@ export class AppUserProfileComponent
       this.loadingService.setLoading(false);
       this.appUserProfileForm.markAllAsTouched();
       this.notifyService.showWarning(
-        `Please check: ${this.invalidFieldNames().join(', ')}.`,
+        this.transloco.translate('security.profile.pleaseCheck', { fields: this.invalidFieldNames().join(this.transloco.getActiveLang() === 'ar' ? '، ' : ', ') }),
         MessageConstants.GENERAL_WARNING_TITLE
       );
       return;
     }
-    const request: AppUserProfileRegisterRequest = {
+    const request: AppUserProfileRegisterRequest & ProfileArFields = {
       Id: formValue.Id || undefined || null,
       ActionName: this.isEdit
         ? Common.ACTION_NAME_UPDATE
         : Common.ACTION_NAME_SAVE,
       FullName: formValue.FullName,
+      FullNameAr: formValue.FullNameAr?.trim() || null,
       JobTitle: formValue.JobTitle?.trim() || null,
+      JobTitleAr: formValue.JobTitleAr?.trim() || null,
+      PreferredLanguage: formValue.PreferredLanguage || 'en',
       Address: formValue.Address,
       Email: formValue.Email,
       AppUserRoleId: formValue.AppUserRoleId,
@@ -388,7 +417,7 @@ export class AppUserProfileComponent
         this.loadingService.setLoading(false);
         if (response.Success) {
           this.notifyService.showSuccess(
-            response.Message,
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE
           );
           const savedId: string = response.Result?.Id || request.Id;
@@ -396,15 +425,15 @@ export class AppUserProfileComponent
           this.applyPhotoChange(savedId).subscribe((photoResult) => {
             if (photoResult) {
               photoResult.success
-                ? this.notifyService.showSuccess(photoResult.message, MessageConstants.GENERAL_SUCCESS_TITLE)
-                : this.notifyService.showWarning(photoResult.message, MessageConstants.GENERAL_WARNING_TITLE);
+                ? this.notifyService.showSuccess(this.notifyService.apiMessage(photoResult, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE)
+                : this.notifyService.showWarning(this.notifyService.apiMessage(photoResult), MessageConstants.GENERAL_WARNING_TITLE);
             }
             this.resetForm();
             this.dataTable?.ajax.reload(null, false);
           });
         } else {
           this.notifyService.showError(
-            response.Message,
+            this.notifyService.apiMessage(response),
             MessageConstants.GENERAL_ERROR_TITLE
           );
         }
@@ -414,7 +443,7 @@ export class AppUserProfileComponent
         this.error_message = error.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE
         );
@@ -425,21 +454,25 @@ export class AppUserProfileComponent
   /** Human names of the invalid controls (the Save / Update button stays enabled and explains instead). */
   invalidFieldNames(): string[] {
     const labels: { [key: string]: string } = {
-      FullName: 'Full Name',
-      JobTitle: 'Role Name (max 100 characters)',
-      Email: 'Email (a valid address)',
-      AppUserRoleId: 'User Role',
-      UserName: 'User Name',
+      FullName: 'security.profile.invalid.fullName',
+      FullNameAr: 'security.profile.invalid.fullNameAr',
+      JobTitle: 'security.profile.invalid.jobTitle',
+      JobTitleAr: 'security.profile.invalid.jobTitleAr',
+      Email: 'security.profile.invalid.email',
+      AppUserRoleId: 'security.profile.invalid.userRole',
+      UserName: 'security.profile.invalid.userName',
     };
-    const names = Object.keys(labels).filter((key) => this.appUserProfileForm.get(key)?.invalid).map((key) => labels[key]);
+    const names = Object.keys(labels)
+      .filter((key) => this.appUserProfileForm.get(key)?.invalid)
+      .map((key) => this.transloco.translate(labels[key]));
     if (this.appUserProfileForm.hasError('mismatch')) {
-      names.push('Password and Confirm Password must match (clear Password to keep the current one)');
+      names.push(this.transloco.translate('security.profile.invalid.passwordMismatch'));
     }
     return names;
   }
 
   /** When the signed-in user edits their own profile, update the session user so the top bar / sidebar follow. */
-  private refreshSignedInUser(savedId: string, request: AppUserProfileRegisterRequest): void {
+  private refreshSignedInUser(savedId: string, request: AppUserProfileRegisterRequest & ProfileArFields): void {
     if (!savedId || String(savedId).toLowerCase() !== String(this.appUserProfileId ?? '').toLowerCase()) {
       return;
     }
@@ -453,12 +486,15 @@ export class AppUserProfileComponent
             FullName: request.FullName ?? user.FullName,
             Email: request.Email ?? user.Email,
             JobTitle: request.JobTitle ?? undefined,
+            FullNameAr: request.FullNameAr ?? undefined,
+            JobTitleAr: request.JobTitleAr ?? undefined,
+            PreferredLanguage: request.PreferredLanguage ?? user.PreferredLanguage,
           });
         }
       });
   }
 
-  editAppUserProfile(appUserProfile: AppUserProfileResponse): void {
+  editAppUserProfile(appUserProfile: AppUserProfileResponse & ProfileArFields): void {
     this.isEdit = true;
     if (!this.commonService.isInvalidObject(appUserProfile)) {
       this.showSavedPhoto(appUserProfile);
@@ -468,7 +504,10 @@ export class AppUserProfileComponent
       this.appUserProfileForm.reset({
         Id: appUserProfile.Id,
         FullName: appUserProfile.FullName ?? '',
+        FullNameAr: appUserProfile.FullNameAr ?? '',
         JobTitle: appUserProfile.JobTitle ?? '',
+        JobTitleAr: appUserProfile.JobTitleAr ?? '',
+        PreferredLanguage: appUserProfile.PreferredLanguage === 'ar' ? 'ar' : 'en',
         Address: appUserProfile.Address ?? '',
         Email: appUserProfile.Email ?? '',
         AppUserRoleId: roleIdLower,
@@ -485,7 +524,7 @@ export class AppUserProfileComponent
       }
     } else {
       this.notifyService.showError(
-        MessageConstants.APP_USER_PROFILE_NOT_FOUND_TO_UPDATE_MEG,
+        'security.profile.notFoundToUpdate',
         MessageConstants.GENERAL_ERROR_TITLE
       );
     }
@@ -506,13 +545,13 @@ export class AppUserProfileComponent
         this.loadingService.setLoading(false);
         if (response.Success) {
           this.notifyService.showSuccess(
-            response.Message,
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE
           );
           this.dataTable?.ajax.reload(null, false);
         } else {
           this.notifyService.showError(
-            response.Message,
+            this.notifyService.apiMessage(response),
             MessageConstants.GENERAL_ERROR_TITLE
           );
         }
@@ -522,7 +561,7 @@ export class AppUserProfileComponent
         this.error_message = error.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE
         );
@@ -541,7 +580,10 @@ export class AppUserProfileComponent
       {
         Id: [null],
         FullName: ['', Validators.required],
+        FullNameAr: ['', Validators.maxLength(200)],
         JobTitle: ['', Validators.maxLength(100)],
+        JobTitleAr: ['', Validators.maxLength(100)],
+        PreferredLanguage: ['en'],
         Address: [''],
         Email: ['', [Validators.required, Validators.email]],
         AppUserRoleId: [null, Validators.required],
@@ -556,7 +598,10 @@ export class AppUserProfileComponent
     this.appUserProfileForm.reset({
       Id: null,
       FullName: '',
+      FullNameAr: '',
       JobTitle: '',
+      JobTitleAr: '',
+      PreferredLanguage: 'en',
       Address: '',
       Email: '',
       AppUserRoleId: null,
@@ -640,7 +685,7 @@ export class AppUserProfileComponent
         error: (error) =>
           subscriber.next({
             success: false,
-            message: error?.error?.Message || error?.error?.title || MessageConstants.INTERNAL_ERROR_MEG,
+            message: error?.error?.Message || error?.error?.title || 'common.toast.internalError',
           }),
         complete: () => subscriber.complete(),
       });
@@ -679,6 +724,19 @@ export class AppUserProfileComponent
       URL.revokeObjectURL(this.localPreviewUrl);
       this.localPreviewUrl = null;
     }
+  }
+
+  /** Escaped text for DataTables cell HTML, optionally wrapped with a direction. */
+  private dtText(value: unknown, dir?: 'auto' | 'ltr'): string {
+    const text = $('<div>').text(value == null ? '' : String(value)).html();
+    return dir ? `<span dir="${dir}">${text}</span>` : text;
+  }
+
+  /** The load error for the alert box: a translation key / text, or an API answer. */
+  get errorText(): string {
+    const e = this.error_message;
+    if (!e) return '';
+    return typeof e === 'string' ? this.transloco.translate(e) : this.notifyService.apiMessage(e, 'common.toast.loadFailed');
   }
 
   /** The grid is rendered by DataTables (plain HTML): load each row photo after a draw. */

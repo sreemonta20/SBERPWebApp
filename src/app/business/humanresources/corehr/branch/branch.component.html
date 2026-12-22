@@ -1,5 +1,5 @@
 <ngx-spinner size="medium" type="ball-clip-rotate-pulse">
-  <p class="text-white">Please Wait..</p>
+  <p class="text-white">{{ 'common.pleaseWait' | transloco }}</p>
 </ngx-spinner>
 
 @if (isView) {
@@ -8,16 +8,16 @@
       <div class="container-fluid">
         <div class="row mb-2">
           <div class="col-sm-6">
-            <h1>Branches</h1>
+            <h1>{{ 'corehr.branch.title' | transloco }}</h1>
           </div>
           <div class="col-sm-6">
             <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a [routerLink]="['/business/home']">Home</a></li>
-              <li class="breadcrumb-item"><a (click)="viewMode='list'" style="cursor:pointer">Branches</a>
+              <li class="breadcrumb-item"><a [routerLink]="['/business/home']">{{ 'common.home' | transloco }}</a></li>
+              <li class="breadcrumb-item"><a (click)="viewMode='list'" style="cursor:pointer">{{ 'corehr.branch.title' | transloco }}</a>
             </li>
             @if (viewMode==='form') {
               <li class="breadcrumb-item active">
-                {{ isEdit ? 'Edit' : 'New' }}
+                {{ (isEdit ? 'common.edit' : 'corehr.shared.new') | transloco }}
               </li>
             }
           </ol>
@@ -34,11 +34,11 @@
             <div class="card-header p-2">
               <div class="row align-items-center">
                 <div class="col-md-3">
-                  <h3 class="card-title">All Branches</h3>
+                  <h3 class="card-title">{{ 'corehr.branch.listTitle' | transloco }}</h3>
                 </div>
                 <div class="col-md-2">
                   <select class="form-control form-control-sm" name="pageSize" [(ngModel)]="pageSize"
-                    (change)="changePageSize($event)">
+                    (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                     @for (size of pageSizeList; track size) {
                       <option [value]="size">{{size}}</option>
                     }
@@ -46,10 +46,10 @@
                 </div>
                 <div class="col-md-4">
                   <div class="input-group input-group-sm">
-                    <input type="text" class="form-control" placeholder="Search by code or name"
-                      [(ngModel)]="searchTerm" (keyup.enter)="searchBranches()">
+                    <input type="text" class="form-control" dir="auto" [placeholder]="'corehr.shared.searchCodeName' | transloco"
+                      [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="searchBranches()">
                       <div class="input-group-append">
-                        <button type="button" class="btn btn-default" (click)="searchBranches()">
+                        <button type="button" class="btn btn-default" (click)="searchBranches()" [title]="'common.search' | transloco" [attr.aria-label]="'common.search' | transloco">
                           <i class="fas fa-search"></i>
                         </button>
                       </div>
@@ -58,7 +58,7 @@
                   <div class="col-md-3 text-right">
                     <button type="button" class="btn btn-sm btn-primary" [disabled]="!isCreate"
                       (click)="openCreateForm()">
-                      <i class="fa fa-plus"></i> Add Branch
+                      <i class="fa fa-plus"></i> {{ 'corehr.branch.add' | transloco }}
                     </button>
                   </div>
                 </div>
@@ -67,40 +67,40 @@
                 <table class="table table-hover text-nowrap">
                   <thead>
                     <tr>
-                      <th>Code</th>
-                      <th>Name</th>
-                      <th>Company</th>
-                      <th class="text-center">Head Office</th>
-                      <th class="text-center">Active</th>
-                      <th class="text-center" style="width:140px">Action</th>
+                      <th>{{ 'common.code' | transloco }}</th>
+                      <th>{{ 'common.name' | transloco }}</th>
+                      <th>{{ 'common.company' | transloco }}</th>
+                      <th class="text-center">{{ 'corehr.branch.headOffice' | transloco }}</th>
+                      <th class="text-center">{{ 'common.active' | transloco }}</th>
+                      <th class="text-center" style="width:140px">{{ 'common.actions' | transloco }}</th>
                     </tr>
                   </thead>
                   <tbody>
                     @for (b of branchList; track b) {
                       <tr>
-                        <td data-label="Code">{{ b.branchCode }}</td>
-                        <td data-label="Name">{{ b.name }}</td>
-                        <td data-label="Company">{{ b.companyName || '—' }}</td>
-                        <td data-label="Head Office" class="text-center">
+                        <td [attr.data-label]="'common.code' | transloco" dir="ltr">{{ b.branchCode }}</td>
+                        <td [attr.data-label]="'common.name' | transloco" dir="auto">{{ b | locName }}</td>
+                        <td [attr.data-label]="'common.company' | transloco" dir="auto">{{ (b | locName:'companyName') || '—' }}</td>
+                        <td [attr.data-label]="'corehr.branch.headOffice' | transloco" class="text-center">
                           <span class="badge" [class.badge-info]="b.isHeadOffice"
                             [class.badge-secondary]="!b.isHeadOffice">
-                            {{ b.isHeadOffice ? 'Yes' : 'No' }}
+                            {{ (b.isHeadOffice ? 'common.yes' : 'common.no') | transloco }}
                           </span>
                         </td>
-                        <td data-label="Active" class="text-center">
+                        <td [attr.data-label]="'common.active' | transloco" class="text-center">
                           <span class="badge" [class.badge-success]="b.isActive"
                             [class.badge-secondary]="!b.isActive">
-                            {{ b.isActive ? 'Yes' : 'No' }}
+                            {{ (b.isActive ? 'common.yes' : 'common.no') | transloco }}
                           </span>
                         </td>
-                        <td data-label="Action" class="text-center">
+                        <td [attr.data-label]="'common.actions' | transloco" class="text-center">
                           <ul class="list-inline m-0">
                             <li class="list-inline-item action-icon" [class.disabled]="!isUpdate"
-                              (click)="isUpdate && editBranch(b)">
+                              (click)="isUpdate && editBranch(b)" [title]="'common.edit' | transloco">
                               <i class="fa fa-edit"></i>
                             </li>
                             <li class="list-inline-item action-icon" [class.disabled]="!isDelete"
-                              (click)="isDelete && deleteBranch(b)">
+                              (click)="isDelete && deleteBranch(b)" [title]="'common.delete' | transloco">
                               <i class="fa fa-trash"></i>
                             </li>
                           </ul>
@@ -111,7 +111,7 @@
                   @if (branchList.length === 0) {
                     <tfoot>
                       <tr>
-                        <td colspan="6" class="text-center">No branches found</td>
+                        <td colspan="6" class="text-center">{{ 'corehr.branch.empty' | transloco }}</td>
                       </tr>
                     </tfoot>
                   }
@@ -121,18 +121,16 @@
                 <div class="row">
                   <div class="col-sm-5">
                     <div class="dataTables_info">
-                      Showing <span class="text-success"><b>{{startPage}}</b></span> to
-                      <span class="text-success"><b>{{endPage}}</b></span> of
-                      <span class="text-success"><b>{{totalRows}}</b></span> entries
+                      {{ 'common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows } }}
                     </div>
                   </div>
                   <div class="col-sm-7">
                     <ul class="pagination pagination-sm m-0 float-right">
                       <li class="page-item" [class.disabled]="currentPage === 1">
-                        <a class="page-link" (click)="changePage(1)">&laquo;&laquo;</a>
+                        <a class="page-link" (click)="changePage(1)" [title]="'common.pagination.first' | transloco">&laquo;&laquo;</a>
                       </li>
                       <li class="page-item" [class.disabled]="currentPage === 1">
-                        <a class="page-link" (click)="changePage(currentPage - 1)">&laquo;</a>
+                        <a class="page-link" (click)="changePage(currentPage - 1)" [title]="'common.pagination.previous' | transloco">&laquo;</a>
                       </li>
                       @for (p of [].constructor(pageCount); track p; let i = $index) {
                         <li class="page-item"
@@ -141,10 +139,10 @@
                         </li>
                       }
                       <li class="page-item" [class.disabled]="currentPage === pageCount">
-                        <a class="page-link" (click)="changePage(currentPage + 1)">&raquo;</a>
+                        <a class="page-link" (click)="changePage(currentPage + 1)" [title]="'common.pagination.next' | transloco">&raquo;</a>
                       </li>
                       <li class="page-item" [class.disabled]="currentPage === pageCount">
-                        <a class="page-link" (click)="changePage(pageCount)">&raquo;&raquo;</a>
+                        <a class="page-link" (click)="changePage(pageCount)" [title]="'common.pagination.last' | transloco">&raquo;&raquo;</a>
                       </li>
                     </ul>
                   </div>
@@ -158,10 +156,10 @@
           <div>
             <div class="card card-primary card-outline">
               <div class="card-header">
-                <h3 class="card-title">{{ isEdit ? 'Edit' : 'Create' }} Branch</h3>
+                <h3 class="card-title">{{ (isEdit ? 'corehr.branch.editTitle' : 'corehr.branch.createTitle') | transloco }}</h3>
                 <div class="card-tools">
-                  <button type="button" class="btn btn-tool" (click)="cancelForm()" title="Back to list">
-                    <i class="fas fa-arrow-left"></i>
+                  <button type="button" class="btn btn-tool" (click)="cancelForm()" [title]="'corehr.shared.backToList' | transloco" [attr.aria-label]="'corehr.shared.backToList' | transloco">
+                    <i class="fas fa-arrow-left icon-dir"></i>
                   </button>
                 </div>
               </div>
@@ -172,27 +170,27 @@
                   <div class="row">
                     <div class="col-md-6">
                       <div class="form-group">
-                        <label>Company <span class="text-danger">*</span></label>
-                        <select formControlName="companyId" class="form-control">
-                          <option [ngValue]="null">— Select —</option>
+                        <label for="brCompany">{{ 'common.company' | transloco }} <span class="text-danger">*</span></label>
+                        <select id="brCompany" formControlName="companyId" class="form-control">
+                          <option [ngValue]="null">{{ 'common.selectOption' | transloco }}</option>
                           @for (c of companies; track c) {
-                            <option [ngValue]="c.id">{{ c.name }}</option>
+                            <option [ngValue]="c.id">{{ c | locName }}</option>
                           }
                         </select>
                         @if (branchForm.get('companyId')?.touched && branchForm.get('companyId')?.invalid) {
                           <div
-                          class="text-danger small mt-1">Company is required.</div>
+                          class="text-danger small mt-1">{{ 'validation.required' | transloco }}</div>
                         }
                       </div>
                     </div>
                     <div class="col-md-3">
                       <div class="form-group">
-                        <label>Code <span class="text-danger">*</span></label>
-                        <input type="text" formControlName="branchCode" class="form-control"
-                          placeholder="e.g. HO" />
+                        <label for="brCode">{{ 'common.code' | transloco }} <span class="text-danger">*</span></label>
+                        <input id="brCode" type="text" formControlName="branchCode" class="form-control" dir="ltr"
+                          [placeholder]="'corehr.branch.codePlaceholder' | transloco" />
                           @if (branchForm.get('branchCode')?.touched && branchForm.get('branchCode')?.invalid) {
                             <div
-                            class="text-danger small mt-1">Code is required.</div>
+                            class="text-danger small mt-1">{{ 'validation.required' | transloco }}</div>
                           }
                         </div>
                       </div>
@@ -200,54 +198,63 @@
                         <div class="form-group form-check">
                           <input type="checkbox" id="brHead" formControlName="isHeadOffice"
                             class="form-check-input" />
-                            <label class="form-check-label" for="brHead">Head Office</label>
+                            <label class="form-check-label" for="brHead">{{ 'corehr.branch.headOffice' | transloco }}</label>
                           </div>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-6">
                           <div class="form-group">
-                            <label>Name <span class="text-danger">*</span></label>
-                            <input type="text" formControlName="name" class="form-control" />
+                            <label for="brName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label>
+                            <input id="brName" type="text" formControlName="name" class="form-control" dir="auto" maxlength="200" />
                             @if (branchForm.get('name')?.touched && branchForm.get('name')?.invalid) {
                               <div
-                              class="text-danger small mt-1">Name is required.</div>
+                              class="text-danger small mt-1">{{ 'validation.required' | transloco }}</div>
+                            }
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="form-group">
+                            <label for="brNameAr">{{ 'common.nameAr' | transloco }}</label>
+                            <input id="brNameAr" type="text" formControlName="nameAr" class="form-control" dir="rtl" lang="ar" maxlength="200" />
+                            @if (branchForm.get('nameAr')?.errors?.['maxlength']) {
+                              <div class="text-danger small mt-1">{{ 'validation.maxLength' | transloco: { max: 200 } }}</div>
                             }
                           </div>
                         </div>
                         <div class="col-md-12">
                           <div class="form-group">
-                            <label>Address</label>
-                            <textarea formControlName="address" class="form-control" rows="2"></textarea>
+                            <label for="brAddress">{{ 'corehr.shared.address' | transloco }}</label>
+                            <textarea id="brAddress" formControlName="address" class="form-control" dir="auto" rows="2"></textarea>
                           </div>
                         </div>
                         <div class="col-md-3">
                           <div class="form-group">
-                            <label>City</label>
-                            <input type="text" formControlName="city" class="form-control" />
+                            <label for="brCity">{{ 'corehr.shared.city' | transloco }}</label>
+                            <input id="brCity" type="text" formControlName="city" class="form-control" dir="auto" />
                           </div>
                         </div>
                         <div class="col-md-3">
                           <div class="form-group">
-                            <label>Country</label>
-                            <input type="text" formControlName="country" class="form-control" />
+                            <label for="brCountry">{{ 'corehr.shared.country' | transloco }}</label>
+                            <input id="brCountry" type="text" formControlName="country" class="form-control" dir="auto" />
                           </div>
                         </div>
                         <div class="col-md-3">
                           <div class="form-group">
-                            <label>Phone</label>
-                            <input type="text" formControlName="phone" class="form-control" />
+                            <label for="brPhone">{{ 'corehr.shared.phone' | transloco }}</label>
+                            <input id="brPhone" type="text" formControlName="phone" class="form-control" dir="ltr" />
                           </div>
                         </div>
                         <div class="col-md-3">
                           <div class="form-group">
-                            <label>Email</label>
-                            <input type="email" formControlName="email" class="form-control" />
+                            <label for="brEmail">{{ 'corehr.shared.email' | transloco }}</label>
+                            <input id="brEmail" type="email" formControlName="email" class="form-control" dir="ltr" />
                           </div>
                         </div>
                         <div class="col-md-2 d-flex align-items-end">
                           <div class="form-group form-check">
                             <input type="checkbox" id="brActive" formControlName="isActive"
                               class="form-check-input" />
-                              <label class="form-check-label" for="brActive">Active</label>
+                              <label class="form-check-label" for="brActive">{{ 'common.active' | transloco }}</label>
                             </div>
                           </div>
                         </div>
@@ -255,9 +262,9 @@
                       <div class="card-footer">
                         <button type="submit" class="btn btn-sm btn-primary mr-1"
                           [disabled]="isEdit ? !isUpdate : !isCreate">
-                          <i class="fas fa-save"></i> {{ isEdit ? 'Update' : 'Save' }}
+                          <i class="fas fa-save"></i> {{ (isEdit ? 'common.update' : 'common.save') | transloco }}
                         </button>
-                        <button type="button" class="btn btn-sm btn-warning" (click)="cancelForm()">Cancel</button>
+                        <button type="button" class="btn btn-sm btn-warning" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
                       </div>
                     </form>
                   </div>
@@ -271,11 +278,11 @@
       @if (!isView) {
         <div class="content-wrapper">
           <div class="alert alert-danger text-center">
-            {{ pageDisplayMessage }}
+            {{ pageDisplayMessage | transloco }}
           </div>
         </div>
       }
 
-      <app-confirm-dialog #confirmDialog [title]="'Confirm Removal'" [message]="deleteConfirmationMessage"
-        [confirmButtonText]="'Remove'" [confirmButtonClass]="'btn-danger'" (confirmed)="executeDelete()">
+      <app-confirm-dialog #confirmDialog [title]="'corehr.shared.confirmRemovalTitle' | transloco" [message]="deleteConfirmationMessage"
+        [confirmButtonText]="'common.remove' | transloco" [confirmButtonClass]="'btn-danger'" (confirmed)="executeDelete()">
       </app-confirm-dialog>

@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
   ViewChild,
+  inject,
 } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -38,6 +39,10 @@ import {
   PhotoService,
 } from '@app/core/services/photo.service';
 import { Observable, Subscription, catchError, of } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+
+/** Arabic name parts (contract §3; FullNameAr is built by the server) until EmployeeDetail carries them. */
+type EmployeeDetailLoc = EmployeeDetail & { firstNameAr?: string; middleNameAr?: string; lastNameAr?: string };
 
 @Component({
   selector: 'app-employee',
@@ -54,7 +59,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
   public isCreate = false;
   public isUpdate = false;
   public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   // View mode
   public viewMode: 'list' | 'form' = 'list';
@@ -73,22 +78,22 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
   public searchTerm: string = '';
 
   // Form data
-  public model: EmployeeDetail = this.emptyEmployee();
+  public model: EmployeeDetailLoc = this.emptyEmployee();
   public initial: EmployeeInitialData | null = null;
   public saving: boolean = false;
 
   // Tabs
   public tabs: string[] = [
-    'Personal',
-    'Employment',
-    'Contact & Address',
-    'Education',
-    'Experience',
-    'Skills',
-    'Training & Certs',
-    'Documents',
-    'Bank',
-    'Emergency',
+    'corehr.employee.tabs.personal',
+    'corehr.employee.tabs.employment',
+    'corehr.employee.tabs.contact',
+    'corehr.employee.tabs.education',
+    'corehr.employee.tabs.experience',
+    'corehr.employee.tabs.skills',
+    'corehr.employee.tabs.training',
+    'corehr.employee.tabs.documents',
+    'corehr.employee.tabs.bank',
+    'corehr.employee.tabs.emergency',
   ];
   public activeTab: number = 0;
 
@@ -100,6 +105,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
   public dateFormat: string = '';
 
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private transloco = inject(TranslocoService);
 
   // Employee photo (optional). 'pending' / 'remove' are applied after the employee is saved.
   public photoAccept = PHOTO_ACCEPT;
@@ -176,7 +182,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -282,7 +288,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
           this.viewMode = 'form';
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Employee not found',
+            this.notifyService.apiMessage(response, 'corehr.employee.notFound'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -292,7 +298,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -359,7 +365,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
       !this.model.lastName
     ) {
       this.notifyService.showWarning(
-        'Employee Code, First Name, and Last Name are required',
+        'corehr.employee.requiredNames',
         MessageConstants.GENERAL_WARNING_TITLE,
       );
       this.activeTab = 0;
@@ -368,7 +374,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (!this.model.companyId) {
       this.notifyService.showWarning(
-        'Company is required',
+        'corehr.employee.companyRequired',
         MessageConstants.GENERAL_WARNING_TITLE,
       );
       this.activeTab = 1;
@@ -406,7 +412,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Employee saved',
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           // create returns the new employee id; then upload / remove the photo
@@ -414,8 +420,8 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
           this.applyPhotoChange(savedId).subscribe((photoResult) => {
             if (photoResult) {
               photoResult.success
-                ? this.notifyService.showSuccess(photoResult.message, MessageConstants.GENERAL_SUCCESS_TITLE)
-                : this.notifyService.showWarning(photoResult.message, MessageConstants.GENERAL_WARNING_TITLE);
+                ? this.notifyService.showSuccess(this.notifyService.apiMessage(photoResult, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE)
+                : this.notifyService.showWarning(this.notifyService.apiMessage(photoResult), MessageConstants.GENERAL_WARNING_TITLE);
             }
             this.clearPhotoState();
             this.viewMode = 'list';
@@ -424,7 +430,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
           });
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Save failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -435,7 +441,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -488,7 +494,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
       catchError((error) =>
         of({
           success: false,
-          message: error?.error?.message || error?.error?.title || MessageConstants.INTERNAL_ERROR_MEG,
+          message: error?.error?.message || error?.error?.title || 'common.toast.internalError',
         } as PhotoResult),
       ),
     );
@@ -530,7 +536,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
   deleteEmployee(e: EmployeeListItem): void {
     if (!this.isDelete || !e?.id) return;
     this.pendingDeleteId = e.id;
-    this.deleteConfirmationMessage = `${e.fullName} will be inactivated and marked Resigned. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('corehr.employee.deleteConfirm', { name: localizedName(e, 'fullName', this.transloco.getActiveLang()) });
     this.confirmDialog?.open();
   }
 
@@ -542,13 +548,13 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Employee removed',
+            this.notifyService.apiMessage(response, 'common.toast.deleted'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           this.loadEmployeesPaging();
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Remove failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -559,7 +565,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -612,7 +618,7 @@ export class EmployeeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // Fresh employee skeleton — arrays initialised so *ngFor works.
-  private emptyEmployee(): EmployeeDetail {
+  private emptyEmployee(): EmployeeDetailLoc {
     return {
       employeeCode: '',
       firstName: '',

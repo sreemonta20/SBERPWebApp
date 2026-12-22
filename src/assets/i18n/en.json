@@ -178,7 +178,9 @@
     "GLOBAL_ERR_UNEXPECTED": "An unexpected error occurred. Please try again or contact the administrator.",
     "GLOBAL_ERR_PERMISSION_DENIED": "You do not have permission to do this.",
     "GLOBAL_ERR_UNAUTHORIZED": "Your session has expired. Please sign in again.",
-    "GLOBAL_ERR_VALIDATION": "Some fields are not valid. Please check the form and try again."
+    "GLOBAL_ERR_VALIDATION": "Some fields are not valid. Please check the form and try again.",
+    "GLOBAL_ERR_UNEXPECTED_MSG": "An unexpected error occurred. Please try again or contact the administrator.",
+    "UNEXPECTED_ERROR_MSG": "An unexpected error occurred. Please try again or contact the administrator."
   },
   "app": {
     "name": "SB Web",

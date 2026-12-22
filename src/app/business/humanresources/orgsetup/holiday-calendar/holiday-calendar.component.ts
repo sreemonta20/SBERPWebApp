@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonService, LoaderService, NotificationService } from '@app/core/services';
@@ -9,6 +9,7 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
 
 /**
  * Holiday calendars — list + form, plus a child panel to manage the individual
@@ -24,7 +25,7 @@ import { take } from 'rxjs';
 export class HolidayCalendarComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false; public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' | 'dates' = 'list';
   public isEdit = false;
@@ -42,6 +43,7 @@ export class HolidayCalendarComponent implements OnInit {
   private pendingDeleteKind: 'calendar' | 'date' = 'calendar';
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private transloco = inject(TranslocoService);
 
   // child holiday dates
   public activeCalendar: any = null;
@@ -50,8 +52,9 @@ export class HolidayCalendarComponent implements OnInit {
   public showDateForm = false;
   public isDateEdit = false;
   public holidayTypes = [
-    { id: 1, name: 'Public Holiday' }, { id: 2, name: 'Religious' }, { id: 3, name: 'National' },
-    { id: 4, name: 'Company Holiday' }, { id: 5, name: 'Optional / Restricted' },
+    { id: 1, key: 'orgsetup.holiday.types.public' }, { id: 2, key: 'orgsetup.holiday.types.religious' },
+    { id: 3, key: 'orgsetup.holiday.types.national' }, { id: 4, key: 'orgsetup.holiday.types.company' },
+    { id: 5, key: 'orgsetup.holiday.types.optional' },
   ];
 
   constructor(
@@ -75,10 +78,12 @@ export class HolidayCalendarComponent implements OnInit {
   initForm(): void {
     this.form = this.formBuilder.group({
       id: [null],
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.maxLength(200)]],
+      nameAr: ['', Validators.maxLength(200)],
       year: [new Date().getFullYear()],
       country: [''],
       description: [''],
+      descriptionAr: ['', Validators.maxLength(300)],
       createUpdateBy: [this.appUserProfileId],
     });
   }
@@ -87,7 +92,8 @@ export class HolidayCalendarComponent implements OnInit {
     this.dateForm = this.formBuilder.group({
       id: [null],
       holidayCalendarId: [''],
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.maxLength(200)]],
+      nameAr: ['', Validators.maxLength(200)],
       holidayDate: [null, Validators.required],
       holidayTypeId: [1, Validators.required],
       isRecurring: [false],
@@ -127,7 +133,7 @@ export class HolidayCalendarComponent implements OnInit {
   onPageSizeChange(): void { this.currentPage = 1; this.loadPaging(); }
 
   openCreate(): void { this.isEdit = false; this.initForm(); this.viewMode = 'form'; }
-  openEdit(row: any): void { this.isEdit = true; this.form.patchValue({ ...row, createUpdateBy: this.appUserProfileId }); this.viewMode = 'form'; }
+  openEdit(row: any): void { this.isEdit = true; this.initForm(); this.form.patchValue({ ...row, createUpdateBy: this.appUserProfileId }); this.viewMode = 'form'; }
   backToList(): void { this.viewMode = 'list'; this.loadPaging(); }
 
   save(): void {
@@ -137,8 +143,8 @@ export class HolidayCalendarComponent implements OnInit {
     this.service.createUpdate(payload).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.backToList(); }
-        else { this.notifyService.showWarning(res?.message, MessageConstants.GENERAL_WARNING_TITLE); }
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.backToList(); }
+        else { this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE); }
       },
       error: (err) => { this.loadingService.setLoading(false); this.handleError(err); },
     });
@@ -146,7 +152,7 @@ export class HolidayCalendarComponent implements OnInit {
 
   confirmDelete(row: any): void {
     this.pendingDeleteId = row.id; this.pendingDeleteKind = 'calendar';
-    this.deleteConfirmationMessage = `Delete calendar "${row.name}" and its holidays?`;
+    this.deleteConfirmationMessage = this.transloco.translate('orgsetup.holiday.deleteConfirm', { name: localizedName(row, 'name', this.transloco.getActiveLang()) });
     this.confirmDialog.open();
   }
 
@@ -174,8 +180,9 @@ export class HolidayCalendarComponent implements OnInit {
   }
   editDate(d: any): void {
     this.isDateEdit = true;
+    this.initDateForm();
     this.dateForm.patchValue({
-      id: d.id, holidayCalendarId: this.activeCalendar.id, name: d.name,
+      id: d.id, holidayCalendarId: this.activeCalendar.id, name: d.name, nameAr: d.nameAr ?? '',
       holidayDate: (d.holidayDate || '').substring(0, 10), holidayTypeId: d.holidayTypeId,
       isRecurring: d.isRecurring, description: d.description, createUpdateBy: this.appUserProfileId,
     });
@@ -188,15 +195,15 @@ export class HolidayCalendarComponent implements OnInit {
     this.service.createUpdateHolidayDate(payload).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.showDateForm = false; this.loadHolidayDates(); }
-        else { this.notifyService.showWarning(res?.message, MessageConstants.GENERAL_WARNING_TITLE); }
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.showDateForm = false; this.loadHolidayDates(); }
+        else { this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE); }
       },
       error: (err) => { this.loadingService.setLoading(false); this.handleError(err); },
     });
   }
   confirmDeleteDate(d: any): void {
     this.pendingDeleteId = d.id; this.pendingDeleteKind = 'date';
-    this.deleteConfirmationMessage = `Remove holiday "${d.name}"?`;
+    this.deleteConfirmationMessage = this.transloco.translate('orgsetup.holiday.deleteDateConfirm', { name: localizedName(d, 'name', this.transloco.getActiveLang()) });
     this.confirmDialog.open();
   }
   backToCalendars(): void { this.viewMode = 'list'; this.activeCalendar = null; this.loadPaging(); }
@@ -210,9 +217,9 @@ export class HolidayCalendarComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.pendingDeleteKind === 'calendar' ? this.loadPaging() : this.loadHolidayDates();
-        } else { this.notifyService.showWarning(res?.message, MessageConstants.GENERAL_WARNING_TITLE); }
+        } else { this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE); }
       },
       error: (err) => { this.loadingService.setLoading(false); this.handleError(err); },
     });
@@ -220,6 +227,6 @@ export class HolidayCalendarComponent implements OnInit {
 
   private handleError(err: any): void {
     this.error_message = err;
-    if (isCommonErrorShow) this.notifyService.showError(MessageConstants.INTERNAL_ERROR_MEG, MessageConstants.GENERAL_ERROR_TITLE);
+    if (isCommonErrorShow) this.notifyService.showError('common.toast.internalError', MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

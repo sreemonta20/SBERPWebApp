@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Leave Policies</h1></div>
+        <div class="col-sm-6"><h1>{{ 'leave.policy.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Leave</a></li>
-            <li class="breadcrumb-item active">Policies</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'leave.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'leave.policy.breadcrumbActive' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,23 +16,23 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       <!-- LIST -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Leave Policy List</h3>
+            <h3 class="card-title mt-1">{{ 'leave.policy.listTitle' | transloco }}</h3>
             <div>
               @if (isUpdate) {
                 <div class="btn-group btn-group-sm mr-2">
-                  <input type="number" class="form-control form-control-sm grant-year" [(ngModel)]="grantYear" title="Year to grant">
-                  <button class="btn btn-outline-success" (click)="grant()" title="Grant entitlements for the year"><i class="fas fa-gift mr-1"></i> Grant {{ grantYear }}</button>
+                  <input type="number" class="form-control form-control-sm grant-year" dir="ltr" sbNormalizeDigits [(ngModel)]="grantYear" [title]="'leave.policy.grantYear' | transloco" [attr.aria-label]="'leave.policy.grantYear' | transloco">
+                  <button class="btn btn-outline-success" (click)="grant()" [title]="'leave.policy.grantTitle' | transloco"><i class="fas fa-gift mr-1"></i> {{ 'leave.policy.grant' | transloco: { year: grantYear } }}</button>
                 </div>
               }
               @if (isCreate) {
-                <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Policy</button>
+                <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'leave.policy.new' | transloco }}</button>
               }
             </div>
           </div>
@@ -40,13 +40,13 @@
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / name…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'leave.searchByCodeName' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -56,26 +56,34 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Code</th><th>Name</th><th>Leave Type</th><th>Department</th><th class="text-center">Entitlement</th><th class="text-center">Year</th><th class="text-center" style="width:110px">Actions</th></tr>
+                  <tr>
+                    <th>{{ 'common.code' | transloco }}</th>
+                    <th>{{ 'common.name' | transloco }}</th>
+                    <th>{{ 'leave.leaveType' | transloco }}</th>
+                    <th>{{ 'common.department' | transloco }}</th>
+                    <th class="text-center">{{ 'leave.policy.entitlement' | transloco }}</th>
+                    <th class="text-center">{{ 'leave.policy.year' | transloco }}</th>
+                    <th class="text-center" style="width:110px">{{ 'common.actions' | transloco }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @if (list.length === 0) {
-                    <tr><td colspan="7" class="text-center text-muted">No leave policies found.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted">{{ 'leave.policy.noRecords' | transloco }}</td></tr>
                   }
                   @for (p of list; track p) {
                     <tr>
-                      <td>{{ p.policyCode }}</td>
-                      <td>{{ p.name }}</td>
-                      <td>{{ p.leaveTypeName }}</td>
-                      <td>{{ p.departmentName || 'All' }}</td>
-                      <td class="text-center">{{ p.annualEntitlement }} days</td>
+                      <td dir="ltr">{{ p.policyCode }}</td>
+                      <td dir="auto">{{ p | locName }}</td>
+                      <td dir="auto">{{ p | locName:'leaveTypeName' }}</td>
+                      <td dir="auto">{{ p.departmentName ? (p | locName:'departmentName') : ('common.all' | transloco) }}</td>
+                      <td class="text-center">{{ 'leave.policy.entitlementDays' | transloco: { count: p.annualEntitlement } }}</td>
                       <td class="text-center">{{ p.effectiveYear }}</td>
                       <td class="text-center action-icons">
                         @if (isUpdate) {
-                          <a title="Edit" (click)="edit(p)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="edit(p)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isDelete) {
-                          <a title="Delete" (click)="remove(p)"><i class="fas fa-trash text-danger"></i></a>
+                          <a [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco" (click)="remove(p)"><i class="fas fa-trash text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -85,13 +93,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ totalRows ? ('common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows }) : ('common.table.showingEmpty' | transloco) }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -100,44 +108,53 @@
       <!-- FORM -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Leave Policy</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'leave.policy.formEdit' : 'leave.policy.formNew') | transloco }}</h3></div>
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="card-body">
               <div class="row">
-                <div class="col-md-3 form-group"><label>Code <span class="text-danger">*</span></label><input class="form-control" formControlName="policyCode"></div>
-                <div class="col-md-5 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name"></div>
+                <div class="col-md-3 form-group"><label for="lpCode">{{ 'common.code' | transloco }} <span class="text-danger">*</span></label><input id="lpCode" class="form-control" dir="ltr" formControlName="policyCode"></div>
+                <div class="col-md-5 form-group"><label for="lpName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="lpName" class="form-control" dir="ltr" formControlName="name"></div>
                 <div class="col-md-4 form-group">
-                  <label>Leave Type <span class="text-danger">*</span></label>
-                  <select class="form-control" formControlName="leaveTypeId">
-                    <option value="">-- Select type --</option>
+                  <label for="lpType">{{ 'leave.leaveType' | transloco }} <span class="text-danger">*</span></label>
+                  <select id="lpType" class="form-control" formControlName="leaveTypeId">
+                    <option value="">{{ 'common.selectOption' | transloco }}</option>
                     @for (t of leaveTypes; track t) {
-                      <option [value]="t.id">{{ t.name }}</option>
+                      <option [value]="t.id">{{ t | locName }}</option>
                     }
                   </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-5 offset-md-3 form-group">
+                  <label for="lpNameAr">{{ 'common.nameAr' | transloco }}</label>
+                  <input id="lpNameAr" type="text" class="form-control" formControlName="nameAr" dir="rtl" lang="ar" maxlength="200">
+                  @if (form.get('nameAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 200 } }}</small>
+                  }
                 </div>
               </div>
               <div class="row">
                 <div class="col-md-4 form-group">
-                  <label>Department <small class="text-muted">(blank = all)</small></label>
-                  <select class="form-control" formControlName="departmentId">
-                    <option value="">All departments</option>
+                  <label for="lpDepartment">{{ 'common.department' | transloco }} <small class="text-muted">{{ 'leave.policy.departmentHint' | transloco }}</small></label>
+                  <select id="lpDepartment" class="form-control" formControlName="departmentId">
+                    <option value="">{{ 'leave.policy.allDepartments' | transloco }}</option>
                     @for (d of departments; track d) {
-                      <option [value]="d.id">{{ d.name }}</option>
+                      <option [value]="d.id">{{ d | locName }}</option>
                     }
                   </select>
                 </div>
-                <div class="col-md-2 form-group"><label>Grade</label><input type="number" class="form-control" formControlName="grade"></div>
-                <div class="col-md-2 form-group"><label>Entitlement <span class="text-danger">*</span></label><input type="number" step="0.5" class="form-control" formControlName="annualEntitlement"></div>
-                <div class="col-md-2 form-group"><label>Min Service (mo)</label><input type="number" class="form-control" formControlName="minServiceMonths"></div>
-                <div class="col-md-2 form-group"><label>Year <span class="text-danger">*</span></label><input type="number" class="form-control" formControlName="effectiveYear"></div>
+                <div class="col-md-2 form-group"><label for="lpGrade">{{ 'leave.policy.grade' | transloco }}</label><input id="lpGrade" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="grade"></div>
+                <div class="col-md-2 form-group"><label for="lpEntitlement">{{ 'leave.policy.entitlement' | transloco }} <span class="text-danger">*</span></label><input id="lpEntitlement" type="number" step="0.5" class="form-control" dir="ltr" sbNormalizeDigits formControlName="annualEntitlement"></div>
+                <div class="col-md-2 form-group"><label for="lpMinService">{{ 'leave.policy.minService' | transloco }}</label><input id="lpMinService" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="minServiceMonths"></div>
+                <div class="col-md-2 form-group"><label for="lpYear">{{ 'leave.policy.year' | transloco }} <span class="text-danger">*</span></label><input id="lpYear" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="effectiveYear"></div>
               </div>
               <div class="row">
-                <div class="col-md-3 form-group"><label>Max Consecutive Days</label><input type="number" class="form-control" formControlName="maxConsecutiveDays"></div>
+                <div class="col-md-3 form-group"><label for="lpMaxConsecutive">{{ 'leave.policy.maxConsecutive' | transloco }}</label><input id="lpMaxConsecutive" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="maxConsecutiveDays"></div>
               </div>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

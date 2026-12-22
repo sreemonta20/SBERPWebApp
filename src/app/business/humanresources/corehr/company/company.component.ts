@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -16,6 +16,10 @@ import { Company, CompanyRequest } from '@app/core/interface/common';
 import { isCommonErrorShow } from '@environments/environment';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+
+/** Arabic twins (contract §3) until the shared Company interfaces carry them. */
+type CompanyLoc = Company & { nameAr?: string; legalNameAr?: string; defaultLanguage?: string };
 
 @Component({
   selector: 'app-company',
@@ -30,7 +34,7 @@ export class CompanyComponent implements OnInit {
   public isCreate = false;
   public isUpdate = false;
   public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
   public isEdit: boolean = false;
@@ -52,6 +56,7 @@ export class CompanyComponent implements OnInit {
   public error_message: any;
 
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -83,8 +88,11 @@ export class CompanyComponent implements OnInit {
     this.companyForm = this.formBuilder.group({
       id: [null],
       companyCode: ['', Validators.required],
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.maxLength(200)]],
+      nameAr: ['', Validators.maxLength(200)],
       legalName: [''],
+      legalNameAr: ['', Validators.maxLength(300)],
+      defaultLanguage: ['en'],
       registrationNumber: [''],
       taxNumber: [''],
       address: [''],
@@ -129,7 +137,7 @@ export class CompanyComponent implements OnInit {
         this.loadingService.setLoading(false);
         this.error_message = error?.error;
         this.notifyService.showError(
-          isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message,
+          isCommonErrorShow ? 'common.toast.internalError' : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
       },
@@ -143,7 +151,10 @@ export class CompanyComponent implements OnInit {
       id: null,
       companyCode: '',
       name: '',
+      nameAr: '',
       legalName: '',
+      legalNameAr: '',
+      defaultLanguage: 'en',
       registrationNumber: '',
       taxNumber: '',
       address: '',
@@ -160,14 +171,17 @@ export class CompanyComponent implements OnInit {
     this.viewMode = 'form';
   }
 
-  editCompany(c: Company): void {
+  editCompany(c: CompanyLoc): void {
     if (!this.isUpdate) return;
     this.isEdit = true;
     this.companyForm.patchValue({
       id: c.id,
       companyCode: c.companyCode,
       name: c.name,
+      nameAr: c.nameAr ?? '',
       legalName: c.legalName ?? '',
+      legalNameAr: c.legalNameAr ?? '',
+      defaultLanguage: c.defaultLanguage === 'ar' ? 'ar' : 'en',
       registrationNumber: c.registrationNumber ?? '',
       taxNumber: c.taxNumber ?? '',
       address: c.address ?? '',
@@ -193,19 +207,22 @@ export class CompanyComponent implements OnInit {
     if (this.companyForm.invalid) {
       this.companyForm.markAllAsTouched();
       this.notifyService.showWarning(
-        'Please fill the required fields',
+        'validation.formInvalid',
         MessageConstants.GENERAL_WARNING_TITLE,
       );
       return;
     }
 
     const formValue = this.companyForm.value;
-    const request: CompanyRequest = {
+    const request: CompanyRequest & { nameAr?: string; legalNameAr?: string; defaultLanguage?: string } = {
       actionName: this.isEdit ? 'Update' : 'Save',
       id: formValue.id || undefined,
       companyCode: formValue.companyCode,
       name: formValue.name,
+      nameAr: formValue.nameAr,
       legalName: formValue.legalName,
+      legalNameAr: formValue.legalNameAr,
+      defaultLanguage: formValue.defaultLanguage,
       registrationNumber: formValue.registrationNumber,
       taxNumber: formValue.taxNumber,
       address: formValue.address,
@@ -226,14 +243,14 @@ export class CompanyComponent implements OnInit {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Company saved successfully',
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           this.viewMode = 'list';
           this.loadCompaniesPaging();
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Save failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -242,7 +259,7 @@ export class CompanyComponent implements OnInit {
         this.loadingService.setLoading(false);
         this.error_message = error?.error;
         this.notifyService.showError(
-          isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message,
+          isCommonErrorShow ? 'common.toast.internalError' : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
       },
@@ -252,7 +269,7 @@ export class CompanyComponent implements OnInit {
   deleteCompany(c: Company): void {
     if (!this.isDelete || !c?.id) return;
     this.pendingDeleteId = c.id;
-    this.deleteConfirmationMessage = `${c.name} will be inactivated. Are you sure you want to remove this company?`;
+    this.deleteConfirmationMessage = this.transloco.translate('corehr.company.deleteConfirm', { name: localizedName(c, 'name', this.transloco.getActiveLang()) });
     this.confirmDialog?.open();
   }
 
@@ -264,13 +281,13 @@ export class CompanyComponent implements OnInit {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Company removed',
+            this.notifyService.apiMessage(response, 'common.toast.deleted'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           this.loadCompaniesPaging();
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Remove failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -280,12 +297,17 @@ export class CompanyComponent implements OnInit {
         this.loadingService.setLoading(false);
         this.error_message = error?.error;
         this.notifyService.showError(
-          isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message,
+          isCommonErrorShow ? 'common.toast.internalError' : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
         this.pendingDeleteId = '';
       },
     });
+  }
+
+  /** 1..12 -> a date in that month, for month names shown with locDate. */
+  monthDate(month: number): Date {
+    return new Date(2000, month - 1, 1);
   }
 
   changePage(page: number): void {

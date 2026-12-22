@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { SB_I18N, provideTranslocoScope } from '@app/core/i18n';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxSpinnerModule } from 'ngx-spinner';
@@ -23,6 +24,7 @@ import { PositionComponent } from './position/position.component';
     PositionComponent,
   ],
   imports: [
+    ...SB_I18N,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -30,5 +32,6 @@ import { PositionComponent } from './position/position.component';
     ConfirmDialogComponent,
     OrgSetupRoutingModule,
   ],
+  providers: [provideTranslocoScope('orgsetup')],
 })
 export class OrgSetupModule {}

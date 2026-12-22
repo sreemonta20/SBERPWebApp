@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -11,6 +11,8 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+import { LanguageService } from '@app/core/services/language.service';
 
 /**
  * Employee biometric registrations. Mobile-app registrations are created by the employee in the
@@ -26,7 +28,7 @@ import { take } from 'rxjs';
 export class BiometricRegistrationComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false; public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
 
@@ -45,6 +47,9 @@ export class BiometricRegistrationComponent implements OnInit {
   private pendingRevokeId = '';
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
 
   constructor(
     public router: Router,
@@ -118,7 +123,7 @@ export class BiometricRegistrationComponent implements OnInit {
   saveEnrollment(): void {
     if (this.enrollForm.invalid) {
       this.enrollForm.markAllAsTouched();
-      this.notifyService.showWarning('Fill the required fields and confirm the employee\'s consent.', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning(this.transloco.translate('attendance.biometric.consentRequired'), MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const v = this.enrollForm.value;
@@ -131,9 +136,9 @@ export class BiometricRegistrationComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.viewMode = 'list'; this.loadRegistrationsPaging();
-        } else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        } else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -143,19 +148,22 @@ export class BiometricRegistrationComponent implements OnInit {
     if (!this.isDelete || !row?.id) return;
     this.pendingRevokeId = row.id;
     this.revokeReason = '';
-    this.revokeConfirmationMessage = `Revoke ${row.registrationNo} of ${row.employeeName}? The employee must register again to check in with it. Stored biometric data for it is deleted.`;
+    this.revokeConfirmationMessage = this.transloco.translate('attendance.biometric.confirmRevoke', {
+      registrationNo: row.registrationNo,
+      employee: localizedName(row, 'employeeName', this.language.lang()),
+    });
     this.confirmDialog?.open();
   }
 
   executeRevoke(): void {
     if (!this.pendingRevokeId) return;
     this.loadingService.setLoading(true);
-    const request = { id: this.pendingRevokeId, reason: this.revokeReason || 'Revoked by HR', createUpdateBy: this.appUserProfileId };
+    const request = { id: this.pendingRevokeId, reason: this.revokeReason || this.transloco.translate('attendance.biometric.revokedByHr'), createUpdateBy: this.appUserProfileId };
     this.attendanceService.revokeBiometricRegistration(request).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Revoked', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadRegistrationsPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Revoke failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadRegistrationsPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingRevokeId = '';
       },
       error: (e) => { this.handleError(e); this.pendingRevokeId = ''; },
@@ -174,6 +182,7 @@ export class BiometricRegistrationComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    // HttpErrorResponse -> api.<messageCode> text when known, else the server's (localized) message
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : error, MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

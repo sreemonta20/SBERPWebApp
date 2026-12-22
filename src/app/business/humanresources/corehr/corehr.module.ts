@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { SB_I18N, provideTranslocoScope } from '@app/core/i18n';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxSpinnerModule } from 'ngx-spinner';
@@ -28,6 +29,7 @@ import { PhotoThumbComponent } from '@app/shared/photo-thumb/photo-thumb.compone
     HrSettingsComponent,
   ],
   imports: [
+    ...SB_I18N,
     CommonModule,
     CoreHRRoutingModule,
     ReactiveFormsModule,
@@ -36,5 +38,6 @@ import { PhotoThumbComponent } from '@app/shared/photo-thumb/photo-thumb.compone
     ConfirmDialogComponent,
     PhotoThumbComponent,
   ],
+  providers: [provideTranslocoScope('corehr')],
 })
 export class CoreHRModule {}

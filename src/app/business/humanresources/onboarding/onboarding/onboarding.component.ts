@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import {
   CommonService, LoaderService, NotificationService,
@@ -52,6 +53,7 @@ export class OnboardingComponent implements OnInit {
 
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private readonly transloco = inject(TranslocoService);
   private pendingCancelId = '';
   public deleteConfirmationMessage = '';
 
@@ -105,7 +107,7 @@ export class OnboardingComponent implements OnInit {
 
   startOnboarding(): void {
     if (!this.selectedOfferId) {
-      this.notifyService.showWarning('Select an accepted offer', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('onboarding.toast.selectOffer', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     this.loadingService.setLoading(true);
@@ -118,10 +120,10 @@ export class OnboardingComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.viewMode = 'list'; this.loadOnboardingsPaging();
         } else {
-          this.notifyService.showWarning(res?.message || 'Could not start onboarding', MessageConstants.GENERAL_WARNING_TITLE);
+          this.notifyService.showWarning(this.notifyService.apiMessage(res, 'onboarding.toast.startFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         }
       },
       error: (e) => this.handleError(e),
@@ -149,7 +151,7 @@ export class OnboardingComponent implements OnInit {
     }).subscribe({
       next: (res: any) => {
         if (res?.success) { this.loadTasks(this.activeOnboarding.id); this.loadOnboardingsPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Update failed', MessageConstants.GENERAL_WARNING_TITLE);
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'onboarding.toast.updateFailed'), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -160,9 +162,9 @@ export class OnboardingComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           if (res?.success) {
-            this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE);
+            this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE);
             this.viewMode = 'list'; this.loadOnboardingsPaging();
-          } else this.notifyService.showWarning(res?.message || 'Failed', MessageConstants.GENERAL_WARNING_TITLE);
+          } else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'onboarding.toast.actionFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         },
         error: (e) => this.handleError(e),
       });
@@ -170,7 +172,7 @@ export class OnboardingComponent implements OnInit {
 
   cancel(row: any): void {
     this.pendingCancelId = row.id;
-    this.deleteConfirmationMessage = `Cancel onboarding ${row.onboardingCode}?`;
+    this.deleteConfirmationMessage = this.transloco.translate('onboarding.confirmCancel', { code: row.onboardingCode });
     this.confirmDialog?.open();
   }
 
@@ -179,8 +181,8 @@ export class OnboardingComponent implements OnInit {
     this.onboardingService.cancelOnboarding({ id: this.pendingCancelId, createUpdateBy: this.appUserProfileId })
       .subscribe({
         next: (res: any) => {
-          if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.loadOnboardingsPaging(); }
-          else this.notifyService.showWarning(res?.message || 'Failed', MessageConstants.GENERAL_WARNING_TITLE);
+          if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadOnboardingsPaging(); }
+          else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'onboarding.toast.actionFailed'), MessageConstants.GENERAL_WARNING_TITLE);
           this.pendingCancelId = '';
         },
         error: (e) => { this.handleError(e); this.pendingCancelId = ''; },
@@ -210,6 +212,6 @@ export class OnboardingComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : (this.error_message || 'common.toast.unexpected'), MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

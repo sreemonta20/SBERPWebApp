@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Onboarding</h1></div>
+        <div class="col-sm-6"><h1>{{ 'onboarding.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Recruitment</a></li>
-            <li class="breadcrumb-item active">Onboarding</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'onboarding.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'onboarding.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,17 +16,17 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ 'common.toast.pageNotAllowed' | transloco }}</div>
       }
 
       <!-- ============================ LIST ============================ -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Onboarding List</h3>
+            <h3 class="card-title mt-1">{{ 'onboarding.listTitle' | transloco }}</h3>
             @if (isCreate) {
               <button class="btn btn-primary btn-sm" (click)="openStart()">
-                <i class="fas fa-user-plus mr-1"></i> Start from Accepted Offer
+                <i class="fas fa-user-plus mr-1"></i> {{ 'onboarding.startFromOffer' | transloco }}
               </button>
             }
           </div>
@@ -34,13 +34,13 @@
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'onboarding.searchPlaceholder' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [title]="'common.search' | transloco" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" [attr.aria-label]="'common.table.rowsPerPage' | transloco" (change)="changePageSize($event)">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -51,37 +51,37 @@
               <table class="table table-hover table-bordered list-table">
                 <thead>
                   <tr>
-                    <th>Code</th><th>Candidate / Employee</th><th>Department</th>
-                    <th>Joining</th><th style="width:160px">Progress</th>
-                    <th class="text-center">Status</th><th class="text-center" style="width:140px">Actions</th>
+                    <th>{{ 'common.code' | transloco }}</th><th>{{ 'onboarding.candidateEmployee' | transloco }}</th><th>{{ 'common.department' | transloco }}</th>
+                    <th>{{ 'onboarding.joining' | transloco }}</th><th style="width:160px">{{ 'onboarding.progress' | transloco }}</th>
+                    <th class="text-center">{{ 'common.status' | transloco }}</th><th class="text-center" style="width:140px">{{ 'common.actions' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @if (onboardingList.length === 0) {
-                    <tr><td colspan="7" class="text-center text-muted">No onboarding records found.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted">{{ 'onboarding.empty' | transloco }}</td></tr>
                   }
                   @for (o of onboardingList; track o) {
                     <tr>
-                      <td>{{ o.onboardingCode }}</td>
+                      <td dir="ltr">{{ o.onboardingCode }}</td>
                       <td>
-                        <div>{{ o.employeeName || o.candidateName }}</div>
+                        <div dir="auto">{{ o.employeeName ? (o | locName:'employeeName') : o.candidateName }}</div>
                         @if (o.employeeCode) {
-                          <small class="text-muted">{{ o.employeeCode }}</small>
+                          <small class="text-muted" dir="ltr">{{ o.employeeCode }}</small>
                         }
                       </td>
-                      <td>{{ o.departmentName }}</td>
-                      <td>{{ o.joiningDate | date:'mediumDate' }}</td>
+                      <td dir="auto">{{ o | locName:'departmentName' }}</td>
+                      <td>{{ o.joiningDate | locDate:'mediumDate' }}</td>
                       <td>
                         <div class="progress" style="height:16px">
                           <div class="progress-bar bg-success" [style.width.%]="progressPct(o)">{{ progressPct(o) }}%</div>
                         </div>
-                        <small class="text-muted">{{ o.checklistDone }}/{{ o.checklistTotal }} tasks</small>
+                        <small class="text-muted">{{ 'onboarding.tasksDone' | transloco: { done: o.checklistDone, total: o.checklistTotal } }}</small>
                       </td>
-                      <td class="text-center"><span [class]="statusBadgeClass(o.statusId)">{{ o.statusName }}</span></td>
+                      <td class="text-center"><span [class]="statusBadgeClass(o.statusId)">{{ o | locName:'statusName' }}</span></td>
                       <td class="text-center action-icons">
-                        <a title="Checklist" (click)="openChecklist(o)"><i class="fas fa-tasks text-primary"></i></a>
+                        <a [title]="'onboarding.checklist' | transloco" [attr.aria-label]="'onboarding.checklist' | transloco" (click)="openChecklist(o)"><i class="fas fa-tasks text-primary"></i></a>
                         @if (isUpdate && o.statusId < STATUS.Completed) {
-                          <a title="Cancel" (click)="cancel(o)"><i class="fas fa-ban text-danger"></i></a>
+                          <a [title]="'common.cancel' | transloco" [attr.aria-label]="'common.cancel' | transloco" (click)="cancel(o)"><i class="fas fa-ban text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -91,15 +91,15 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ 'common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows } }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1">
                   <a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a>
                 </li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -108,32 +108,32 @@
       <!-- ========================= START PICKER ========================= -->
       @if (isView && viewMode === 'start') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">Start Onboarding</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ 'onboarding.startTitle' | transloco }}</h3></div>
           <div class="card-body">
             <div class="form-group">
-              <label>Accepted Offer <span class="text-danger">*</span></label>
-              <select class="form-control" [(ngModel)]="selectedOfferId">
-                <option value="">-- Select an accepted offer awaiting onboarding --</option>
+              <label for="obOffer">{{ 'onboarding.acceptedOffer' | transloco }} <span class="text-danger">*</span></label>
+              <select id="obOffer" class="form-control" [(ngModel)]="selectedOfferId">
+                <option value="">{{ 'onboarding.selectOffer' | transloco }}</option>
                 @for (o of acceptedOffers; track o) {
                   <option [value]="o.id">
-                    {{ o.offerCode }} — {{ o.candidateName }} ({{ o.departmentName }}, joins {{ o.joiningDate | date:'mediumDate' }})
+                    {{ 'onboarding.offerOption' | transloco: { code: o.offerCode, candidate: o.candidateName, department: (o | locName:'departmentName'), date: (o.joiningDate | locDate:'mediumDate') } }}
                   </option>
                 }
               </select>
-              <small class="text-muted">Only offers in <strong>Accepted</strong> status that haven't been onboarded appear here.</small>
+              <small class="text-muted">{{ 'onboarding.offerHint' | transloco }}</small>
             </div>
             <div class="row">
-              <div class="col-md-6 form-group"><label>Reporting Manager Id (optional)</label><input class="form-control" [(ngModel)]="reportingManagerId"></div>
-              <div class="col-md-6 form-group"><label>Work Location (optional)</label><input class="form-control" [(ngModel)]="workLocation"></div>
+              <div class="col-md-6 form-group"><label for="obManager">{{ 'onboarding.reportingManagerId' | transloco }}</label><input id="obManager" class="form-control" dir="ltr" [(ngModel)]="reportingManagerId"></div>
+              <div class="col-md-6 form-group"><label for="obLocation">{{ 'onboarding.workLocation' | transloco }}</label><input id="obLocation" class="form-control" dir="auto" [(ngModel)]="workLocation"></div>
             </div>
             <div class="alert alert-info">
               <i class="fas fa-info-circle mr-1"></i>
-              Starting will create the Employee record and queue an account-creation event for Security.
+              {{ 'onboarding.startInfo' | transloco }}
             </div>
           </div>
           <div class="card-footer">
-            <button class="btn btn-primary" (click)="startOnboarding()"><i class="fas fa-play mr-1"></i> Start Onboarding</button>
-            <button class="btn btn-default ml-2" (click)="backToList()">Cancel</button>
+            <button class="btn btn-primary" (click)="startOnboarding()"><i class="fas fa-play mr-1"></i> {{ 'onboarding.startButton' | transloco }}</button>
+            <button class="btn btn-default ml-2" (click)="backToList()">{{ 'common.cancel' | transloco }}</button>
           </div>
         </div>
       }
@@ -142,35 +142,35 @@
       @if (isView && viewMode === 'checklist' && activeOnboarding) {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Checklist — {{ activeOnboarding.onboardingCode }}</h3>
+            <h3 class="card-title mt-1">{{ 'onboarding.checklistTitle' | transloco: { code: activeOnboarding.onboardingCode } }}</h3>
             <div>
               @if (isUpdate && activeOnboarding.statusId < STATUS.Completed) {
                 <button class="btn btn-success btn-sm" (click)="complete()">
-                  <i class="fas fa-flag-checkered mr-1"></i> Mark Complete
+                  <i class="fas fa-flag-checkered mr-1"></i> {{ 'onboarding.markComplete' | transloco }}
                 </button>
               }
-              <button class="btn btn-default btn-sm ml-2" (click)="backToList()">Back</button>
+              <button class="btn btn-default btn-sm ml-2" (click)="backToList()">{{ 'common.back' | transloco }}</button>
             </div>
           </div>
           <div class="card-body">
             <table class="table table-bordered list-table">
-              <thead><tr><th style="width:40px">#</th><th>Task</th><th>Owner</th><th class="text-center" style="width:280px">Status</th></tr></thead>
+              <thead><tr><th style="width:40px">#</th><th>{{ 'onboarding.task' | transloco }}</th><th>{{ 'onboarding.owner' | transloco }}</th><th class="text-center" style="width:280px">{{ 'common.status' | transloco }}</th></tr></thead>
               <tbody>
                 @if (tasks.length === 0) {
-                  <tr><td colspan="4" class="text-center text-muted">No tasks.</td></tr>
+                  <tr><td colspan="4" class="text-center text-muted">{{ 'onboarding.noTasks' | transloco }}</td></tr>
                 }
                 @for (t of tasks; track t) {
                   <tr>
                     <td>{{ t.sortOrder }}</td>
-                    <td>{{ t.title }}@if (t.description) {
-                      <div><small class="text-muted">{{ t.description }}</small></div>
+                    <td><span dir="auto">{{ t.title }}</span>@if (t.description) {
+                      <div><small class="text-muted" dir="auto">{{ t.description }}</small></div>
                     }</td>
-                    <td>{{ t.ownerRole }}</td>
+                    <td dir="auto">{{ t.ownerRole }}</td>
                     <td class="text-center">
-                      <div class="btn-group btn-group-sm" role="group">
-                        <button class="btn" [class.btn-secondary]="t.statusId===TASK.Pending" [class.btn-outline-secondary]="t.statusId!==TASK.Pending" (click)="setTaskStatus(t, TASK.Pending)">Pending</button>
-                        <button class="btn" [class.btn-warning]="t.statusId===TASK.InProgress" [class.btn-outline-warning]="t.statusId!==TASK.InProgress" (click)="setTaskStatus(t, TASK.InProgress)">In&nbsp;Progress</button>
-                        <button class="btn" [class.btn-success]="t.statusId===TASK.Done" [class.btn-outline-success]="t.statusId!==TASK.Done" (click)="setTaskStatus(t, TASK.Done)">Done</button>
+                      <div class="btn-group btn-group-sm" role="group" [attr.aria-label]="'common.status' | transloco">
+                        <button class="btn" [class.btn-secondary]="t.statusId===TASK.Pending" [class.btn-outline-secondary]="t.statusId!==TASK.Pending" (click)="setTaskStatus(t, TASK.Pending)">{{ 'onboarding.taskStatus.pending' | transloco }}</button>
+                        <button class="btn text-nowrap" [class.btn-warning]="t.statusId===TASK.InProgress" [class.btn-outline-warning]="t.statusId!==TASK.InProgress" (click)="setTaskStatus(t, TASK.InProgress)">{{ 'onboarding.taskStatus.inProgress' | transloco }}</button>
+                        <button class="btn" [class.btn-success]="t.statusId===TASK.Done" [class.btn-outline-success]="t.statusId!==TASK.Done" (click)="setTaskStatus(t, TASK.Done)">{{ 'onboarding.taskStatus.done' | transloco }}</button>
                       </div>
                     </td>
                   </tr>

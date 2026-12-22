@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import {
   CommonService, LoaderService, NotificationService,
@@ -35,18 +36,19 @@ export class ApplicantPipelineComponent implements OnInit {
   public applications: any[] = [];
 
   public readonly stages = [
-    { id: 1, name: 'Applied' },
-    { id: 2, name: 'Screening' },
-    { id: 3, name: 'Shortlisted' },
-    { id: 4, name: 'Interviewing' },
-    { id: 5, name: 'Offer' },
-    { id: 6, name: 'Hired' },
+    { id: 1, key: 'recruitment.pipeline.stages.applied' },
+    { id: 2, key: 'recruitment.pipeline.stages.screening' },
+    { id: 3, key: 'recruitment.pipeline.stages.shortlisted' },
+    { id: 4, key: 'recruitment.pipeline.stages.interviewing' },
+    { id: 5, key: 'recruitment.pipeline.stages.offer' },
+    { id: 6, key: 'recruitment.pipeline.stages.hired' },
   ];
   public readonly REJECTED = 7;
 
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
   private pendingReject: any = null;
+  private readonly transloco = inject(TranslocoService);
   public deleteConfirmationMessage = '';
 
   constructor(
@@ -105,7 +107,7 @@ export class ApplicantPipelineComponent implements OnInit {
   reject(card: any): void {
     if (!this.isUpdate) return;
     this.pendingReject = card;
-    this.deleteConfirmationMessage = `Reject ${card.candidateName}'s application?`;
+    this.deleteConfirmationMessage = this.transloco.translate('recruitment.pipeline.confirmReject', { name: card.candidateName });
     this.confirmDialog?.open();
   }
 
@@ -126,10 +128,10 @@ export class ApplicantPipelineComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.onPostingChange();
         } else {
-          this.notifyService.showWarning(res?.message || 'Move failed', MessageConstants.GENERAL_WARNING_TITLE);
+          this.notifyService.showWarning(this.notifyService.apiMessage(res, 'recruitment.toast.moveFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         }
       },
       error: (e) => this.handleError(e),
@@ -140,7 +142,7 @@ export class ApplicantPipelineComponent implements OnInit {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
     this.notifyService.showError(
-      isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message,
+      isCommonErrorShow ? 'common.toast.internalError' : (this.error_message || 'common.toast.unexpected'),
       MessageConstants.GENERAL_ERROR_TITLE,
     );
   }

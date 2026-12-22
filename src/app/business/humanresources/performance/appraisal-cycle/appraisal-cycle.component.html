@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Appraisal Cycles</h1></div>
+        <div class="col-sm-6"><h1>{{ 'performance.cycle.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Performance</a></li>
-            <li class="breadcrumb-item active">Cycles</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'performance.module' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'performance.cycle.breadcrumb' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,29 +16,29 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ 'common.toast.pageNotAllowed' | transloco }}</div>
       }
 
       <!-- LIST -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Cycle List</h3>
+            <h3 class="card-title mt-1">{{ 'performance.cycle.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Cycle</button>
+              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'performance.cycle.newButton' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / name…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'performance.searchCodeName' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [title]="'common.search' | transloco" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" [attr.aria-label]="'common.table.rowsPerPage' | transloco" (change)="changePageSize($event)">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -48,35 +48,35 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Code</th><th>Name</th><th>Period</th><th class="text-center">Scale</th><th class="text-center">Reviews</th><th class="text-center">Status</th><th class="text-center" style="width:170px">Actions</th></tr>
+                  <tr><th>{{ 'common.code' | transloco }}</th><th>{{ 'common.name' | transloco }}</th><th>{{ 'performance.cycle.period' | transloco }}</th><th class="text-center">{{ 'performance.cycle.scale' | transloco }}</th><th class="text-center">{{ 'performance.cycle.reviews' | transloco }}</th><th class="text-center">{{ 'common.status' | transloco }}</th><th class="text-center" style="width:170px">{{ 'common.actions' | transloco }}</th></tr>
                 </thead>
                 <tbody>
                   @if (list.length === 0) {
-                    <tr><td colspan="7" class="text-center text-muted">No appraisal cycles found.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted">{{ 'performance.cycle.empty' | transloco }}</td></tr>
                   }
                   @for (c of list; track c) {
                     <tr>
-                      <td>{{ c.cycleCode }}</td>
-                      <td>{{ c.name }}</td>
-                      <td>{{ c.periodStart | date:'mediumDate' }} – {{ c.periodEnd | date:'mediumDate' }}</td>
-                      <td class="text-center">1–{{ c.ratingScaleMax }}</td>
+                      <td dir="ltr">{{ c.cycleCode }}</td>
+                      <td dir="auto">{{ c.name }}</td>
+                      <td>{{ c.periodStart | locDate:'mediumDate' }} – {{ c.periodEnd | locDate:'mediumDate' }}</td>
+                      <td class="text-center" dir="ltr">1–{{ c.ratingScaleMax }}</td>
                       <td class="text-center">{{ c.reviewCount || 0 }}</td>
-                      <td class="text-center"><span [class]="statusBadgeClass(c.statusId)">{{ c.statusName }}</span></td>
+                      <td class="text-center"><span [class]="statusBadgeClass(c.statusId)">{{ c | locName:'statusName' }}</span></td>
                       <td class="text-center action-icons">
                         @if (isUpdate && c.statusId !== STATUS.Closed) {
-                          <a title="Edit" (click)="edit(c)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="edit(c)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isUpdate && c.statusId === STATUS.Draft) {
-                          <a title="Activate" (click)="activate(c)"><i class="fas fa-play text-success"></i></a>
+                          <a [title]="'performance.cycle.activate' | transloco" [attr.aria-label]="'performance.cycle.activate' | transloco" (click)="activate(c)"><i class="fas fa-play text-success"></i></a>
                         }
                         @if (isUpdate && c.statusId === STATUS.Active) {
-                          <a title="Initiate reviews" (click)="initiate(c)"><i class="fas fa-users-cog text-info"></i></a>
+                          <a [title]="'performance.cycle.initiate' | transloco" [attr.aria-label]="'performance.cycle.initiate' | transloco" (click)="initiate(c)"><i class="fas fa-users-cog text-info"></i></a>
                         }
                         @if (isUpdate && c.statusId === STATUS.Active) {
-                          <a title="Close" (click)="closeCycle(c)"><i class="fas fa-lock text-dark"></i></a>
+                          <a [title]="'common.close' | transloco" [attr.aria-label]="'common.close' | transloco" (click)="closeCycle(c)"><i class="fas fa-lock text-dark"></i></a>
                         }
                         @if (isDelete && c.statusId === STATUS.Draft) {
-                          <a title="Delete" (click)="remove(c)"><i class="fas fa-trash text-danger"></i></a>
+                          <a [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco" (click)="remove(c)"><i class="fas fa-trash text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -86,13 +86,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ 'common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows } }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -101,27 +101,39 @@
       <!-- FORM -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Appraisal Cycle</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'performance.cycle.formTitleEdit' : 'performance.cycle.formTitleNew') | transloco }}</h3></div>
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="card-body">
               <div class="row">
-                <div class="col-md-3 form-group"><label>Code <span class="text-danger">*</span></label><input class="form-control" formControlName="cycleCode"></div>
-                <div class="col-md-6 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name" placeholder="e.g. H1 2026 Appraisal"></div>
-                <div class="col-md-3 form-group"><label>Rating Scale Max</label><input type="number" min="1" max="10" class="form-control" formControlName="ratingScaleMax"></div>
+                <div class="col-md-3 form-group">
+                  <label for="cycCode">{{ 'common.code' | transloco }} <span class="text-danger">*</span></label><input id="cycCode" class="form-control" dir="ltr" formControlName="cycleCode">
+                  @if (form.get('cycleCode')?.touched && form.get('cycleCode')?.errors?.['required']) { <small class="text-danger">{{ 'validation.required' | transloco }}</small> }
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="cycName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="cycName" class="form-control" dir="auto" formControlName="name" [placeholder]="'performance.cycle.namePlaceholder' | transloco">
+                  @if (form.get('name')?.touched && form.get('name')?.errors?.['required']) { <small class="text-danger">{{ 'validation.required' | transloco }}</small> }
+                </div>
+                <div class="col-md-3 form-group"><label for="cycScale">{{ 'performance.cycle.ratingScaleMax' | transloco }}</label><input id="cycScale" type="number" min="1" max="10" class="form-control" dir="ltr" sbNormalizeDigits formControlName="ratingScaleMax"></div>
               </div>
               <div class="row">
-                <div class="col-md-3 form-group"><label>Period Start <span class="text-danger">*</span></label><input type="date" class="form-control" formControlName="periodStart"></div>
-                <div class="col-md-3 form-group"><label>Period End <span class="text-danger">*</span></label><input type="date" class="form-control" formControlName="periodEnd"></div>
-                <div class="col-md-3 form-group"><label>Goal Due Date</label><input type="date" class="form-control" formControlName="goalDueDate"></div>
-                <div class="col-md-3 form-group"><label>Review Due Date</label><input type="date" class="form-control" formControlName="reviewDueDate"></div>
+                <div class="col-md-3 form-group">
+                  <label for="cycStart">{{ 'performance.cycle.periodStart' | transloco }} <span class="text-danger">*</span></label><input id="cycStart" type="date" class="form-control" formControlName="periodStart">
+                  @if (form.get('periodStart')?.touched && form.get('periodStart')?.errors?.['required']) { <small class="text-danger">{{ 'validation.required' | transloco }}</small> }
+                </div>
+                <div class="col-md-3 form-group">
+                  <label for="cycEnd">{{ 'performance.cycle.periodEnd' | transloco }} <span class="text-danger">*</span></label><input id="cycEnd" type="date" class="form-control" formControlName="periodEnd">
+                  @if (form.get('periodEnd')?.touched && form.get('periodEnd')?.errors?.['required']) { <small class="text-danger">{{ 'validation.required' | transloco }}</small> }
+                </div>
+                <div class="col-md-3 form-group"><label for="cycGoalDue">{{ 'performance.cycle.goalDueDate' | transloco }}</label><input id="cycGoalDue" type="date" class="form-control" formControlName="goalDueDate"></div>
+                <div class="col-md-3 form-group"><label for="cycReviewDue">{{ 'performance.cycle.reviewDueDate' | transloco }}</label><input id="cycReviewDue" type="date" class="form-control" formControlName="reviewDueDate"></div>
               </div>
               <div class="row">
-                <div class="col-md-12 form-group"><label>Description</label><textarea rows="2" class="form-control" formControlName="description"></textarea></div>
+                <div class="col-md-12 form-group"><label for="cycDescription">{{ 'common.description' | transloco }}</label><textarea id="cycDescription" rows="2" class="form-control" dir="auto" formControlName="description"></textarea></div>
               </div>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

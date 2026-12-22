@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Competencies</h1></div>
+        <div class="col-sm-6"><h1>{{ 'performance.competency.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Performance</a></li>
-            <li class="breadcrumb-item active">Competencies</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'performance.module' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'performance.competency.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,28 +16,28 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ 'common.toast.pageNotAllowed' | transloco }}</div>
       }
 
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Competency List</h3>
+            <h3 class="card-title mt-1">{{ 'performance.competency.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Competency</button>
+              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'performance.competency.newButton' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / name…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'performance.searchCodeName' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [title]="'common.search' | transloco" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" [attr.aria-label]="'common.table.rowsPerPage' | transloco" (change)="changePageSize($event)">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -46,22 +46,22 @@
             </div>
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
-                <thead><tr><th>Code</th><th>Name</th><th>Description</th><th class="text-center" style="width:110px">Actions</th></tr></thead>
+                <thead><tr><th>{{ 'common.code' | transloco }}</th><th>{{ 'common.name' | transloco }}</th><th>{{ 'common.description' | transloco }}</th><th class="text-center" style="width:110px">{{ 'common.actions' | transloco }}</th></tr></thead>
                 <tbody>
                   @if (list.length === 0) {
-                    <tr><td colspan="4" class="text-center text-muted">No competencies found.</td></tr>
+                    <tr><td colspan="4" class="text-center text-muted">{{ 'performance.competency.empty' | transloco }}</td></tr>
                   }
                   @for (c of list; track c) {
                     <tr>
-                      <td>{{ c.competencyCode }}</td>
-                      <td>{{ c.name }}</td>
-                      <td>{{ c.description }}</td>
+                      <td dir="ltr">{{ c.competencyCode }}</td>
+                      <td dir="auto">{{ c | locName }}</td>
+                      <td dir="auto">{{ c | locName:'description' }}</td>
                       <td class="text-center action-icons">
                         @if (isUpdate) {
-                          <a title="Edit" (click)="edit(c)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="edit(c)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isDelete) {
-                          <a title="Delete" (click)="remove(c)"><i class="fas fa-trash text-danger"></i></a>
+                          <a [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco" (click)="remove(c)"><i class="fas fa-trash text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -71,13 +71,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ 'common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows } }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -85,21 +85,45 @@
 
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Competency</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'performance.competency.formTitleEdit' : 'performance.competency.formTitleNew') | transloco }}</h3></div>
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="card-body">
               <div class="row">
-                <div class="col-md-3 form-group"><label>Code <span class="text-danger">*</span></label><input class="form-control" formControlName="competencyCode"></div>
-                <div class="col-md-5 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name"></div>
-                <div class="col-md-2 form-group"><label>Sort Order</label><input type="number" class="form-control" formControlName="sortOrder"></div>
+                <div class="col-md-3 form-group">
+                  <label for="cmpCode">{{ 'common.code' | transloco }} <span class="text-danger">*</span></label><input id="cmpCode" class="form-control" dir="ltr" formControlName="competencyCode">
+                  @if (form.get('competencyCode')?.touched && form.get('competencyCode')?.errors?.['required']) { <small class="text-danger">{{ 'validation.required' | transloco }}</small> }
+                </div>
+                <div class="col-md-5 form-group">
+                  <label for="cmpName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="cmpName" class="form-control" dir="ltr" formControlName="name">
+                  @if (form.get('name')?.touched && form.get('name')?.errors?.['required']) { <small class="text-danger">{{ 'validation.required' | transloco }}</small> }
+                </div>
+                <div class="col-md-2 form-group"><label for="cmpSort">{{ 'performance.competency.sortOrder' | transloco }}</label><input id="cmpSort" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="sortOrder"></div>
               </div>
               <div class="row">
-                <div class="col-md-12 form-group"><label>Description</label><textarea rows="2" class="form-control" formControlName="description"></textarea></div>
+                <div class="col-md-5 offset-md-3 form-group">
+                  <label for="cmpNameAr">{{ 'common.nameAr' | transloco }}</label>
+                  <input id="cmpNameAr" type="text" class="form-control" formControlName="nameAr" dir="rtl" lang="ar" maxlength="200">
+                  @if (form.get('nameAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 200 } }}</small>
+                  }
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12 form-group"><label for="cmpDescription">{{ 'common.description' | transloco }}</label><textarea id="cmpDescription" rows="2" class="form-control" dir="auto" formControlName="description"></textarea></div>
+              </div>
+              <div class="row">
+                <div class="col-md-12 form-group">
+                  <label for="cmpDescriptionAr">{{ 'common.descriptionAr' | transloco }}</label>
+                  <textarea id="cmpDescriptionAr" rows="2" class="form-control" formControlName="descriptionAr" dir="rtl" lang="ar" maxlength="1000"></textarea>
+                  @if (form.get('descriptionAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 1000 } }}</small>
+                  }
+                </div>
               </div>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

@@ -6,11 +6,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Applicant Pipeline</h1></div>
+        <div class="col-sm-6"><h1>{{ 'recruitment.pipeline.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Recruitment</a></li>
-            <li class="breadcrumb-item active">Pipeline</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'recruitment.module' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'recruitment.pipeline.breadcrumb' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -21,7 +21,7 @@
     <div class="container-fluid">
 
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ 'common.toast.pageNotAllowed' | transloco }}</div>
       }
 
       @if (isView) {
@@ -29,10 +29,10 @@
           <div class="card-header">
             <div class="row align-items-center">
               <div class="col-md-6">
-                <label class="mb-0 mr-2">Job Posting</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:70%"
+                <label class="mb-0 mr-2" for="pipelinePosting">{{ 'recruitment.pipeline.jobPosting' | transloco }}</label>
+                <select id="pipelinePosting" class="form-control form-control-sm d-inline-block" style="width:70%"
                   [(ngModel)]="selectedPostingId" (change)="onPostingChange()">
-                  <option value="">-- Select a posting --</option>
+                  <option value="">{{ 'recruitment.pipeline.selectPosting' | transloco }}</option>
                   @for (p of postings; track p) {
                     <option [value]="p.id">{{ p.title }} ({{ p.postingCode }})</option>
                   }
@@ -40,7 +40,7 @@
               </div>
               <div class="col-md-6 text-right text-muted">
                 @if (selectedPostingId) {
-                  <span>{{ applications.length }} applicant(s)</span>
+                  <span>{{ 'recruitment.pipeline.applicantCount' | transloco: { count: applications.length } }}</span>
                 }
               </div>
             </div>
@@ -48,60 +48,60 @@
           <div class="card-body">
             @if (!selectedPostingId) {
               <div class="text-center text-muted py-5">
-                Choose a posting to see its applicant pipeline.
+                {{ 'recruitment.pipeline.choosePosting' | transloco }}
               </div>
             }
             @if (selectedPostingId) {
               <div class="pipeline-board">
-                @for (stage of stages; track stage) {
+                @for (stage of stages; track stage.id) {
                   <div class="pipeline-col">
                     <div class="pipeline-col-header">
-                      {{ stage.name }} <span class="badge badge-pill badge-light ml-1">{{ countFor(stage.id) }}</span>
+                      {{ stage.key | transloco }} <span class="badge badge-pill badge-light ml-1">{{ countFor(stage.id) }}</span>
                     </div>
                     <div class="pipeline-col-body">
                       @for (card of cardsFor(stage.id); track card) {
                         <div class="pipeline-card">
-                          <div class="pc-name">{{ card.candidateName }}</div>
+                          <div class="pc-name" dir="auto">{{ card.candidateName }}</div>
                           <div class="pc-meta">
-                            <i class="fas fa-envelope mr-1"></i>{{ card.email }}
+                            <i class="fas fa-envelope mr-1"></i><span dir="ltr">{{ card.email }}</span>
                           </div>
                           @if (card.totalExperienceYears != null) {
                             <div class="pc-meta">
-                              <i class="fas fa-briefcase mr-1"></i>{{ card.totalExperienceYears }} yrs
+                              <i class="fas fa-briefcase mr-1"></i>{{ 'recruitment.pipeline.years' | transloco: { count: card.totalExperienceYears } }}
                             </div>
                           }
                           @if (card.expectedSalary != null) {
                             <div class="pc-meta">
-                              <i class="fas fa-coins mr-1"></i>{{ card.expectedSalary | number }}
+                              <i class="fas fa-coins mr-1"></i><span dir="ltr">{{ card.expectedSalary | number }}</span>
                             </div>
                           }
                           @if (isUpdate && stage.id < 6) {
                             <div class="pc-actions">
                               @if (card.resumeUrl) {
-                                <a [href]="card.resumeUrl" target="_blank" title="Resume">
+                                <a [href]="card.resumeUrl" target="_blank" [title]="'recruitment.pipeline.resume' | transloco" [attr.aria-label]="'recruitment.pipeline.resume' | transloco">
                                   <i class="fas fa-file-alt text-secondary"></i></a>
-                                }
-                                <a title="Advance" (click)="advance(card)"><i class="fas fa-arrow-right text-success"></i></a>
-                                <a title="Reject" (click)="reject(card)"><i class="fas fa-times text-danger"></i></a>
-                              </div>
-                            }
-                          </div>
-                        }
-                        @if (countFor(stage.id) === 0) {
-                          <div class="pipeline-empty">—</div>
-                        }
-                      </div>
+                              }
+                              <a [title]="'recruitment.pipeline.advance' | transloco" [attr.aria-label]="'recruitment.pipeline.advance' | transloco" (click)="advance(card)"><i class="fas fa-arrow-right icon-dir text-success"></i></a>
+                              <a [title]="'common.reject' | transloco" [attr.aria-label]="'common.reject' | transloco" (click)="reject(card)"><i class="fas fa-times text-danger"></i></a>
+                            </div>
+                          }
+                        </div>
+                      }
+                      @if (countFor(stage.id) === 0) {
+                        <div class="pipeline-empty">—</div>
+                      }
                     </div>
-                  }
-                </div>
-              }
-            </div>
+                  </div>
+                }
+              </div>
+            }
           </div>
-        }
+        </div>
+      }
 
-      </div>
-    </section>
-  </div>
+    </div>
+  </section>
+</div>
 
-  <app-confirm-dialog #confirmDialog [message]="deleteConfirmationMessage"
+<app-confirm-dialog #confirmDialog [message]="deleteConfirmationMessage"
   (confirmed)="executeReject()"></app-confirm-dialog>

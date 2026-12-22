@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -11,6 +11,8 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+import { LanguageService } from '@app/core/services/language.service';
 
 /** Shift CRUD. Same discipline as DepartmentComponent. */
 @Component({
@@ -22,7 +24,7 @@ import { take } from 'rxjs';
 export class ShiftComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false; public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
   public isEdit = false;
@@ -39,6 +41,20 @@ export class ShiftComponent implements OnInit {
   private pendingDeleteId = '';
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+
+  /** Week-off picker: the CSV keeps 0 = Sunday ... 6 = Saturday (default '0,6' = Saturday + Sunday). */
+  public readonly weekDays = [
+    { value: 0, key: 'attendance.weekDays.sunday' },
+    { value: 1, key: 'attendance.weekDays.monday' },
+    { value: 2, key: 'attendance.weekDays.tuesday' },
+    { value: 3, key: 'attendance.weekDays.wednesday' },
+    { value: 4, key: 'attendance.weekDays.thursday' },
+    { value: 5, key: 'attendance.weekDays.friday' },
+    { value: 6, key: 'attendance.weekDays.saturday' },
+  ];
+
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
 
   constructor(
     public router: Router,
@@ -62,6 +78,7 @@ export class ShiftComponent implements OnInit {
       id: [null],
       shiftCode: ['', Validators.required],
       name: ['', Validators.required],
+      nameAr: ['', [Validators.maxLength(100)]],
       startTime: ['09:00', Validators.required],
       endTime: ['18:00', Validators.required],
       isNightShift: [false],
@@ -72,6 +89,7 @@ export class ShiftComponent implements OnInit {
       halfDayHours: [4],
       weekOffDays: ['0,6'],
       description: [''],
+      descriptionAr: ['', [Validators.maxLength(1000)]],
       createUpdateBy: [this.appUserProfileId],
     });
   }
@@ -108,10 +126,11 @@ export class ShiftComponent implements OnInit {
     if (!this.isUpdate) return;
     this.isEdit = true;
     this.shiftForm.patchValue({
-      id: row.id, shiftCode: row.shiftCode, name: row.name,
+      id: row.id, shiftCode: row.shiftCode, name: row.name, nameAr: row.nameAr ?? '',
       startTime: row.startTime, endTime: row.endTime, isNightShift: row.isNightShift,
       breakMinutes: row.breakMinutes, graceInMinutes: row.graceInMinutes, graceOutMinutes: row.graceOutMinutes,
-      fullDayHours: row.fullDayHours, halfDayHours: row.halfDayHours, weekOffDays: row.weekOffDays,
+      fullDayHours: row.fullDayHours, halfDayHours: row.halfDayHours, weekOffDays: row.weekOffDays ?? '',
+      description: row.description ?? '', descriptionAr: row.descriptionAr ?? '',
       createUpdateBy: this.appUserProfileId,
     });
     this.viewMode = 'form';
@@ -122,7 +141,7 @@ export class ShiftComponent implements OnInit {
   saveShift(): void {
     if (this.shiftForm.invalid) {
       this.shiftForm.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.shiftForm.value, createUpdateBy: this.appUserProfileId };
@@ -131,9 +150,9 @@ export class ShiftComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.viewMode = 'list'; this.loadShiftsPaging();
-        } else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        } else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -142,7 +161,9 @@ export class ShiftComponent implements OnInit {
   deleteShift(row: any): void {
     if (!this.isDelete || !row?.id) return;
     this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Shift ${row.name} will be inactivated. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('attendance.shift.confirmInactivate', {
+      name: localizedName(row, 'name', this.language.lang()),
+    });
     this.confirmDialog?.open();
   }
 
@@ -152,12 +173,29 @@ export class ShiftComponent implements OnInit {
     this.attendanceService.deleteShift(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Removed', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadShiftsPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Remove failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadShiftsPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingDeleteId = '';
       },
       error: (e) => { this.handleError(e); this.pendingDeleteId = ''; },
     });
+  }
+
+  isWeekOff(day: number): boolean {
+    return this.weekOffSet().has(day);
+  }
+
+  toggleWeekOff(day: number): void {
+    const days = this.weekOffSet();
+    if (days.has(day)) days.delete(day); else days.add(day);
+    const csv = [...days].sort((a, b) => a - b).join(',');
+    this.shiftForm.patchValue({ weekOffDays: csv });
+    this.shiftForm.get('weekOffDays')?.markAsDirty();
+  }
+
+  private weekOffSet(): Set<number> {
+    const csv = String(this.shiftForm?.value?.weekOffDays ?? '');
+    return new Set(csv.split(',').map((x) => x.trim()).filter((x) => /^[0-6]$/.test(x)).map(Number));
   }
 
   changePage(page: number): void { if (page >= 1 && page <= this.pageCount) { this.currentPage = page; this.loadShiftsPaging(); } }
@@ -168,6 +206,7 @@ export class ShiftComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    // HttpErrorResponse -> api.<messageCode> text when known, else the server's (localized) message
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : error, MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

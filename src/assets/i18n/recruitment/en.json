@@ -1,1 +1,75 @@
-{}
+{
+  "module": "Recruitment",
+  "toast": {
+    "saveFailed": "The record could not be saved.",
+    "actionFailed": "The action could not be completed.",
+    "moveFailed": "The applicant could not be moved."
+  },
+  "requisition": {
+    "title": "Manpower Requisitions",
+    "breadcrumb": "Requisitions",
+    "listTitle": "Requisition List",
+    "newButton": "New Requisition",
+    "searchPlaceholder": "Search by code…",
+    "position": "Position",
+    "vacancies": "Vacancies",
+    "postings": "Postings",
+    "empty": "No requisition records found.",
+    "formTitleNew": "New Requisition",
+    "formTitleEdit": "Edit Requisition",
+    "selectPosition": "-- Select position --",
+    "requiredBy": "Required By",
+    "minExperience": "Min Experience (yrs)",
+    "budgetMin": "Budget Min",
+    "budgetMax": "Budget Max",
+    "replacement": "Replacement?",
+    "backfill": "Backfill an exit",
+    "qualification": "Required Qualification",
+    "justification": "Justification"
+  },
+  "jobPosting": {
+    "title": "Job Postings",
+    "breadcrumb": "Job Postings",
+    "listTitle": "Posting List",
+    "newButton": "New Posting",
+    "searchPlaceholder": "Search by title / code…",
+    "location": "Location",
+    "applicants": "Applicants",
+    "remote": "Remote",
+    "empty": "No job postings found.",
+    "publish": "Publish",
+    "pipeline": "Pipeline",
+    "formTitleNew": "New Job Posting",
+    "formTitleEdit": "Edit Job Posting",
+    "approvedRequisition": "Approved Requisition",
+    "selectRequisition": "-- Select approved requisition --",
+    "onlyApprovedHint": "Only approved requisitions can be posted.",
+    "responsibilities": "Responsibilities",
+    "requirements": "Requirements",
+    "workLocation": "Work Location",
+    "remoteQuestion": "Remote?",
+    "remoteFriendly": "Remote-friendly",
+    "salaryRange": "Salary Range",
+    "closingDate": "Closing Date"
+  },
+  "pipeline": {
+    "title": "Applicant Pipeline",
+    "breadcrumb": "Pipeline",
+    "jobPosting": "Job Posting",
+    "selectPosting": "-- Select a posting --",
+    "applicantCount": "{{count}} applicant(s)",
+    "choosePosting": "Choose a posting to see its applicant pipeline.",
+    "years": "{{count}} yrs",
+    "resume": "Resume",
+    "advance": "Advance",
+    "confirmReject": "Reject the application of {{name}}?",
+    "stages": {
+      "applied": "Applied",
+      "screening": "Screening",
+      "shortlisted": "Shortlisted",
+      "interviewing": "Interviewing",
+      "offer": "Offer",
+      "hired": "Hired"
+    }
+  }
+}

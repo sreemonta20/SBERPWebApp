@@ -6,6 +6,7 @@ import {
   Inject,
   OnInit,
   ViewChild,
+  inject,
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -28,6 +29,10 @@ import {
 import { isCommonErrorShow } from '@environments/environment';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+
+/** Arabic twins (contract §3) until the shared Department interfaces carry them. */
+type DepartmentLoc = Department & { nameAr?: string; descriptionAr?: string };
 
 @Component({
   selector: 'app-department',
@@ -44,7 +49,7 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
   public isCreate = false;
   public isUpdate = false;
   public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   // View mode — 'list' shows the grid, 'form' shows the create/edit form
   public viewMode: 'list' | 'form' = 'list';
@@ -73,6 +78,7 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
   public error_message: any;
 
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -111,8 +117,10 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
     this.departmentForm = this.formBuilder.group({
       id: [null],
       departmentCode: ['', Validators.required],
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.maxLength(150)]],
+      nameAr: ['', Validators.maxLength(150)],
       description: [''],
+      descriptionAr: ['', Validators.maxLength(500)],
       parentDepartmentId: [null],
       headEmployeeId: [null],
       companyId: [null, Validators.required],
@@ -156,7 +164,7 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -219,7 +227,9 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
       id: null,
       departmentCode: '',
       name: '',
+      nameAr: '',
       description: '',
+      descriptionAr: '',
       parentDepartmentId: null,
       headEmployeeId: null,
       companyId: null,
@@ -231,14 +241,16 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
     this.viewMode = 'form';
   }
 
-  editDepartment(dept: Department): void {
+  editDepartment(dept: DepartmentLoc): void {
     if (!this.isUpdate) return;
     this.isEdit = true;
     this.departmentForm.patchValue({
       id: dept.id,
       departmentCode: dept.departmentCode,
       name: dept.name,
+      nameAr: dept.nameAr ?? '',
       description: dept.description ?? '',
+      descriptionAr: dept.descriptionAr ?? '',
       parentDepartmentId: dept.parentDepartmentId ?? null,
       headEmployeeId: dept.headEmployeeId ?? null,
       companyId: dept.companyId ?? null,
@@ -270,19 +282,21 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
     if (this.departmentForm.invalid) {
       this.departmentForm.markAllAsTouched();
       this.notifyService.showWarning(
-        'Please fill the required fields',
+        'validation.formInvalid',
         MessageConstants.GENERAL_WARNING_TITLE,
       );
       return;
     }
 
     const formValue = this.departmentForm.value;
-    const request: DepartmentRequest = {
+    const request: DepartmentRequest & { nameAr?: string; descriptionAr?: string } = {
       actionName: this.isEdit ? 'Update' : 'Save',
       id: formValue.id || undefined,
       departmentCode: formValue.departmentCode,
       name: formValue.name,
+      nameAr: formValue.nameAr,
       description: formValue.description,
+      descriptionAr: formValue.descriptionAr,
       parentDepartmentId: formValue.parentDepartmentId || undefined,
       headEmployeeId: formValue.headEmployeeId || undefined,
       companyId: formValue.companyId,
@@ -297,7 +311,7 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Department saved successfully',
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           this.viewMode = 'list';
@@ -305,7 +319,7 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
           this.loadParentDepartments();
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Save failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -315,7 +329,7 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -326,7 +340,7 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
   deleteDepartment(dept: Department): void {
     if (!this.isDelete || !dept?.id) return;
     this.pendingDeleteId = dept.id;
-    this.deleteConfirmationMessage = `${dept.name} will be inactivated. Are you sure you want to remove this department?`;
+    this.deleteConfirmationMessage = this.transloco.translate('corehr.department.deleteConfirm', { name: localizedName(dept, 'name', this.transloco.getActiveLang()) });
     this.confirmDialog?.open();
   }
 
@@ -338,13 +352,13 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Department removed',
+            this.notifyService.apiMessage(response, 'common.toast.deleted'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           this.loadDepartmentsPaging();
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Remove failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -355,7 +369,7 @@ export class DepartmentComponent implements OnInit, AfterViewInit {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );

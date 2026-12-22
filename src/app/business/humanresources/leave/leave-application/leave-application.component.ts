@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -11,6 +11,7 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService } from '@app/core/i18n';
 
 /**
  * Leave applications: list + apply + approve/reject/cancel. The apply form
@@ -26,7 +27,7 @@ import { take } from 'rxjs';
 export class LeaveApplicationComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
 
@@ -46,6 +47,8 @@ export class LeaveApplicationComponent implements OnInit {
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
   public deleteConfirmationMessage = '';
   private pending: { id: string; status: number } | null = null;
+
+  private readonly transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -128,7 +131,7 @@ export class LeaveApplicationComponent implements OnInit {
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { ...this.form.value, createUpdateBy: this.appUserProfileId };
@@ -137,17 +140,17 @@ export class LeaveApplicationComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.viewMode = 'list'; this.loadPaging();
-        } else this.notifyService.showWarning(res?.message || 'Apply failed', MessageConstants.GENERAL_WARNING_TITLE);
+        } else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
   }
 
-  approve(row: any): void { this.confirmStatus(row, this.STATUS.Approved, `Approve leave ${row.applicationCode}?`); }
-  reject(row: any): void { this.confirmStatus(row, this.STATUS.Rejected, `Reject leave ${row.applicationCode}?`); }
-  cancel(row: any): void { this.confirmStatus(row, this.STATUS.Cancelled, `Cancel leave ${row.applicationCode}?`); }
+  approve(row: any): void { this.confirmStatus(row, this.STATUS.Approved, this.transloco.translate('leave.application.confirmApprove', { code: row.applicationCode })); }
+  reject(row: any): void { this.confirmStatus(row, this.STATUS.Rejected, this.transloco.translate('leave.application.confirmReject', { code: row.applicationCode })); }
+  cancel(row: any): void { this.confirmStatus(row, this.STATUS.Cancelled, this.transloco.translate('leave.application.confirmCancel', { code: row.applicationCode })); }
 
   private confirmStatus(row: any, status: number, msg: string): void {
     if (!this.isUpdate) return;
@@ -163,8 +166,8 @@ export class LeaveApplicationComponent implements OnInit {
       approverId: this.appUserProfileId, createUpdateBy: this.appUserProfileId,
     }).subscribe({
       next: (res: any) => {
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
         this.pending = null;
       },
       error: (e) => { this.handleError(e); this.pending = null; },
@@ -190,6 +193,7 @@ export class LeaveApplicationComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    // HttpErrorResponse -> api.<messageCode> text when known, else the server's (localized) message
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : error, MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

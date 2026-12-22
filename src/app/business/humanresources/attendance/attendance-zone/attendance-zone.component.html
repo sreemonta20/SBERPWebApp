@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Office Zones</h1></div>
+        <div class="col-sm-6"><h1>{{ 'attendance.zone.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Attendance</a></li>
-            <li class="breadcrumb-item active">Office Zones</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'attendance.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'attendance.zone.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,29 +16,29 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       <!-- LIST -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Where mobile check-in is allowed</h3>
+            <h3 class="card-title mt-1">{{ 'attendance.zone.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Zone</button>
+              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'attendance.zone.new' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / name…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'attendance.searchByCodeName' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -48,28 +48,36 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Code</th><th>Name</th><th>IP Ranges</th><th>Wi-Fi BSSIDs</th><th>GPS</th><th class="text-center">Status</th><th class="text-center" style="width:110px">Actions</th></tr>
+                  <tr>
+                    <th>{{ 'common.code' | transloco }}</th>
+                    <th>{{ 'common.name' | transloco }}</th>
+                    <th>{{ 'attendance.zone.ipRanges' | transloco }}</th>
+                    <th>{{ 'attendance.zone.wifi' | transloco }}</th>
+                    <th>{{ 'attendance.zone.gps' | transloco }}</th>
+                    <th class="text-center">{{ 'common.status' | transloco }}</th>
+                    <th class="text-center" style="width:110px">{{ 'common.actions' | transloco }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @if (zoneList.length === 0) {
-                    <tr><td colspan="7" class="text-center text-muted">No zones. Mobile check-in is refused until one exists.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted">{{ 'attendance.zone.noRecords' | transloco }}</td></tr>
                   }
                   @for (z of zoneList; track z) {
                     <tr>
-                      <td>{{ z.zoneCode }}</td>
-                      <td>{{ z.name }}</td>
-                      <td class="text-break"><small>{{ z.allowedIpRanges }}</small></td>
-                      <td class="text-break"><small>{{ z.allowedWifiBssids }}</small></td>
+                      <td dir="ltr">{{ z.zoneCode }}</td>
+                      <td dir="auto">{{ z | locName }}</td>
+                      <td class="text-break" dir="ltr"><small>{{ z.allowedIpRanges }}</small></td>
+                      <td class="text-break" dir="ltr"><small>{{ z.allowedWifiBssids }}</small></td>
                       <td>@if (z.radiusMeters) {
-                        <small>{{ z.latitude }}, {{ z.longitude }} ({{ z.radiusMeters }} m)</small>
+                        <small><span dir="ltr">{{ z.latitude }}, {{ z.longitude }}</span> {{ 'attendance.zone.radiusValue' | transloco: { radius: z.radiusMeters } }}</small>
                       }</td>
-                      <td class="text-center"><span class="badge" [class.badge-success]="z.isActive" [class.badge-secondary]="!z.isActive">{{ z.isActive ? 'Active' : 'Inactive' }}</span></td>
+                      <td class="text-center"><span class="badge" [class.badge-success]="z.isActive" [class.badge-secondary]="!z.isActive">{{ (z.isActive ? 'common.active' : 'common.inactive') | transloco }}</span></td>
                       <td class="text-center action-icons">
                         @if (isUpdate) {
-                          <a title="Edit" (click)="editZone(z)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="editZone(z)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isDelete && z.isActive) {
-                          <a title="Inactivate" (click)="deleteZone(z)"><i class="fas fa-trash text-danger"></i></a>
+                          <a [title]="'attendance.inactivate' | transloco" [attr.aria-label]="'attendance.inactivate' | transloco" (click)="deleteZone(z)"><i class="fas fa-trash text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -79,13 +87,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ totalRows ? ('common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows }) : ('common.table.showingEmpty' | transloco) }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -94,41 +102,48 @@
       <!-- FORM -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Office Zone</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'attendance.zone.formEdit' : 'attendance.zone.formNew') | transloco }}</h3></div>
           <form [formGroup]="zoneForm" (ngSubmit)="saveZone()">
             <div class="card-body">
               <div class="row">
-                <div class="col-md-3 form-group"><label>Code <span class="text-danger">*</span></label><input class="form-control" formControlName="zoneCode" placeholder="ZONE-HQ"></div>
-                <div class="col-md-9 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name" placeholder="Head office, Dubai"></div>
+                <div class="col-md-3 form-group"><label for="zoneCode">{{ 'common.code' | transloco }} <span class="text-danger">*</span></label><input id="zoneCode" class="form-control" dir="ltr" formControlName="zoneCode" placeholder="ZONE-HQ"></div>
+                <div class="col-md-5 form-group"><label for="zoneName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="zoneName" class="form-control" dir="ltr" formControlName="name" [placeholder]="'attendance.zone.namePlaceholder' | transloco"></div>
+                <div class="col-md-4 form-group">
+                  <label for="zoneNameAr">{{ 'common.nameAr' | transloco }}</label>
+                  <input id="zoneNameAr" type="text" class="form-control" formControlName="nameAr" dir="rtl" lang="ar" maxlength="100">
+                  @if (zoneForm.get('nameAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 100 } }}</small>
+                  }
+                </div>
               </div>
               <div class="form-group">
-                <label>Allowed IP ranges <small class="text-muted">(strongest check — comma separated, e.g. 192.168.1.0/24, 203.0.113.10/32)</small></label>
-                <input class="form-control" formControlName="allowedIpRanges">
+                <label for="zoneIp">{{ 'attendance.zone.allowedIp' | transloco }} <small class="text-muted">{{ 'attendance.zone.allowedIpHint' | transloco }}</small></label>
+                <input id="zoneIp" class="form-control" dir="ltr" sbNormalizeDigits formControlName="allowedIpRanges">
               </div>
               <div class="form-group">
-                <label>Allowed Wi-Fi access points (BSSID) <small class="text-muted">(comma separated, e.g. a4:2b:b0:11:22:33)</small></label>
-                <input class="form-control" formControlName="allowedWifiBssids">
+                <label for="zoneWifi">{{ 'attendance.zone.allowedWifi' | transloco }} <small class="text-muted">{{ 'attendance.zone.allowedWifiHint' | transloco }}</small></label>
+                <input id="zoneWifi" class="form-control" dir="ltr" formControlName="allowedWifiBssids">
               </div>
               <div class="row">
-                <div class="col-md-4 form-group"><label>Latitude</label><input type="number" step="0.000001" class="form-control" formControlName="latitude"></div>
-                <div class="col-md-4 form-group"><label>Longitude</label><input type="number" step="0.000001" class="form-control" formControlName="longitude"></div>
-                <div class="col-md-4 form-group"><label>Radius (metres)</label><input type="number" class="form-control" formControlName="radiusMeters"></div>
+                <div class="col-md-4 form-group"><label for="zoneLat">{{ 'attendance.zone.latitude' | transloco }}</label><input id="zoneLat" type="number" step="0.000001" class="form-control" dir="ltr" sbNormalizeDigits formControlName="latitude"></div>
+                <div class="col-md-4 form-group"><label for="zoneLng">{{ 'attendance.zone.longitude' | transloco }}</label><input id="zoneLng" type="number" step="0.000001" class="form-control" dir="ltr" sbNormalizeDigits formControlName="longitude"></div>
+                <div class="col-md-4 form-group"><label for="zoneRadius">{{ 'attendance.zone.radius' | transloco }}</label><input id="zoneRadius" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="radiusMeters"></div>
               </div>
               <div class="row">
-                <div class="col-md-9 form-group"><label>Remarks</label><input class="form-control" formControlName="remarks"></div>
+                <div class="col-md-9 form-group"><label for="zoneRemarks">{{ 'common.remarks' | transloco }}</label><input id="zoneRemarks" class="form-control" dir="auto" formControlName="remarks"></div>
                 <div class="col-md-3 form-group">
                   <label class="d-block">&nbsp;</label>
                   <div class="custom-control custom-switch mt-2">
                     <input type="checkbox" class="custom-control-input" id="zoneActive" formControlName="isActive">
-                    <label class="custom-control-label" for="zoneActive">Active</label>
+                    <label class="custom-control-label" for="zoneActive">{{ 'common.active' | transloco }}</label>
                   </div>
                 </div>
               </div>
-              <p class="text-muted small mb-0">Wi-Fi and GPS are reported by the phone and can be faked on a rooted phone; the IP range is checked by the server itself.</p>
+              <p class="text-muted small mb-0">{{ 'attendance.zone.securityHint' | transloco }}</p>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

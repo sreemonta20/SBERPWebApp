@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Separations</h1></div>
+        <div class="col-sm-6"><h1>{{ 'separation.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">HR</a></li>
-            <li class="breadcrumb-item active">Separations</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'separation.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'separation.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,29 +16,29 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ 'common.toast.pageNotAllowed' | transloco }}</div>
       }
 
       <!-- ===================== LIST ===================== -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Separation List</h3>
+            <h3 class="card-title mt-1">{{ 'separation.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Separation</button>
+              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'separation.newButton' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / employee…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'separation.searchPlaceholder' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [title]="'common.search' | transloco" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" [attr.aria-label]="'common.table.rowsPerPage' | transloco" (change)="changePageSize($event)">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -48,21 +48,21 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Code</th><th>Employee</th><th>Type</th><th>Last Working</th><th class="text-center">Clearance</th><th class="text-center">Exit</th><th class="text-center">Status</th><th class="text-center" style="width:150px">Actions</th></tr>
+                  <tr><th>{{ 'common.code' | transloco }}</th><th>{{ 'common.employee' | transloco }}</th><th>{{ 'common.type' | transloco }}</th><th>{{ 'separation.lastWorking' | transloco }}</th><th class="text-center">{{ 'separation.clearance' | transloco }}</th><th class="text-center">{{ 'separation.exit' | transloco }}</th><th class="text-center">{{ 'common.status' | transloco }}</th><th class="text-center" style="width:150px">{{ 'common.actions' | transloco }}</th></tr>
                 </thead>
                 <tbody>
                   @if (list.length === 0) {
-                    <tr><td colspan="8" class="text-center text-muted">No separations found.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted">{{ 'separation.empty' | transloco }}</td></tr>
                   }
                   @for (s of list; track s) {
                     <tr>
-                      <td>{{ s.separationCode }}</td>
-                      <td>{{ s.employeeName }}<div><small class="text-muted">{{ s.employeeCode }}</small></div></td>
-                      <td>{{ s.separationTypeName }}</td>
-                      <td>{{ s.lastWorkingDate | date:'mediumDate' }}</td>
+                      <td dir="ltr">{{ s.separationCode }}</td>
+                      <td><span dir="auto">{{ s | locName:'employeeName' }}</span><div><small class="text-muted" dir="ltr">{{ s.employeeCode }}</small></div></td>
+                      <td dir="auto">{{ s | locName:'separationTypeName' }}</td>
+                      <td>{{ s.lastWorkingDate | locDate:'mediumDate' }}</td>
                       <td class="text-center">
                         @if (s.clearanceTotal > 0) {
-                          <span class="badge" [class.badge-success]="s.clearanceCleared === s.clearanceTotal" [class.badge-secondary]="s.clearanceCleared !== s.clearanceTotal">
+                          <span class="badge" dir="ltr" [class.badge-success]="s.clearanceCleared === s.clearanceTotal" [class.badge-secondary]="s.clearanceCleared !== s.clearanceTotal">
                             {{ s.clearanceCleared }}/{{ s.clearanceTotal }}
                           </span>
                         }
@@ -70,21 +70,21 @@
                           <span class="text-muted">—</span>
                         }
                       </td>
-                      <td class="text-center"><i class="fas" [class.fa-check-circle]="s.exitInterviewDone" [class.text-success]="s.exitInterviewDone" [class.fa-minus-circle]="!s.exitInterviewDone" [class.text-muted]="!s.exitInterviewDone"></i></td>
-                      <td class="text-center"><span [class]="statusBadgeClass(s.statusId)">{{ s.statusName }}</span></td>
+                      <td class="text-center"><i class="fas" role="img" [attr.aria-label]="(s.exitInterviewDone ? 'separation.exitDone' : 'separation.exitNotDone') | transloco" [title]="(s.exitInterviewDone ? 'separation.exitDone' : 'separation.exitNotDone') | transloco" [class.fa-check-circle]="s.exitInterviewDone" [class.text-success]="s.exitInterviewDone" [class.fa-minus-circle]="!s.exitInterviewDone" [class.text-muted]="!s.exitInterviewDone"></i></td>
+                      <td class="text-center"><span [class]="statusBadgeClass(s.statusId)">{{ s | locName:'statusName' }}</span></td>
                       <td class="text-center action-icons">
-                        <a title="Open" (click)="open(s)"><i class="fas fa-external-link-alt text-primary"></i></a>
+                        <a [title]="'separation.open' | transloco" [attr.aria-label]="'separation.open' | transloco" (click)="open(s)"><i class="fas fa-external-link-alt text-primary"></i></a>
                         @if (isUpdate && s.statusId <= STATUS.Pending) {
-                          <a title="Edit" (click)="edit(s)"><i class="fas fa-edit text-info"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="edit(s)"><i class="fas fa-edit text-info"></i></a>
                         }
                         @if (isUpdate && s.statusId === STATUS.Draft) {
-                          <a title="Submit" (click)="submit(s)"><i class="fas fa-paper-plane text-warning"></i></a>
+                          <a [title]="'common.submit' | transloco" [attr.aria-label]="'common.submit' | transloco" (click)="submit(s)"><i class="fas fa-paper-plane text-warning"></i></a>
                         }
                         @if (isUpdate && s.statusId < STATUS.Settled) {
-                          <a title="Cancel" (click)="cancel(s)"><i class="fas fa-ban text-danger"></i></a>
+                          <a [title]="'common.cancel' | transloco" [attr.aria-label]="'common.cancel' | transloco" (click)="cancel(s)"><i class="fas fa-ban text-danger"></i></a>
                         }
                         @if (isDelete && s.statusId === STATUS.Draft) {
-                          <a title="Delete" (click)="remove(s)"><i class="fas fa-trash text-danger"></i></a>
+                          <a [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco" (click)="remove(s)"><i class="fas fa-trash text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -94,13 +94,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ 'common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows } }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -109,47 +109,48 @@
       <!-- ===================== FORM ===================== -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Separation</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'separation.formTitleEdit' : 'separation.formTitleNew') | transloco }}</h3></div>
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="card-body">
               <div class="row">
                 <div class="col-md-5 form-group">
-                  <label>Employee <span class="text-danger">*</span></label>
-                  <select class="form-control" formControlName="employeeId">
-                    <option value="">-- Select employee --</option>
+                  <label for="sepEmployee">{{ 'common.employee' | transloco }} <span class="text-danger">*</span></label>
+                  <select id="sepEmployee" class="form-control" formControlName="employeeId">
+                    <option value="">{{ 'separation.selectEmployee' | transloco }}</option>
                     @for (e of employees; track e) {
-                      <option [value]="e.id">{{ e.fullName }} ({{ e.employeeCode }})</option>
+                      <option [value]="e.id">{{ e | locName:'fullName' }} ({{ e.employeeCode }})</option>
                     }
                   </select>
+                  @if (form.get('employeeId')?.touched && form.get('employeeId')?.errors?.['required']) { <small class="text-danger">{{ 'validation.required' | transloco }}</small> }
                 </div>
                 <div class="col-md-3 form-group">
-                  <label>Type <span class="text-danger">*</span></label>
-                  <select class="form-control" formControlName="separationTypeId">
-                    @for (t of separationTypes; track t) {
-                      <option [ngValue]="t.id">{{ t.name }}</option>
+                  <label for="sepType">{{ 'common.type' | transloco }} <span class="text-danger">*</span></label>
+                  <select id="sepType" class="form-control" formControlName="separationTypeId">
+                    @for (t of separationTypes; track t.id) {
+                      <option [ngValue]="t.id">{{ t.key | transloco }}</option>
                     }
                   </select>
                 </div>
-                <div class="col-md-2 form-group"><label>Notice Period (days)</label><input type="number" class="form-control" formControlName="noticePeriodDays"></div>
+                <div class="col-md-2 form-group"><label for="sepNotice">{{ 'separation.noticePeriodDays' | transloco }}</label><input id="sepNotice" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="noticePeriodDays"></div>
                 <div class="col-md-2 form-group">
-                  <label class="d-block">Notice Waived</label>
+                  <label class="d-block">{{ 'separation.noticeWaived' | transloco }}</label>
                   <div class="custom-control custom-switch mt-2">
                     <input type="checkbox" class="custom-control-input" id="waiveSwitch" formControlName="isNoticeWaived">
-                    <label class="custom-control-label" for="waiveSwitch">Waive</label>
+                    <label class="custom-control-label" for="waiveSwitch">{{ 'separation.waive' | transloco }}</label>
                   </div>
                 </div>
               </div>
               <div class="row">
-                <div class="col-md-3 form-group"><label>Notice Date</label><input type="date" class="form-control" formControlName="noticeDate"></div>
-                <div class="col-md-3 form-group"><label>Requested Last Working Date</label><input type="date" class="form-control" formControlName="requestedLastWorkingDate"></div>
+                <div class="col-md-3 form-group"><label for="sepNoticeDate">{{ 'separation.noticeDate' | transloco }}</label><input id="sepNoticeDate" type="date" class="form-control" formControlName="noticeDate"></div>
+                <div class="col-md-3 form-group"><label for="sepRequestedLwd">{{ 'separation.requestedLastWorkingDate' | transloco }}</label><input id="sepRequestedLwd" type="date" class="form-control" formControlName="requestedLastWorkingDate"></div>
               </div>
               <div class="row">
-                <div class="col-md-12 form-group"><label>Reason</label><textarea rows="3" class="form-control" formControlName="reason"></textarea></div>
+                <div class="col-md-12 form-group"><label for="sepReason">{{ 'separation.reason' | transloco }}</label><textarea id="sepReason" rows="3" class="form-control" dir="auto" formControlName="reason"></textarea></div>
               </div>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>
@@ -161,21 +162,21 @@
           <div class="card card-outline card-primary">
             <div class="card-header d-flex justify-content-between align-items-center">
               <h3 class="card-title mt-1">
-                {{ detail.SeparationCode || detail.separationCode }} — {{ detail.EmployeeName || detail.employeeName }}
-                <span [class]="statusBadgeClass(statusId)" class="ml-2">{{ detail.StatusName || detail.statusName }}</span>
+                <span dir="ltr">{{ detail.SeparationCode || detail.separationCode }}</span> — <span dir="auto">{{ detail | locName:'employeeName' }}</span>
+                <span [class]="statusBadgeClass(statusId)" class="ml-2">{{ detail | locName:'statusName' }}</span>
               </h3>
-              <button class="btn btn-default btn-sm" (click)="back()"><i class="fas fa-arrow-left mr-1"></i> Back</button>
+              <button class="btn btn-default btn-sm" (click)="back()"><i class="fas fa-arrow-left icon-dir mr-1"></i> {{ 'common.back' | transloco }}</button>
             </div>
             <div class="card-body">
               <div class="row">
-                <div class="col-md-3"><small class="text-muted d-block">Type</small>{{ detail.SeparationTypeName || detail.separationTypeName }}</div>
-                <div class="col-md-3"><small class="text-muted d-block">Notice Date</small>{{ (detail.NoticeDate || detail.noticeDate) | date:'mediumDate' }}</div>
-                <div class="col-md-3"><small class="text-muted d-block">Last Working Date</small>{{ (detail.LastWorkingDate || detail.lastWorkingDate) | date:'mediumDate' }}</div>
-                <div class="col-md-3"><small class="text-muted d-block">Settlement</small>{{ (detail.SettlementDate || detail.settlementDate) ? ((detail.SettlementDate || detail.settlementDate) | date:'mediumDate') : '—' }}</div>
+                <div class="col-md-3"><small class="text-muted d-block">{{ 'common.type' | transloco }}</small>{{ detail | locName:'separationTypeName' }}</div>
+                <div class="col-md-3"><small class="text-muted d-block">{{ 'separation.noticeDate' | transloco }}</small>{{ (detail.NoticeDate || detail.noticeDate) | locDate:'mediumDate' }}</div>
+                <div class="col-md-3"><small class="text-muted d-block">{{ 'separation.lastWorkingDate' | transloco }}</small>{{ (detail.LastWorkingDate || detail.lastWorkingDate) | locDate:'mediumDate' }}</div>
+                <div class="col-md-3"><small class="text-muted d-block">{{ 'separation.settlement' | transloco }}</small>{{ (detail.SettlementDate || detail.settlementDate) ? ((detail.SettlementDate || detail.settlementDate) | locDate:'mediumDate') : '—' }}</div>
               </div>
               @if (detail.Reason || detail.reason) {
                 <div class="row mt-2">
-                  <div class="col-md-12"><small class="text-muted d-block">Reason</small>{{ detail.Reason || detail.reason }}</div>
+                  <div class="col-md-12"><small class="text-muted d-block">{{ 'separation.reason' | transloco }}</small><span dir="auto">{{ detail.Reason || detail.reason }}</span></div>
                 </div>
               }
             </div>
@@ -184,53 +185,53 @@
           <div class="card">
             <div class="card-body py-2">
               @if (isUpdate && statusId === STATUS.Draft) {
-                <button class="btn btn-warning btn-sm mr-2" (click)="submit()"><i class="fas fa-paper-plane mr-1"></i> Submit for Approval</button>
+                <button class="btn btn-warning btn-sm mr-2" (click)="submit()"><i class="fas fa-paper-plane mr-1"></i> {{ 'separation.submitForApproval' | transloco }}</button>
               }
               @if (isUpdate && (statusId === STATUS.Draft || statusId === STATUS.Pending)) {
-                <button class="btn btn-info btn-sm mr-2" (click)="approve()"><i class="fas fa-check mr-1"></i> Approve &amp; Start Clearance</button>
+                <button class="btn btn-info btn-sm mr-2" (click)="approve()"><i class="fas fa-check mr-1"></i> {{ 'separation.approveStartClearance' | transloco }}</button>
               }
               @if (isUpdate && statusId === STATUS.InClearance) {
-                <button class="btn btn-success btn-sm mr-2" (click)="settle()" [disabled]="!allCleared"><i class="fas fa-flag-checkered mr-1"></i> Settle</button>
+                <button class="btn btn-success btn-sm mr-2" (click)="settle()" [disabled]="!allCleared"><i class="fas fa-flag-checkered mr-1"></i> {{ 'separation.settle' | transloco }}</button>
               }
               @if (isUpdate && statusId === STATUS.Settled) {
-                <button class="btn btn-dark btn-sm mr-2" (click)="complete()"><i class="fas fa-box-archive mr-1"></i> Complete</button>
+                <button class="btn btn-dark btn-sm mr-2" (click)="complete()"><i class="fas fa-box-archive mr-1"></i> {{ 'separation.complete' | transloco }}</button>
               }
               @if (isUpdate && statusId < STATUS.Settled) {
-                <button class="btn btn-outline-danger btn-sm" (click)="cancel()"><i class="fas fa-ban mr-1"></i> Cancel</button>
+                <button class="btn btn-outline-danger btn-sm" (click)="cancel()"><i class="fas fa-ban mr-1"></i> {{ 'common.cancel' | transloco }}</button>
               }
               @if (statusId === STATUS.InClearance && !allCleared) {
-                <span class="text-muted ml-2"><small><i class="fas fa-info-circle"></i> All clearance lines must be cleared before settling.</small></span>
+                <span class="text-muted ml-2"><small><i class="fas fa-info-circle"></i> {{ 'separation.clearHint' | transloco }}</small></span>
               }
               @if (anyBlocked) {
-                <span class="text-danger ml-2"><small><i class="fas fa-exclamation-triangle"></i> A clearance line is blocked.</small></span>
+                <span class="text-danger ml-2"><small><i class="fas fa-exclamation-triangle"></i> {{ 'separation.blockedHint' | transloco }}</small></span>
               }
             </div>
           </div>
           <!-- clearance grid -->
           @if (clearances.length > 0) {
             <div class="card card-outline card-secondary">
-              <div class="card-header"><h3 class="card-title mt-1">Clearance Checklist</h3></div>
+              <div class="card-header"><h3 class="card-title mt-1">{{ 'separation.clearanceChecklist' | transloco }}</h3></div>
               <div class="card-body">
                 <div class="table-responsive">
                   <table class="table table-bordered list-table">
-                    <thead><tr><th>Department</th><th class="text-center">Status</th><th style="width:140px">Dues</th><th>Remarks</th><th class="text-center" style="width:170px">Action</th></tr></thead>
+                    <thead><tr><th>{{ 'common.department' | transloco }}</th><th class="text-center">{{ 'common.status' | transloco }}</th><th style="width:140px">{{ 'separation.dues' | transloco }}</th><th>{{ 'common.remarks' | transloco }}</th><th class="text-center" style="width:170px">{{ 'separation.action' | transloco }}</th></tr></thead>
                     <tbody>
                       @for (c of clearances; track c) {
                         <tr>
-                          <td>{{ c.departmentName }}</td>
-                          <td class="text-center"><span [class]="clrBadgeClass(c.clearanceStatusId)">{{ c.clearanceStatusName }}</span></td>
-                          <td><input type="number" step="0.01" class="form-control form-control-sm" [(ngModel)]="c.duesAmount" [disabled]="statusId !== STATUS.InClearance"></td>
-                          <td><input class="form-control form-control-sm" [(ngModel)]="c.remarks" [disabled]="statusId !== STATUS.InClearance" placeholder="Optional"></td>
+                          <td dir="auto">{{ c | locName:'departmentName' }}</td>
+                          <td class="text-center"><span [class]="clrBadgeClass(c.clearanceStatusId)">{{ c | locName:'clearanceStatusName' }}</span></td>
+                          <td><input type="number" step="0.01" class="form-control form-control-sm" dir="ltr" sbNormalizeDigits [attr.aria-label]="'separation.dues' | transloco" [(ngModel)]="c.duesAmount" [disabled]="statusId !== STATUS.InClearance"></td>
+                          <td><input class="form-control form-control-sm" dir="auto" [attr.aria-label]="'common.remarks' | transloco" [(ngModel)]="c.remarks" [disabled]="statusId !== STATUS.InClearance" [placeholder]="'common.optional' | transloco"></td>
                           <td class="text-center">
                             @if (isUpdate && statusId === STATUS.InClearance) {
                               @if (c.clearanceStatusId !== CLR.Cleared) {
-                                <button class="btn btn-success btn-xs mr-1" (click)="setClearance(c, CLR.Cleared)">Clear</button>
+                                <button class="btn btn-success btn-xs mr-1" (click)="setClearance(c, CLR.Cleared)">{{ 'separation.clear' | transloco }}</button>
                               }
                               @if (c.clearanceStatusId !== CLR.Blocked) {
-                                <button class="btn btn-danger btn-xs mr-1" (click)="setClearance(c, CLR.Blocked)">Block</button>
+                                <button class="btn btn-danger btn-xs mr-1" (click)="setClearance(c, CLR.Blocked)">{{ 'separation.block' | transloco }}</button>
                               }
                               @if (c.clearanceStatusId !== CLR.Pending) {
-                                <button class="btn btn-secondary btn-xs" (click)="setClearance(c, CLR.Pending)">Reset</button>
+                                <button class="btn btn-secondary btn-xs" (click)="setClearance(c, CLR.Pending)">{{ 'common.reset' | transloco }}</button>
                               }
                             }
                             @if (statusId !== STATUS.InClearance) {
@@ -248,10 +249,10 @@
           <!-- exit interview -->
           <div class="card card-outline card-secondary">
             <div class="card-header d-flex justify-content-between align-items-center">
-              <h3 class="card-title mt-1">Exit Interview</h3>
+              <h3 class="card-title mt-1">{{ 'separation.exitInterview' | transloco }}</h3>
               @if (isUpdate) {
                 <button class="btn btn-outline-primary btn-sm" (click)="toggleExitForm()">
-                  <i class="fas fa-edit mr-1"></i> {{ exitForm.value.id ? 'Edit' : 'Capture' }}
+                  <i class="fas fa-edit mr-1"></i> {{ (exitForm.value.id ? 'common.edit' : 'separation.capture') | transloco }}
                 </button>
               }
             </div>
@@ -260,37 +261,37 @@
                 <div>
                   @if (exitForm.value.id) {
                     <div class="row">
-                      <div class="col-md-3"><small class="text-muted d-block">Primary Reason</small>{{ exitForm.value.primaryReason || '—' }}</div>
-                      <div class="col-md-3"><small class="text-muted d-block">Overall Rating</small>{{ exitForm.value.overallExperienceRating != null ? exitForm.value.overallExperienceRating + ' / 5' : '—' }}</div>
-                      <div class="col-md-3"><small class="text-muted d-block">Would Recommend</small>{{ exitForm.value.wouldRecommend == null ? '—' : (exitForm.value.wouldRecommend ? 'Yes' : 'No') }}</div>
-                      <div class="col-md-3"><small class="text-muted d-block">Interview Date</small>{{ exitForm.value.interviewDate ? (exitForm.value.interviewDate | date:'mediumDate') : '—' }}</div>
+                      <div class="col-md-3"><small class="text-muted d-block">{{ 'separation.primaryReason' | transloco }}</small><span dir="auto">{{ exitForm.value.primaryReason || '—' }}</span></div>
+                      <div class="col-md-3"><small class="text-muted d-block">{{ 'separation.overallRating' | transloco }}</small>{{ exitForm.value.overallExperienceRating != null ? ('separation.ratingOutOf' | transloco: { value: exitForm.value.overallExperienceRating }) : '—' }}</div>
+                      <div class="col-md-3"><small class="text-muted d-block">{{ 'separation.wouldRecommend' | transloco }}</small>{{ exitForm.value.wouldRecommend == null ? '—' : ((exitForm.value.wouldRecommend ? 'common.yes' : 'common.no') | transloco) }}</div>
+                      <div class="col-md-3"><small class="text-muted d-block">{{ 'separation.interviewDate' | transloco }}</small>{{ exitForm.value.interviewDate ? (exitForm.value.interviewDate | locDate:'mediumDate') : '—' }}</div>
                     </div>
                   } @else {
-                    <p class="text-muted mb-0">No exit interview captured yet.</p>
+                    <p class="text-muted mb-0">{{ 'separation.noExitInterview' | transloco }}</p>
                   }
                 </div>
               }
               @if (showExitForm) {
                 <form [formGroup]="exitForm" (ngSubmit)="saveExitInterview()">
                   <div class="row">
-                    <div class="col-md-3 form-group"><label>Interview Date</label><input type="date" class="form-control" formControlName="interviewDate"></div>
-                    <div class="col-md-3 form-group"><label>Overall Rating (1–5)</label><input type="number" min="1" max="5" class="form-control" formControlName="overallExperienceRating"></div>
+                    <div class="col-md-3 form-group"><label for="exitDate">{{ 'separation.interviewDate' | transloco }}</label><input id="exitDate" type="date" class="form-control" formControlName="interviewDate"></div>
+                    <div class="col-md-3 form-group"><label for="exitRating">{{ 'separation.overallRatingInput' | transloco }}</label><input id="exitRating" type="number" min="1" max="5" class="form-control" dir="ltr" sbNormalizeDigits formControlName="overallExperienceRating"></div>
                     <div class="col-md-3 form-group">
-                      <label>Would Recommend?</label>
-                      <select class="form-control" formControlName="wouldRecommend">
+                      <label for="exitRecommend">{{ 'separation.wouldRecommendQuestion' | transloco }}</label>
+                      <select id="exitRecommend" class="form-control" formControlName="wouldRecommend">
                         <option [ngValue]="null">—</option>
-                        <option [ngValue]="true">Yes</option>
-                        <option [ngValue]="false">No</option>
+                        <option [ngValue]="true">{{ 'common.yes' | transloco }}</option>
+                        <option [ngValue]="false">{{ 'common.no' | transloco }}</option>
                       </select>
                     </div>
-                    <div class="col-md-3 form-group"><label>Primary Reason</label><input class="form-control" formControlName="primaryReason"></div>
+                    <div class="col-md-3 form-group"><label for="exitReason">{{ 'separation.primaryReason' | transloco }}</label><input id="exitReason" class="form-control" dir="auto" formControlName="primaryReason"></div>
                   </div>
                   <div class="row">
-                    <div class="col-md-6 form-group"><label>Feedback</label><textarea rows="3" class="form-control" formControlName="feedback"></textarea></div>
-                    <div class="col-md-6 form-group"><label>Suggestions</label><textarea rows="3" class="form-control" formControlName="suggestions"></textarea></div>
+                    <div class="col-md-6 form-group"><label for="exitFeedback">{{ 'separation.feedback' | transloco }}</label><textarea id="exitFeedback" rows="3" class="form-control" dir="auto" formControlName="feedback"></textarea></div>
+                    <div class="col-md-6 form-group"><label for="exitSuggestions">{{ 'separation.suggestions' | transloco }}</label><textarea id="exitSuggestions" rows="3" class="form-control" dir="auto" formControlName="suggestions"></textarea></div>
                   </div>
-                  <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save mr-1"></i> Save Exit Interview</button>
-                  <button type="button" class="btn btn-default btn-sm ml-2" (click)="toggleExitForm()">Cancel</button>
+                  <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save mr-1"></i> {{ 'separation.saveExitInterview' | transloco }}</button>
+                  <button type="button" class="btn btn-default btn-sm ml-2" (click)="toggleExitForm()">{{ 'common.cancel' | transloco }}</button>
                 </form>
               }
             </div>

@@ -1,1 +1,94 @@
-{}
+{
+  "shared": {
+    "module": "Organization Setup",
+    "none": "-- None --"
+  },
+  "costCenter": {
+    "title": "Cost Centers",
+    "listTitle": "Cost Center List",
+    "new": "New Cost Center",
+    "newTitle": "New Cost Center",
+    "editTitle": "Edit Cost Center",
+    "parent": "Parent",
+    "owner": "Owner",
+    "parentCostCenter": "Parent Cost Center",
+    "ownerHint": "The owner (cost center manager) can be assigned from the Employee master; leave it blank for now if unknown.",
+    "deleteConfirm": "Delete cost center \"{{name}}\"?"
+  },
+  "jobGrade": {
+    "title": "Job Grades",
+    "listTitle": "Job Grade List",
+    "new": "New Grade",
+    "newTitle": "New Grade",
+    "editTitle": "Edit Grade",
+    "level": "Level",
+    "band": "Band",
+    "refMin": "Ref Min",
+    "refMid": "Ref Mid",
+    "refMax": "Ref Max",
+    "currency": "Currency",
+    "namePlaceholder": "L4 / Manager Band",
+    "payRangeHint": "The reference pay range is indicative only; actual pay is owned by Payroll.",
+    "deleteConfirm": "Delete grade \"{{name}}\"?"
+  },
+  "holiday": {
+    "title": "Holiday Calendar",
+    "listTitle": "Holiday Calendar List",
+    "new": "New Calendar",
+    "newTitle": "New Holiday Calendar",
+    "editTitle": "Edit Holiday Calendar",
+    "searchPlaceholder": "Search calendars...",
+    "year": "Year",
+    "country": "Country",
+    "holidays": "Holidays",
+    "manage": "Manage holidays",
+    "empty": "No calendars found.",
+    "namePlaceholder": "UAE 2026",
+    "addHoliday": "Add Holiday",
+    "holidayNamePlaceholder": "Eid al-Fitr",
+    "recurring": "Recurring",
+    "yearly": "Yearly",
+    "noHolidays": "No holidays yet. Add the first one.",
+    "deleteConfirm": "Delete calendar \"{{name}}\" and its holidays?",
+    "deleteDateConfirm": "Remove holiday \"{{name}}\"?",
+    "types": {
+      "public": "Public Holiday",
+      "religious": "Religious",
+      "national": "National",
+      "company": "Company Holiday",
+      "optional": "Optional / Restricted"
+    }
+  },
+  "position": {
+    "title": "Positions",
+    "listTitle": "Position List",
+    "orgTree": "Org Tree",
+    "new": "New Position",
+    "newTitle": "New Position",
+    "editTitle": "Edit Position",
+    "searchPlaceholder": "Search positions...",
+    "grade": "Grade",
+    "reportsTo": "Reports To",
+    "headcount": "Headcount",
+    "assign": "Assign (+1)",
+    "release": "Release (-1)",
+    "setStatus": "Set",
+    "empty": "No positions found.",
+    "budgetedHeadcount": "Budgeted Headcount",
+    "costCenter": "Cost Center",
+    "reportsToPosition": "Reports To (Position)",
+    "effectiveFrom": "Effective From",
+    "effectiveTo": "Effective To",
+    "orgTreeTitle": "Position Org Tree",
+    "position": "Position",
+    "treeEmpty": "No positions to chart yet.",
+    "deleteConfirm": "Close and remove position \"{{name}}\" ({{code}})?",
+    "status": {
+      "draft": "Draft",
+      "open": "Open",
+      "filled": "Filled",
+      "onHold": "On Hold",
+      "closed": "Closed"
+    }
+  }
+}

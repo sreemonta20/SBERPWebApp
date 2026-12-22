@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   CommonService, LoaderService, NotificationService, HumanResourcesService,
@@ -6,6 +6,7 @@ import {
 import { AttendanceService } from '@app/core/services/attendance.service';
 import { MessageConstants } from '@app/core/constants';
 import { isCommonErrorShow } from '@environments/environment';
+import { TranslocoService } from '@app/core/i18n';
 import { PagingSearchFilter } from '@app/core/interface/common';
 
 /**
@@ -21,7 +22,7 @@ import { PagingSearchFilter } from '@app/core/interface/common';
 })
 export class AttendancePunchComponent implements OnInit {
   public isView = false; public isUpdate = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public totalRows = 0; public currentPage = 1; public pageSize = 20;
   public pageCount = 0; public startPage = 1; public endPage = 0;
@@ -36,6 +37,8 @@ export class AttendancePunchComponent implements OnInit {
   public reprocessTo = '';
   public reprocessEmployeeId = '';
   public error_message: any;
+
+  private readonly transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -99,9 +102,12 @@ export class AttendancePunchComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(`${res.message} (${res.result?.employeeDays ?? 0} employee-days)`, MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.transloco.translate('attendance.punch.recalculated', {
+            message: this.notifyService.apiMessage(res, 'common.toast.updated'),
+            count: res.result?.employeeDays ?? 0,
+          }), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.showReprocess = false;
-        } else this.notifyService.showWarning(res?.message || 'Recalculation failed', MessageConstants.GENERAL_WARNING_TITLE);
+        } else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -111,7 +117,9 @@ export class AttendancePunchComponent implements OnInit {
     return statusId === 1 ? 'badge-success' : statusId === 2 ? 'badge-info' : 'badge-danger';
   }
 
-  punchTypeName(id: number): string { return id === 1 ? 'In' : id === 2 ? 'Out' : 'Auto'; }
+  punchTypeKey(id: number): string {
+    return id === 1 ? 'attendance.punch.typeIn' : id === 2 ? 'attendance.punch.typeOut' : 'attendance.punch.typeAuto';
+  }
 
   changePage(page: number): void { if (page >= 1 && page <= this.pageCount) { this.currentPage = page; this.loadPunchesPaging(); } }
   changePageSize(event: any): void { this.pageSize = +event.target.value; this.currentPage = 1; this.loadPunchesPaging(); }
@@ -121,6 +129,7 @@ export class AttendancePunchComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    // HttpErrorResponse: api.<messageCode> text when known, else the server's (localized) message
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : error, MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Shifts</h1></div>
+        <div class="col-sm-6"><h1>{{ 'attendance.shift.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Attendance</a></li>
-            <li class="breadcrumb-item active">Shifts</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'attendance.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'attendance.shift.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,29 +16,29 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       <!-- LIST -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Shift List</h3>
+            <h3 class="card-title mt-1">{{ 'attendance.shift.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Shift</button>
+              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'attendance.shift.new' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / name…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'attendance.searchByCodeName' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -48,26 +48,34 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Code</th><th>Name</th><th>Start</th><th>End</th><th class="text-center">Night</th><th class="text-center">Full Day Hrs</th><th class="text-center" style="width:110px">Actions</th></tr>
+                  <tr>
+                    <th>{{ 'common.code' | transloco }}</th>
+                    <th>{{ 'common.name' | transloco }}</th>
+                    <th>{{ 'attendance.shift.start' | transloco }}</th>
+                    <th>{{ 'attendance.shift.end' | transloco }}</th>
+                    <th class="text-center">{{ 'attendance.shift.night' | transloco }}</th>
+                    <th class="text-center">{{ 'attendance.shift.fullDayHours' | transloco }}</th>
+                    <th class="text-center" style="width:110px">{{ 'common.actions' | transloco }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @if (shiftList.length === 0) {
-                    <tr><td colspan="7" class="text-center text-muted">No shifts found.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted">{{ 'attendance.shift.noRecords' | transloco }}</td></tr>
                   }
                   @for (s of shiftList; track s) {
                     <tr>
-                      <td>{{ s.shiftCode }}</td>
-                      <td>{{ s.name }}</td>
-                      <td>{{ s.startTime }}</td>
-                      <td>{{ s.endTime }}</td>
-                      <td class="text-center"><span class="badge" [class.badge-dark]="s.isNightShift" [class.badge-light]="!s.isNightShift">{{ s.isNightShift ? 'Yes' : 'No' }}</span></td>
-                      <td class="text-center">{{ s.fullDayHours }}</td>
+                      <td dir="ltr">{{ s.shiftCode }}</td>
+                      <td dir="auto">{{ s | locName }}</td>
+                      <td dir="ltr">{{ s.startTime }}</td>
+                      <td dir="ltr">{{ s.endTime }}</td>
+                      <td class="text-center"><span class="badge" [class.badge-dark]="s.isNightShift" [class.badge-light]="!s.isNightShift">{{ (s.isNightShift ? 'common.yes' : 'common.no') | transloco }}</span></td>
+                      <td class="text-center" dir="ltr">{{ s.fullDayHours }}</td>
                       <td class="text-center action-icons">
                         @if (isUpdate) {
-                          <a title="Edit" (click)="editShift(s)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="editShift(s)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isDelete) {
-                          <a title="Delete" (click)="deleteShift(s)"><i class="fas fa-trash text-danger"></i></a>
+                          <a [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco" (click)="deleteShift(s)"><i class="fas fa-trash text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -77,13 +85,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ totalRows ? ('common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows }) : ('common.table.showingEmpty' | transloco) }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -92,37 +100,64 @@
       <!-- FORM -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Shift</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'attendance.shift.formEdit' : 'attendance.shift.formNew') | transloco }}</h3></div>
           <form [formGroup]="shiftForm" (ngSubmit)="saveShift()">
             <div class="card-body">
               <div class="row">
-                <div class="col-md-3 form-group"><label>Code <span class="text-danger">*</span></label><input class="form-control" formControlName="shiftCode"></div>
-                <div class="col-md-5 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name"></div>
-                <div class="col-md-2 form-group"><label>Start <span class="text-danger">*</span></label><input type="time" class="form-control" formControlName="startTime"></div>
-                <div class="col-md-2 form-group"><label>End <span class="text-danger">*</span></label><input type="time" class="form-control" formControlName="endTime"></div>
+                <div class="col-md-3 form-group"><label for="shiftCode">{{ 'common.code' | transloco }} <span class="text-danger">*</span></label><input id="shiftCode" class="form-control" dir="ltr" formControlName="shiftCode"></div>
+                <div class="col-md-5 form-group"><label for="shiftName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="shiftName" class="form-control" dir="ltr" formControlName="name"></div>
+                <div class="col-md-2 form-group"><label for="startTime">{{ 'attendance.shift.start' | transloco }} <span class="text-danger">*</span></label><input id="startTime" type="time" class="form-control" dir="ltr" formControlName="startTime"></div>
+                <div class="col-md-2 form-group"><label for="endTime">{{ 'attendance.shift.end' | transloco }} <span class="text-danger">*</span></label><input id="endTime" type="time" class="form-control" dir="ltr" formControlName="endTime"></div>
               </div>
               <div class="row">
-                <div class="col-md-2 form-group"><label>Break (min)</label><input type="number" class="form-control" formControlName="breakMinutes"></div>
-                <div class="col-md-2 form-group"><label>Grace In (min)</label><input type="number" class="form-control" formControlName="graceInMinutes"></div>
-                <div class="col-md-2 form-group"><label>Grace Out (min)</label><input type="number" class="form-control" formControlName="graceOutMinutes"></div>
-                <div class="col-md-2 form-group"><label>Full Day Hrs</label><input type="number" step="0.5" class="form-control" formControlName="fullDayHours"></div>
-                <div class="col-md-2 form-group"><label>Half Day Hrs</label><input type="number" step="0.5" class="form-control" formControlName="halfDayHours"></div>
+                <div class="col-md-5 offset-md-3 form-group">
+                  <label for="shiftNameAr">{{ 'common.nameAr' | transloco }}</label>
+                  <input id="shiftNameAr" type="text" class="form-control" formControlName="nameAr" dir="rtl" lang="ar" maxlength="100">
+                  @if (shiftForm.get('nameAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 100 } }}</small>
+                  }
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-2 form-group"><label for="breakMinutes">{{ 'attendance.shift.breakMinutes' | transloco }}</label><input id="breakMinutes" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="breakMinutes"></div>
+                <div class="col-md-2 form-group"><label for="graceIn">{{ 'attendance.shift.graceIn' | transloco }}</label><input id="graceIn" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="graceInMinutes"></div>
+                <div class="col-md-2 form-group"><label for="graceOut">{{ 'attendance.shift.graceOut' | transloco }}</label><input id="graceOut" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="graceOutMinutes"></div>
+                <div class="col-md-2 form-group"><label for="fullDayHours">{{ 'attendance.shift.fullDayHours' | transloco }}</label><input id="fullDayHours" type="number" step="0.5" class="form-control" dir="ltr" sbNormalizeDigits formControlName="fullDayHours"></div>
+                <div class="col-md-2 form-group"><label for="halfDayHours">{{ 'attendance.shift.halfDayHours' | transloco }}</label><input id="halfDayHours" type="number" step="0.5" class="form-control" dir="ltr" sbNormalizeDigits formControlName="halfDayHours"></div>
                 <div class="col-md-2 form-group">
-                  <label class="d-block">Night Shift</label>
+                  <label class="d-block">{{ 'attendance.shift.nightShift' | transloco }}</label>
                   <div class="custom-control custom-switch mt-2">
                     <input type="checkbox" class="custom-control-input" id="isNight" formControlName="isNightShift">
-                    <label class="custom-control-label" for="isNight">Crosses midnight</label>
+                    <label class="custom-control-label" for="isNight">{{ 'attendance.shift.crossesMidnight' | transloco }}</label>
                   </div>
                 </div>
               </div>
               <div class="row">
-                <div class="col-md-4 form-group"><label>Week-off days (CSV, 0=Sun)</label><input class="form-control" formControlName="weekOffDays" placeholder="0,6"></div>
-                <div class="col-md-8 form-group"><label>Description</label><input class="form-control" formControlName="description"></div>
+                <div class="col-md-12 form-group">
+                  <label class="d-block">{{ 'attendance.shift.weekOffDays' | transloco }} <small class="text-muted">{{ 'attendance.shift.weekOffHint' | transloco }}</small></label>
+                  <!-- Stored as CSV in weekOffDays: 0 = Sunday ... 6 = Saturday -->
+                  @for (d of weekDays; track d.value) {
+                    <div class="custom-control custom-checkbox custom-control-inline">
+                      <input type="checkbox" class="custom-control-input" [id]="'weekOff' + d.value" [checked]="isWeekOff(d.value)" (change)="toggleWeekOff(d.value)">
+                      <label class="custom-control-label" [for]="'weekOff' + d.value">{{ d.key | transloco }}</label>
+                    </div>
+                  }
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 form-group"><label for="shiftDescription">{{ 'common.description' | transloco }}</label><input id="shiftDescription" class="form-control" dir="auto" formControlName="description"></div>
+                <div class="col-md-6 form-group">
+                  <label for="shiftDescriptionAr">{{ 'common.descriptionAr' | transloco }}</label>
+                  <input id="shiftDescriptionAr" class="form-control" formControlName="descriptionAr" dir="rtl" lang="ar" maxlength="1000">
+                  @if (shiftForm.get('descriptionAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 1000 } }}</small>
+                  }
+                </div>
               </div>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

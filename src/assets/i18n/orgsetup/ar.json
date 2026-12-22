@@ -1,1 +1,94 @@
-{}
+{
+  "shared": {
+    "module": "إعداد المؤسسة",
+    "none": "-- لا شيء --"
+  },
+  "costCenter": {
+    "title": "مراكز التكلفة",
+    "listTitle": "قائمة مراكز التكلفة",
+    "new": "مركز تكلفة جديد",
+    "newTitle": "مركز تكلفة جديد",
+    "editTitle": "تعديل مركز التكلفة",
+    "parent": "المركز الأعلى",
+    "owner": "المسؤول",
+    "parentCostCenter": "مركز التكلفة الأعلى",
+    "ownerHint": "يمكن تعيين المسؤول (مدير مركز التكلفة) من بيانات الموظفين؛ اتركه فارغًا الآن إن لم يكن معروفًا.",
+    "deleteConfirm": "حذف مركز التكلفة \"{{name}}\"؟"
+  },
+  "jobGrade": {
+    "title": "الدرجات الوظيفية",
+    "listTitle": "قائمة الدرجات الوظيفية",
+    "new": "درجة جديدة",
+    "newTitle": "درجة وظيفية جديدة",
+    "editTitle": "تعديل الدرجة الوظيفية",
+    "level": "المستوى",
+    "band": "الفئة",
+    "refMin": "الحد الأدنى المرجعي",
+    "refMid": "الحد الأوسط المرجعي",
+    "refMax": "الحد الأعلى المرجعي",
+    "currency": "العملة",
+    "namePlaceholder": "L4 / فئة المديرين",
+    "payRangeHint": "نطاق الأجر المرجعي استرشادي فقط؛ الأجر الفعلي يحدده نظام الرواتب.",
+    "deleteConfirm": "حذف الدرجة \"{{name}}\"؟"
+  },
+  "holiday": {
+    "title": "تقويم العطلات",
+    "listTitle": "قائمة تقاويم العطلات",
+    "new": "تقويم جديد",
+    "newTitle": "تقويم عطلات جديد",
+    "editTitle": "تعديل تقويم العطلات",
+    "searchPlaceholder": "البحث في التقاويم...",
+    "year": "السنة",
+    "country": "الدولة",
+    "holidays": "العطلات",
+    "manage": "إدارة العطلات",
+    "empty": "لا توجد تقاويم.",
+    "namePlaceholder": "الإمارات 2026",
+    "addHoliday": "إضافة عطلة",
+    "holidayNamePlaceholder": "عيد الفطر",
+    "recurring": "متكررة",
+    "yearly": "سنويًا",
+    "noHolidays": "لا توجد عطلات بعد. أضف أول عطلة.",
+    "deleteConfirm": "حذف التقويم \"{{name}}\" وعطلاته؟",
+    "deleteDateConfirm": "إزالة العطلة \"{{name}}\"؟",
+    "types": {
+      "public": "عطلة رسمية",
+      "religious": "دينية",
+      "national": "وطنية",
+      "company": "عطلة الشركة",
+      "optional": "اختيارية / مقيدة"
+    }
+  },
+  "position": {
+    "title": "الوظائف",
+    "listTitle": "قائمة الوظائف",
+    "orgTree": "الهيكل التنظيمي",
+    "new": "وظيفة جديدة",
+    "newTitle": "وظيفة جديدة",
+    "editTitle": "تعديل الوظيفة",
+    "searchPlaceholder": "البحث في الوظائف...",
+    "grade": "الدرجة",
+    "reportsTo": "يتبع إلى",
+    "headcount": "عدد الموظفين",
+    "assign": "تعيين (+1)",
+    "release": "تحرير (-1)",
+    "setStatus": "تغيير",
+    "empty": "لا توجد وظائف.",
+    "budgetedHeadcount": "العدد المعتمد في الميزانية",
+    "costCenter": "مركز التكلفة",
+    "reportsToPosition": "يتبع إلى (وظيفة)",
+    "effectiveFrom": "سارية من",
+    "effectiveTo": "سارية حتى",
+    "orgTreeTitle": "الهيكل التنظيمي للوظائف",
+    "position": "الوظيفة",
+    "treeEmpty": "لا توجد وظائف لعرضها بعد.",
+    "deleteConfirm": "إغلاق الوظيفة \"{{name}}\" ({{code}}) وإزالتها؟",
+    "status": {
+      "draft": "مسودة",
+      "open": "شاغرة",
+      "filled": "مشغولة",
+      "onHold": "معلقة",
+      "closed": "مغلقة"
+    }
+  }
+}

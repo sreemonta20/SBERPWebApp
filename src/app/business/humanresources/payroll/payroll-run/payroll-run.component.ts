@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { formatDate } from '@angular/common';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonService, LoaderService, NotificationService } from '@app/core/services';
@@ -9,6 +10,8 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService } from '@app/core/i18n';
+import { LanguageService } from '@app/core/services/language.service';
 
 /**
  * Payroll runs: list + process a month + view the resulting payslips + push the
@@ -24,7 +27,7 @@ import { take } from 'rxjs';
 export class PayrollRunComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' | 'payslips' = 'list';
 
@@ -35,11 +38,8 @@ export class PayrollRunComponent implements OnInit {
   public list: any[] = [];
   public searchTerm = '';
   public readonly STATUS = { Draft: 1, Processed: 2, Approved: 3, Paid: 4, Cancelled: 5 };
-  public months = [
-    { v: 1, n: 'January' }, { v: 2, n: 'February' }, { v: 3, n: 'March' }, { v: 4, n: 'April' },
-    { v: 5, n: 'May' }, { v: 6, n: 'June' }, { v: 7, n: 'July' }, { v: 8, n: 'August' },
-    { v: 9, n: 'September' }, { v: 10, n: 'October' }, { v: 11, n: 'November' }, { v: 12, n: 'December' },
-  ];
+  /** Month numbers 1..12; names come from monthName() in the UI language (Gregorian, D6). */
+  public months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
   public form!: FormGroup;
   public selectedRun: any = null;
@@ -50,6 +50,9 @@ export class PayrollRunComponent implements OnInit {
   private pending: { id: string; status: number } | null = null;
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
 
   constructor(
     public router: Router,
@@ -123,7 +126,7 @@ export class PayrollRunComponent implements OnInit {
   process(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { ...this.form.value, createUpdateBy: this.appUserProfileId };
@@ -132,9 +135,9 @@ export class PayrollRunComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.viewMode = 'list'; this.loadPaging();
-        } else this.notifyService.showWarning(res?.message || 'Processing failed', MessageConstants.GENERAL_WARNING_TITLE);
+        } else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -172,9 +175,9 @@ export class PayrollRunComponent implements OnInit {
     this.viewMode = 'form';
   }
 
-  approve(run: any): void { this.confirmStatus(run, this.STATUS.Approved, `Approve payroll ${run.runCode}? It will lock for editing.`); }
-  markPaid(run: any): void { this.confirmStatus(run, this.STATUS.Paid, `Mark payroll ${run.runCode} as paid?`); }
-  cancel(run: any): void { this.confirmStatus(run, this.STATUS.Cancelled, `Cancel payroll ${run.runCode}? Loan recoveries for this run will be reversed.`); }
+  approve(run: any): void { this.confirmStatus(run, this.STATUS.Approved, this.transloco.translate('payroll.run.confirmApprove', { code: run.runCode })); }
+  markPaid(run: any): void { this.confirmStatus(run, this.STATUS.Paid, this.transloco.translate('payroll.run.confirmPaid', { code: run.runCode })); }
+  cancel(run: any): void { this.confirmStatus(run, this.STATUS.Cancelled, this.transloco.translate('payroll.run.confirmCancel', { code: run.runCode })); }
 
   private confirmStatus(run: any, status: number, msg: string): void {
     if (!this.isUpdate) return;
@@ -189,15 +192,20 @@ export class PayrollRunComponent implements OnInit {
     this.payrollService.setPayrollRunStatus({ id: this.pending.id, statusId: this.pending.status, createUpdateBy: this.appUserProfileId }).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
         this.pending = null;
       },
       error: (e) => { this.handleError(e); this.pending = null; },
     });
   }
 
-  monthName(m: number): string { return this.months.find((x) => x.v === m)?.n || String(m); }
+  /** Month name in the UI language (the 'ar' locale data is registered by the locDate pipe). */
+  monthName(m: number): string {
+    const month = Number(m);
+    if (!month || month < 1 || month > 12) return m == null ? '' : String(m);
+    return formatDate(new Date(2000, month - 1, 1), 'MMMM', this.language.lang() === 'ar' ? 'ar' : 'en-US');
+  }
 
   statusBadgeClass(statusId: number): string {
     switch (statusId) {
@@ -218,6 +226,7 @@ export class PayrollRunComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    // HttpErrorResponse -> api.<messageCode> text when known, else the server's (localized) message
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : error, MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

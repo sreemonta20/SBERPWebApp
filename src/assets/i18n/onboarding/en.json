@@ -1,1 +1,39 @@
-{}
+{
+  "breadcrumb": "Recruitment",
+  "title": "Onboarding",
+  "listTitle": "Onboarding List",
+  "startFromOffer": "Start from Accepted Offer",
+  "searchPlaceholder": "Search by code…",
+  "candidateEmployee": "Candidate / Employee",
+  "joining": "Joining",
+  "progress": "Progress",
+  "tasksDone": "{{done}}/{{total}} tasks",
+  "empty": "No onboarding records found.",
+  "checklist": "Checklist",
+  "startTitle": "Start Onboarding",
+  "acceptedOffer": "Accepted Offer",
+  "selectOffer": "-- Select an accepted offer awaiting onboarding --",
+  "offerOption": "{{code}} — {{candidate}} ({{department}}, joins {{date}})",
+  "offerHint": "Only offers in Accepted status that have not been onboarded appear here.",
+  "reportingManagerId": "Reporting Manager Id (optional)",
+  "workLocation": "Work Location (optional)",
+  "startInfo": "Starting will create the Employee record and queue an account-creation event for Security.",
+  "startButton": "Start Onboarding",
+  "checklistTitle": "Checklist — {{code}}",
+  "markComplete": "Mark Complete",
+  "task": "Task",
+  "owner": "Owner",
+  "noTasks": "No tasks.",
+  "taskStatus": {
+    "pending": "Pending",
+    "inProgress": "In Progress",
+    "done": "Done"
+  },
+  "confirmCancel": "Cancel onboarding {{code}}?",
+  "toast": {
+    "selectOffer": "Select an accepted offer.",
+    "startFailed": "Onboarding could not be started.",
+    "updateFailed": "The task could not be updated.",
+    "actionFailed": "The action could not be completed."
+  }
+}

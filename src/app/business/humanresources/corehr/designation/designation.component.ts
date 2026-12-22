@@ -4,6 +4,7 @@ import {
   Inject,
   OnInit,
   ViewChild,
+  inject,
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -24,6 +25,10 @@ import {
 import { isCommonErrorShow } from '@environments/environment';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+
+/** Arabic twins (contract §3) until the shared Designation interfaces carry them. */
+type DesignationLoc = Designation & { nameAr?: string; descriptionAr?: string };
 
 @Component({
   selector: 'app-designation',
@@ -40,7 +45,7 @@ export class DesignationComponent implements OnInit, AfterViewInit {
   public isCreate = false;
   public isUpdate = false;
   public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   // View mode
   public viewMode: 'list' | 'form' = 'list';
@@ -66,6 +71,7 @@ export class DesignationComponent implements OnInit, AfterViewInit {
   public error_message: any;
 
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -101,9 +107,11 @@ export class DesignationComponent implements OnInit, AfterViewInit {
   initializeForm(): void {
     this.designationForm = this.formBuilder.group({
       id: [null],
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.maxLength(150)]],
+      nameAr: ['', Validators.maxLength(150)],
       code: [''],
       description: [''],
+      descriptionAr: ['', Validators.maxLength(500)],
       grade: [null],
       isActive: [true],
       createUpdateBy: [this.appUserProfileId],
@@ -143,7 +151,7 @@ export class DesignationComponent implements OnInit, AfterViewInit {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -160,8 +168,10 @@ export class DesignationComponent implements OnInit, AfterViewInit {
     this.designationForm.reset({
       id: null,
       name: '',
+      nameAr: '',
       code: '',
       description: '',
+      descriptionAr: '',
       grade: null,
       isActive: true,
       createUpdateBy: this.appUserProfileId,
@@ -169,14 +179,16 @@ export class DesignationComponent implements OnInit, AfterViewInit {
     this.viewMode = 'form';
   }
 
-  editDesignation(d: Designation): void {
+  editDesignation(d: DesignationLoc): void {
     if (!this.isUpdate) return;
     this.isEdit = true;
     this.designationForm.patchValue({
       id: d.id,
       name: d.name,
+      nameAr: d.nameAr ?? '',
       code: d.code ?? '',
       description: d.description ?? '',
+      descriptionAr: d.descriptionAr ?? '',
       grade: d.grade ?? null,
       isActive: d.isActive ?? true,
       createUpdateBy: this.appUserProfileId,
@@ -193,19 +205,21 @@ export class DesignationComponent implements OnInit, AfterViewInit {
     if (this.designationForm.invalid) {
       this.designationForm.markAllAsTouched();
       this.notifyService.showWarning(
-        'Please fill the required fields',
+        'validation.formInvalid',
         MessageConstants.GENERAL_WARNING_TITLE,
       );
       return;
     }
 
     const v = this.designationForm.value;
-    const request: DesignationRequest = {
+    const request: DesignationRequest & { nameAr?: string; descriptionAr?: string } = {
       actionName: this.isEdit ? 'Update' : 'Save',
       id: v.id || undefined,
       name: v.name,
+      nameAr: v.nameAr,
       code: v.code,
       description: v.description,
+      descriptionAr: v.descriptionAr,
       grade: v.grade != null ? +v.grade : undefined,
       createUpdateBy: this.appUserProfileId,
       isActive: v.isActive,
@@ -217,14 +231,14 @@ export class DesignationComponent implements OnInit, AfterViewInit {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Designation saved',
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           this.viewMode = 'list';
           this.loadDesignationsPaging();
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Save failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -234,7 +248,7 @@ export class DesignationComponent implements OnInit, AfterViewInit {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );
@@ -245,7 +259,7 @@ export class DesignationComponent implements OnInit, AfterViewInit {
   deleteDesignation(d: Designation): void {
     if (!this.isDelete || !d?.id) return;
     this.pendingDeleteId = d.id;
-    this.deleteConfirmationMessage = `${d.name} will be inactivated. Are you sure you want to remove this designation?`;
+    this.deleteConfirmationMessage = this.transloco.translate('corehr.designation.deleteConfirm', { name: localizedName(d, 'name', this.transloco.getActiveLang()) });
     this.confirmDialog?.open();
   }
 
@@ -257,13 +271,13 @@ export class DesignationComponent implements OnInit, AfterViewInit {
         this.loadingService.setLoading(false);
         if (response?.success) {
           this.notifyService.showSuccess(
-            response.message || 'Designation removed',
+            this.notifyService.apiMessage(response, 'common.toast.deleted'),
             MessageConstants.GENERAL_SUCCESS_TITLE,
           );
           this.loadDesignationsPaging();
         } else {
           this.notifyService.showWarning(
-            response?.message || 'Remove failed',
+            this.notifyService.apiMessage(response, 'common.toast.unexpected'),
             MessageConstants.GENERAL_WARNING_TITLE,
           );
         }
@@ -274,7 +288,7 @@ export class DesignationComponent implements OnInit, AfterViewInit {
         this.error_message = error?.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE,
         );

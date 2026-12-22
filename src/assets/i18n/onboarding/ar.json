@@ -1,1 +1,39 @@
-{}
+{
+  "breadcrumb": "التوظيف",
+  "title": "التهيئة الوظيفية",
+  "listTitle": "قائمة التهيئة الوظيفية",
+  "startFromOffer": "البدء من عرض وظيفي مقبول",
+  "searchPlaceholder": "البحث بالرمز…",
+  "candidateEmployee": "المرشح / الموظف",
+  "joining": "تاريخ المباشرة",
+  "progress": "نسبة الإنجاز",
+  "tasksDone": "المهام: {{done}}/{{total}}",
+  "empty": "لا توجد سجلات تهيئة وظيفية.",
+  "checklist": "قائمة المهام",
+  "startTitle": "بدء التهيئة الوظيفية",
+  "acceptedOffer": "العرض الوظيفي المقبول",
+  "selectOffer": "-- اختر عرضًا وظيفيًا مقبولًا بانتظار التهيئة --",
+  "offerOption": "{{code}} — {{candidate}} ({{department}}، المباشرة {{date}})",
+  "offerHint": "تظهر هنا فقط العروض المقبولة التي لم تبدأ تهيئتها بعد.",
+  "reportingManagerId": "معرّف المدير المباشر (اختياري)",
+  "workLocation": "موقع العمل (اختياري)",
+  "startInfo": "سيؤدي البدء إلى إنشاء سجل الموظف وإرسال طلب إنشاء حساب المستخدم إلى نظام الأمان.",
+  "startButton": "بدء التهيئة الوظيفية",
+  "checklistTitle": "قائمة المهام — {{code}}",
+  "markComplete": "تعيين كمكتمل",
+  "task": "المهمة",
+  "owner": "المسؤول",
+  "noTasks": "لا توجد مهام.",
+  "taskStatus": {
+    "pending": "قيد الانتظار",
+    "inProgress": "قيد التنفيذ",
+    "done": "منجز"
+  },
+  "confirmCancel": "هل تريد إلغاء التهيئة الوظيفية {{code}}؟",
+  "toast": {
+    "selectOffer": "اختر عرضًا وظيفيًا مقبولًا.",
+    "startFailed": "تعذر بدء التهيئة الوظيفية.",
+    "updateFailed": "تعذر تحديث المهمة.",
+    "actionFailed": "تعذر إتمام الإجراء."
+  }
+}

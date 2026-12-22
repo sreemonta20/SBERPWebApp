@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -42,8 +43,8 @@ export class SeparationComponent implements OnInit {
   public readonly STATUS = { Draft: 1, Pending: 2, Approved: 3, InClearance: 4, Settled: 5, Completed: 6, Cancelled: 7 };
   public readonly CLR = { Pending: 1, Cleared: 2, Blocked: 3 };
   public separationTypes = [
-    { id: 1, name: 'Resignation' }, { id: 2, name: 'Termination' }, { id: 3, name: 'Retirement' },
-    { id: 4, name: 'End of Contract' }, { id: 5, name: 'Death' },
+    { id: 1, key: 'separation.types.resignation' }, { id: 2, key: 'separation.types.termination' }, { id: 3, key: 'separation.types.retirement' },
+    { id: 4, key: 'separation.types.endOfContract' }, { id: 5, key: 'separation.types.death' },
   ];
 
   public form!: FormGroup;
@@ -58,6 +59,7 @@ export class SeparationComponent implements OnInit {
   private pendingAction: { kind: 'status' | 'approve' | 'settle'; status?: number } | null = null;
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private readonly transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -165,7 +167,7 @@ export class SeparationComponent implements OnInit {
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.form.value, createUpdateBy: this.appUserProfileId };
@@ -173,8 +175,8 @@ export class SeparationComponent implements OnInit {
     this.separationService.createUpdateSeparation(request).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.viewMode = 'list'; this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'separation.toast.saveFailed'), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -187,14 +189,16 @@ export class SeparationComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         const d = res?.result;
-        if (!res?.success || !d) { this.notifyService.showWarning('Could not load separation', MessageConstants.GENERAL_WARNING_TITLE); return; }
+        if (!res?.success || !d) { this.notifyService.showWarning('separation.toast.loadFailed', MessageConstants.GENERAL_WARNING_TITLE); return; }
         this.detail = d;
         this.clearances = (d.Clearances || d.clearances || []).map((c: any) => ({
           id: c.Id || c.id,
           departmentId: c.DepartmentId ?? c.departmentId,
           departmentName: c.DepartmentName || c.departmentName,
+          departmentNameAr: c.DepartmentNameAr || c.departmentNameAr || '',
           clearanceStatusId: c.ClearanceStatusId ?? c.clearanceStatusId,
           clearanceStatusName: c.ClearanceStatusName || c.clearanceStatusName,
+          clearanceStatusNameAr: c.ClearanceStatusNameAr || c.clearanceStatusNameAr || '',
           remarks: c.Remarks || c.remarks || '',
           duesAmount: c.DuesAmount ?? c.duesAmount ?? null,
         }));
@@ -240,8 +244,8 @@ export class SeparationComponent implements OnInit {
     }).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.refreshDetail(); }
-        else this.notifyService.showWarning(res?.message || 'Update failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE); this.refreshDetail(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'separation.toast.updateFailed'), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -256,8 +260,10 @@ export class SeparationComponent implements OnInit {
         this.clearances = (d.Clearances || d.clearances || []).map((c: any) => ({
           id: c.Id || c.id, departmentId: c.DepartmentId ?? c.departmentId,
           departmentName: c.DepartmentName || c.departmentName,
+          departmentNameAr: c.DepartmentNameAr || c.departmentNameAr || '',
           clearanceStatusId: c.ClearanceStatusId ?? c.clearanceStatusId,
           clearanceStatusName: c.ClearanceStatusName || c.clearanceStatusName,
+          clearanceStatusNameAr: c.ClearanceStatusNameAr || c.clearanceStatusNameAr || '',
           remarks: c.Remarks || c.remarks || '', duesAmount: c.DuesAmount ?? c.duesAmount ?? null,
         }));
       }, error: () => {},
@@ -277,8 +283,8 @@ export class SeparationComponent implements OnInit {
     this.separationService.createUpdateExitInterview(request).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE); this.showExitForm = false; this.refreshDetail(); }
-        else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE); this.showExitForm = false; this.refreshDetail(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'separation.toast.saveFailed'), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -289,28 +295,28 @@ export class SeparationComponent implements OnInit {
     const id = row ? row.id : this.separationId;
     this.pendingDeleteId = ''; this.pendingAction = { kind: 'status', status: this.STATUS.Pending };
     this.pendingTargetId = id;
-    this.deleteConfirmationMessage = 'Submit this separation for approval?';
+    this.deleteConfirmationMessage = this.transloco.translate('separation.confirm.submit');
     this.confirmDialog?.open();
   }
   approve(): void {
     this.pendingDeleteId = ''; this.pendingAction = { kind: 'approve' }; this.pendingTargetId = this.separationId;
-    this.deleteConfirmationMessage = 'Approve this separation? A clearance checklist will be created.';
+    this.deleteConfirmationMessage = this.transloco.translate('separation.confirm.approve');
     this.confirmDialog?.open();
   }
   settle(): void {
     this.pendingDeleteId = ''; this.pendingAction = { kind: 'settle' }; this.pendingTargetId = this.separationId;
-    this.deleteConfirmationMessage = 'Settle this separation? This finalises offboarding and disables system access.';
+    this.deleteConfirmationMessage = this.transloco.translate('separation.confirm.settle');
     this.confirmDialog?.open();
   }
   complete(): void {
     this.pendingDeleteId = ''; this.pendingAction = { kind: 'status', status: this.STATUS.Completed }; this.pendingTargetId = this.separationId;
-    this.deleteConfirmationMessage = 'Mark this separation Completed?';
+    this.deleteConfirmationMessage = this.transloco.translate('separation.confirm.complete');
     this.confirmDialog?.open();
   }
   cancel(row?: any): void {
     const id = row ? row.id : this.separationId;
     this.pendingDeleteId = ''; this.pendingAction = { kind: 'status', status: this.STATUS.Cancelled }; this.pendingTargetId = id;
-    this.deleteConfirmationMessage = 'Cancel this separation? It will be withdrawn.';
+    this.deleteConfirmationMessage = this.transloco.translate('separation.confirm.cancel');
     this.confirmDialog?.open();
   }
 
@@ -319,7 +325,7 @@ export class SeparationComponent implements OnInit {
   remove(row: any): void {
     if (!this.isDelete || !row?.id) return;
     this.pendingAction = null; this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Separation ${row.separationCode} will be removed. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('separation.confirm.remove', { code: row.separationCode });
     this.confirmDialog?.open();
   }
 
@@ -340,10 +346,10 @@ export class SeparationComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE);
           if (this.viewMode === 'detail') this.refreshDetail(); else this.loadPaging();
           if (a.kind === 'settle' || a.status === this.STATUS.Completed || a.status === this.STATUS.Cancelled) { /* stay or go back per UX */ }
-        } else this.notifyService.showWarning(res?.message || 'Failed', MessageConstants.GENERAL_WARNING_TITLE);
+        } else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'separation.toast.actionFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingAction = null; this.pendingTargetId = '';
       },
       error: (e) => { this.handleError(e); this.pendingAction = null; this.pendingTargetId = ''; },
@@ -356,8 +362,8 @@ export class SeparationComponent implements OnInit {
     this.separationService.deleteSeparation(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Removed', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Remove failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'separation.toast.removeFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingDeleteId = '';
       },
       error: (e) => { this.handleError(e); this.pendingDeleteId = ''; },
@@ -398,6 +404,6 @@ export class SeparationComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : (this.error_message || 'common.toast.unexpected'), MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

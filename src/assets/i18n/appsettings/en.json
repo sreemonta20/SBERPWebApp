@@ -1,1 +1,27 @@
-{}
+{
+  "tables": {
+    "title": "Simple Tables",
+    "bordered": "Bordered Table",
+    "condensed": "Condensed Full Width Table",
+    "simpleFull": "Simple Full Width Table",
+    "striped": "Striped Full Width Table",
+    "responsiveHover": "Responsive Hover Table",
+    "fixedHeader": "Fixed Header Table",
+    "expandable": "Expandable Table",
+    "expandableTree": "Expandable Table Tree",
+    "task": "Task",
+    "progress": "Progress",
+    "label": "Label",
+    "updateSoftware": "Update software",
+    "fixBugs": "Fix and squish bugs",
+    "cronJob": "Cron job running",
+    "cleanDatabase": "Clean database",
+    "reason": "Reason",
+    "date": "Date",
+    "id": "ID",
+    "approved": "Approved",
+    "pending": "Pending",
+    "denied": "Denied",
+    "sampleReason": "Bacon ipsum dolor sit amet salami venison chicken flank fatback doner."
+  }
+}

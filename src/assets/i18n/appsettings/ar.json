@@ -1,1 +1,27 @@
-{}
+{
+  "tables": {
+    "title": "جداول بسيطة",
+    "bordered": "جدول بحدود",
+    "condensed": "جدول مضغوط بعرض كامل",
+    "simpleFull": "جدول بسيط بعرض كامل",
+    "striped": "جدول مخطط بعرض كامل",
+    "responsiveHover": "جدول تفاعلي متجاوب",
+    "fixedHeader": "جدول بترويسة ثابتة",
+    "expandable": "جدول قابل للتوسيع",
+    "expandableTree": "شجرة جدول قابلة للتوسيع",
+    "task": "المهمة",
+    "progress": "التقدم",
+    "label": "التسمية",
+    "updateSoftware": "تحديث البرامج",
+    "fixBugs": "إصلاح الأخطاء",
+    "cronJob": "تشغيل المهمة المجدولة",
+    "cleanDatabase": "تنظيف قاعدة البيانات",
+    "reason": "السبب",
+    "date": "التاريخ",
+    "id": "المعرّف",
+    "approved": "معتمد",
+    "pending": "قيد الانتظار",
+    "denied": "مرفوض",
+    "sampleReason": "نص تجريبي لسبب الطلب."
+  }
+}

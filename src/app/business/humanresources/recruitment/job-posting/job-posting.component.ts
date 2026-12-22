@@ -149,7 +149,7 @@ export class JobPostingComponent implements OnInit {
   savePosting(): void {
     if (this.postingForm.invalid) {
       this.postingForm.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.postingForm.value, createUpdateBy: this.appUserProfileId };
@@ -158,10 +158,10 @@ export class JobPostingComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.viewMode = 'list'; this.loadPostingsPaging();
         } else {
-          this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+          this.notifyService.showWarning(this.notifyService.apiMessage(res, 'recruitment.toast.saveFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         }
       },
       error: (e) => this.handleError(e),
@@ -182,10 +182,10 @@ export class JobPostingComponent implements OnInit {
 
   private afterAction(res: any): void {
     if (res?.success) {
-      this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE);
+      this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE);
       this.loadPostingsPaging();
     } else {
-      this.notifyService.showWarning(res?.message || 'Action failed', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning(this.notifyService.apiMessage(res, 'recruitment.toast.actionFailed'), MessageConstants.GENERAL_WARNING_TITLE);
     }
   }
 
@@ -208,6 +208,6 @@ export class JobPostingComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : (this.error_message || 'common.toast.unexpected'), MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Leave Types</h1></div>
+        <div class="col-sm-6"><h1>{{ 'leave.type.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Leave</a></li>
-            <li class="breadcrumb-item active">Types</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'leave.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'leave.type.breadcrumbActive' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,29 +16,29 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       <!-- LIST -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Leave Type List</h3>
+            <h3 class="card-title mt-1">{{ 'leave.type.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Type</button>
+              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'leave.type.new' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / name…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'leave.searchByCodeName' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -48,26 +48,34 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Code</th><th>Name</th><th class="text-center">Paid</th><th class="text-center">Half Day</th><th class="text-center">Carry Fwd</th><th class="text-center">Accrual/Mo</th><th class="text-center" style="width:110px">Actions</th></tr>
+                  <tr>
+                    <th>{{ 'common.code' | transloco }}</th>
+                    <th>{{ 'common.name' | transloco }}</th>
+                    <th class="text-center">{{ 'leave.type.paid' | transloco }}</th>
+                    <th class="text-center">{{ 'leave.halfDay' | transloco }}</th>
+                    <th class="text-center">{{ 'leave.type.carryForwardShort' | transloco }}</th>
+                    <th class="text-center">{{ 'leave.type.accrualShort' | transloco }}</th>
+                    <th class="text-center" style="width:110px">{{ 'common.actions' | transloco }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @if (list.length === 0) {
-                    <tr><td colspan="7" class="text-center text-muted">No leave types found.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted">{{ 'leave.type.noRecords' | transloco }}</td></tr>
                   }
                   @for (t of list; track t) {
                     <tr>
-                      <td>{{ t.leaveTypeCode }}</td>
-                      <td><span class="dot" [style.background]="t.colorHex || '#6c757d'"></span>{{ t.name }}</td>
-                      <td class="text-center"><span class="badge" [class.badge-success]="t.isPaid" [class.badge-secondary]="!t.isPaid">{{ t.isPaid ? 'Paid' : 'Unpaid' }}</span></td>
-                      <td class="text-center">{{ t.allowHalfDay ? 'Yes' : 'No' }}</td>
-                      <td class="text-center">{{ t.isCarryForward ? (t.maxCarryForward || 'Yes') : 'No' }}</td>
-                      <td class="text-center">{{ t.accrualPerMonth || '—' }}</td>
+                      <td dir="ltr">{{ t.leaveTypeCode }}</td>
+                      <td><span class="dot" [style.background]="t.colorHex || '#6c757d'"></span><span dir="auto">{{ t | locName }}</span></td>
+                      <td class="text-center"><span class="badge" [class.badge-success]="t.isPaid" [class.badge-secondary]="!t.isPaid">{{ (t.isPaid ? 'leave.type.paid' : 'leave.type.unpaid') | transloco }}</span></td>
+                      <td class="text-center">{{ (t.allowHalfDay ? 'common.yes' : 'common.no') | transloco }}</td>
+                      <td class="text-center">{{ t.isCarryForward ? (t.maxCarryForward || ('common.yes' | transloco)) : ('common.no' | transloco) }}</td>
+                      <td class="text-center" dir="ltr">{{ t.accrualPerMonth || '—' }}</td>
                       <td class="text-center action-icons">
                         @if (isUpdate) {
-                          <a title="Edit" (click)="edit(t)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="edit(t)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isDelete) {
-                          <a title="Delete" (click)="remove(t)"><i class="fas fa-trash text-danger"></i></a>
+                          <a [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco" (click)="remove(t)"><i class="fas fa-trash text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -77,13 +85,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ totalRows ? ('common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows }) : ('common.table.showingEmpty' | transloco) }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -92,41 +100,59 @@
       <!-- FORM -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Leave Type</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'leave.type.formEdit' : 'leave.type.formNew') | transloco }}</h3></div>
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="card-body">
               <div class="row">
-                <div class="col-md-3 form-group"><label>Code <span class="text-danger">*</span></label><input class="form-control" formControlName="leaveTypeCode"></div>
-                <div class="col-md-5 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name"></div>
-                <div class="col-md-2 form-group"><label>Color</label><input type="color" class="form-control" formControlName="colorHex"></div>
+                <div class="col-md-3 form-group"><label for="ltCode">{{ 'common.code' | transloco }} <span class="text-danger">*</span></label><input id="ltCode" class="form-control" dir="ltr" formControlName="leaveTypeCode"></div>
+                <div class="col-md-5 form-group"><label for="ltName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="ltName" class="form-control" dir="ltr" formControlName="name"></div>
+                <div class="col-md-2 form-group"><label for="ltColor">{{ 'leave.type.color' | transloco }}</label><input id="ltColor" type="color" class="form-control" formControlName="colorHex"></div>
+              </div>
+              <div class="row">
+                <div class="col-md-5 offset-md-3 form-group">
+                  <label for="ltNameAr">{{ 'common.nameAr' | transloco }}</label>
+                  <input id="ltNameAr" type="text" class="form-control" formControlName="nameAr" dir="rtl" lang="ar" maxlength="100">
+                  @if (form.get('nameAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 100 } }}</small>
+                  }
+                </div>
               </div>
               <div class="row">
                 <div class="col-md-2 form-group">
-                  <label class="d-block">Paid</label>
-                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="isPaid" formControlName="isPaid"><label class="custom-control-label" for="isPaid">Paid leave</label></div>
+                  <label class="d-block">{{ 'leave.type.paid' | transloco }}</label>
+                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="isPaid" formControlName="isPaid"><label class="custom-control-label" for="isPaid">{{ 'leave.type.paidLeave' | transloco }}</label></div>
                 </div>
                 <div class="col-md-2 form-group">
-                  <label class="d-block">Half Day</label>
-                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="allowHalf" formControlName="allowHalfDay"><label class="custom-control-label" for="allowHalf">Allowed</label></div>
+                  <label class="d-block">{{ 'leave.halfDay' | transloco }}</label>
+                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="allowHalf" formControlName="allowHalfDay"><label class="custom-control-label" for="allowHalf">{{ 'leave.type.allowed' | transloco }}</label></div>
                 </div>
                 <div class="col-md-3 form-group">
-                  <label class="d-block">Attachment</label>
-                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="reqAtt" formControlName="requiresAttachment"><label class="custom-control-label" for="reqAtt">Required</label></div>
+                  <label class="d-block">{{ 'leave.type.attachment' | transloco }}</label>
+                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="reqAtt" formControlName="requiresAttachment"><label class="custom-control-label" for="reqAtt">{{ 'common.required' | transloco }}</label></div>
                 </div>
                 <div class="col-md-2 form-group">
-                  <label class="d-block">Carry Forward</label>
-                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="isCF" formControlName="isCarryForward"><label class="custom-control-label" for="isCF">Enabled</label></div>
+                  <label class="d-block">{{ 'leave.type.carryForward' | transloco }}</label>
+                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="isCF" formControlName="isCarryForward"><label class="custom-control-label" for="isCF">{{ 'leave.type.enabled' | transloco }}</label></div>
                 </div>
-                <div class="col-md-3 form-group"><label>Max Carry Forward</label><input type="number" step="0.5" class="form-control" formControlName="maxCarryForward"></div>
+                <div class="col-md-3 form-group"><label for="ltMaxCf">{{ 'leave.type.maxCarryForward' | transloco }}</label><input id="ltMaxCf" type="number" step="0.5" class="form-control" dir="ltr" sbNormalizeDigits formControlName="maxCarryForward"></div>
               </div>
               <div class="row">
-                <div class="col-md-3 form-group"><label>Accrual / month</label><input type="number" step="0.01" class="form-control" formControlName="accrualPerMonth" placeholder="e.g. 2.5"></div>
-                <div class="col-md-9 form-group"><label>Description</label><input class="form-control" formControlName="description"></div>
+                <div class="col-md-3 form-group"><label for="ltAccrual">{{ 'leave.type.accrualPerMonth' | transloco }}</label><input id="ltAccrual" type="number" step="0.01" class="form-control" dir="ltr" sbNormalizeDigits formControlName="accrualPerMonth" [placeholder]="'leave.type.accrualPlaceholder' | transloco"></div>
+                <div class="col-md-9 form-group"><label for="ltDescription">{{ 'common.description' | transloco }}</label><input id="ltDescription" class="form-control" dir="auto" formControlName="description"></div>
+              </div>
+              <div class="row">
+                <div class="col-md-9 offset-md-3 form-group">
+                  <label for="ltDescriptionAr">{{ 'common.descriptionAr' | transloco }}</label>
+                  <input id="ltDescriptionAr" class="form-control" formControlName="descriptionAr" dir="rtl" lang="ar" maxlength="1000">
+                  @if (form.get('descriptionAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 1000 } }}</small>
+                  }
+                </div>
               </div>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

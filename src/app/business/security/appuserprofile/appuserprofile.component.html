@@ -1,6 +1,6 @@
 <!-- Content Wrapper. Contains page content -->
 <ngx-spinner size="medium" type="ball-clip-rotate-pulse">
-  <p class="text-white">Please Wait..</p>
+  <p class="text-white">{{ 'common.pleaseWait' | transloco }}</p>
 </ngx-spinner>
 
 @if (isView) {
@@ -10,12 +10,12 @@
       <div class="container-fluid">
         <div class="row mb-2">
           <div class="col-sm-6">
-            <h1>User Profile Management</h1>
+            <h1>{{ 'security.profile.title' | transloco }}</h1>
           </div>
           <div class="col-sm-6">
             <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a href="#" [routerLink]="['/business/home']">Home</a></li>
-              <li class="breadcrumb-item active">User Profile</li>
+              <li class="breadcrumb-item"><a href="#" [routerLink]="['/business/home']">{{ 'common.home' | transloco }}</a></li>
+              <li class="breadcrumb-item active">{{ 'security.profile.breadcrumb' | transloco }}</li>
             </ol>
           </div>
         </div>
@@ -27,12 +27,12 @@
         <!-- class="card card-primary card-outline" -->
         <div class="card card-default">
           <div class="card-header">
-            <h3 class="card-title">Create/Edit/Delete User Profile</h3>
+            <h3 class="card-title">{{ 'security.profile.formTitle' | transloco }}</h3>
             <div class="card-tools">
-              <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <button type="button" class="btn btn-tool" data-card-widget="collapse" [title]="'security.shared.collapse' | transloco" [attr.aria-label]="'security.shared.collapse' | transloco">
                 <i class="fas fa-minus"></i>
               </button>
-              <button type="button" class="btn btn-tool" data-card-widget="remove">
+              <button type="button" class="btn btn-tool" data-card-widget="remove" [title]="'common.close' | transloco" [attr.aria-label]="'common.close' | transloco">
                 <i class="fas fa-times"></i>
               </button>
             </div>
@@ -43,9 +43,9 @@
               <!-- Profile Information Card (Collapsible) -->
               <div class="card card-info">
                 <div class="card-header">
-                  <h3 class="card-title">Profile Information</h3>
+                  <h3 class="card-title">{{ 'security.profile.profileInfo' | transloco }}</h3>
                   <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse" [title]="'security.shared.collapse' | transloco" [attr.aria-label]="'security.shared.collapse' | transloco">
                       <i class="fas fa-minus"></i>
                     </button>
                   </div>
@@ -57,47 +57,46 @@
                     <!-- Profile photo (optional): uploaded after the profile is saved -->
                     <div class="col-md-2 text-center mb-3 profile-photo-panel">
                       <img [src]="photoPreviewUrl" class="img-circle elevation-2 profile-photo"
-                        alt="Profile photo">
+                        [alt]="'security.profile.photoAlt' | transloco">
                         <div class="mt-2">
                           @if (photoStatus === 'uploaded') {
                             <span class="badge badge-success">
-                              <i class="fas fa-check-circle"></i> Photo uploaded
+                              <i class="fas fa-check-circle"></i> {{ 'security.profile.photoUploaded' | transloco }}
                             </span>
                           }
                           @if (photoStatus === 'pending') {
                             <span class="badge badge-warning">
-                              New photo: uploads on {{ isEdit ? 'Update' : 'Save' }}
+                              {{ (isEdit ? 'security.profile.photoPendingUpdate' : 'security.profile.photoPendingSave') | transloco }}
                             </span>
                           }
                           @if (photoStatus === 'remove') {
                             <span class="badge badge-secondary">
-                              Photo removed on Update
+                              {{ 'security.profile.photoRemoved' | transloco }}
                             </span>
                           }
                           @if (photoStatus === 'none') {
-                            <span class="badge badge-light">No photo</span>
+                            <span class="badge badge-light">{{ 'security.profile.noPhoto' | transloco }}</span>
                           }
                         </div>
                         <input #photoInput type="file" class="d-none" [accept]="photoAccept"
                           (change)="onPhotoSelected($event)">
                           <div class="btn-group btn-group-sm mt-2">
-                            <button type="button" class="btn btn-outline-primary" title="Choose photo"
+                            <button type="button" class="btn btn-outline-primary" [title]="'security.profile.choosePhoto' | transloco"
                               (click)="photoInput.value = ''; photoInput.click()"
                               [disabled]="isEdit ? !isUpdate : !isCreate">
-                              <i class="fas fa-camera"></i> {{ photoStatus === 'none' ? 'Upload' : 'Change' }}
+                              <i class="fas fa-camera"></i> {{ (photoStatus === 'none' ? 'common.upload' : 'security.profile.change') | transloco }}
                             </button>
                             @if (photoStatus === 'uploaded' || photoStatus === 'pending') {
-                              <button type="button" class="btn btn-outline-danger" title="Remove photo"
+                              <button type="button" class="btn btn-outline-danger" [title]="'security.profile.removePhoto' | transloco" [attr.aria-label]="'security.profile.removePhoto' | transloco"
                                 (click)="removePhoto()" [disabled]="isEdit ? !isUpdate : !isCreate">
                                 <i class="fas fa-trash"></i>
                               </button>
                             }
                           </div>
-                          <small class="form-text text-muted">Optional. JPG or PNG, max {{ photoMaxSizeMB }} MB.</small>
+                          <small class="form-text text-muted">{{ 'security.profile.photoHint' | transloco: { max: photoMaxSizeMB } }}</small>
                           @if (editingEmployeeId) {
                             <small class="form-text text-info">
-                              Linked to an employee: an employee photo, when uploaded, is shown in the
-                              top bar and sidebar instead.
+                              {{ 'security.profile.linkedEmployeeHint' | transloco }}
                             </small>
                           }
                         </div>
@@ -105,15 +104,15 @@
                           <div class="row">
                             <div class="col-md-3">
                               <div class="form-group">
-                                <label>Full Name <span class="text-danger">*</span></label>
-                                <input type="text" formControlName="FullName" class="form-control"
-                                  placeholder="Full Name">
+                                <label for="upFullName">{{ 'security.profile.fullName' | transloco }} <span class="text-danger">*</span></label>
+                                <input id="upFullName" type="text" formControlName="FullName" class="form-control" dir="auto" maxlength="200"
+                                  [placeholder]="'security.profile.fullName' | transloco">
                                   @if (appUserProfileForm.get('FullName')?.touched && appUserProfileForm.get('FullName')?.invalid) {
                                     <div
                                       class="text-danger small mt-1">
                                       @if (appUserProfileForm.get('FullName')?.errors?.required) {
                                         <div>
-                                          Full Name is required.
+                                          {{ 'validation.required' | transloco }}
                                         </div>
                                       }
                                     </div>
@@ -122,32 +121,32 @@
                               </div>
                               <div class="col-md-3">
                                 <div class="form-group">
-                                  <label>Role Name <small class="text-muted">(designation / position)</small></label>
-                                  <input type="text" formControlName="JobTitle" class="form-control" maxlength="100"
-                                    autocomplete="off" placeholder="e.g. Chief Executive Officer">
+                                  <label for="upJobTitle">{{ 'security.profile.jobTitle' | transloco }} <small class="text-muted">{{ 'security.profile.jobTitleHint' | transloco }}</small></label>
+                                  <input id="upJobTitle" type="text" formControlName="JobTitle" class="form-control" dir="auto" maxlength="100"
+                                    autocomplete="off" [placeholder]="'security.profile.jobTitlePlaceholder' | transloco">
                                     @if (appUserProfileForm.get('JobTitle')?.invalid) {
                                       <div class="text-danger small mt-1">
-                                        Maximum 100 characters.
+                                        {{ 'validation.maxLength' | transloco: { max: 100 } }}
                                       </div>
                                     }
                                   </div>
                                 </div>
                                 <div class="col-md-3">
                                   <div class="form-group">
-                                    <label>Email <span class="text-danger">*</span></label>
-                                    <input type="email" formControlName="Email" class="form-control"
-                                      placeholder="Email">
+                                    <label for="upEmail">{{ 'security.profile.email' | transloco }} <span class="text-danger">*</span></label>
+                                    <input id="upEmail" type="email" formControlName="Email" class="form-control" dir="ltr"
+                                      [placeholder]="'security.profile.email' | transloco">
                                       @if (appUserProfileForm.get('Email')?.touched && appUserProfileForm.get('Email')?.invalid) {
                                         <div
                                           class="text-danger small mt-1">
                                           @if (appUserProfileForm.get('Email')?.errors?.required) {
                                             <div>
-                                              Email is required.
+                                              {{ 'validation.required' | transloco }}
                                             </div>
                                           }
                                           @if (appUserProfileForm.get('Email')?.errors?.email) {
                                             <div>
-                                              Enter a valid email address.
+                                              {{ 'validation.email' | transloco }}
                                             </div>
                                           }
                                         </div>
@@ -156,13 +155,13 @@
                                   </div>
                                   <div class="col-md-2">
                                     <div class="form-group">
-                                      <label>User Role <span class="text-danger">*</span></label>
+                                      <label for="userRoleSelect">{{ 'security.profile.userRole' | transloco }} <span class="text-danger">*</span></label>
                                       <select id="userRoleSelect" formControlName="AppUserRoleId"
                                         class="form-control" style="width: 100%;">
-                                        <option [ngValue]="null" disabled>Please select</option>
+                                        <option [ngValue]="null" disabled>{{ 'common.selectOption' | transloco }}</option>
                                         @for (userRole of userRolesList; track userRole) {
                                           <option [ngValue]="userRole.Id">
-                                            {{ userRole.Name }}
+                                            {{ userRole | locName:'Name' }}
                                           </option>
                                         }
                                       </select>
@@ -174,18 +173,47 @@
                                         <input class="form-check-input" type="checkbox"
                                           formControlName="IsActive" id="chkIsActive">
                                           <label class="form-check-label font-weight-bold" for="chkIsActive">
-                                            Is Active
+                                            {{ 'common.active' | transloco }}
                                           </label>
                                         </div>
                                       </div>
                                     </div>
                                   </div>
                                   <div class="row">
+                                    <div class="col-md-3">
+                                      <div class="form-group">
+                                        <label for="upFullNameAr">{{ 'security.profile.fullNameAr' | transloco }}</label>
+                                        <input id="upFullNameAr" type="text" formControlName="FullNameAr" class="form-control" dir="rtl" lang="ar" maxlength="200">
+                                        @if (appUserProfileForm.get('FullNameAr')?.errors?.maxlength) {
+                                          <div class="text-danger small mt-1">{{ 'validation.maxLength' | transloco: { max: 200 } }}</div>
+                                        }
+                                      </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                      <div class="form-group">
+                                        <label for="upJobTitleAr">{{ 'security.profile.jobTitleAr' | transloco }}</label>
+                                        <input id="upJobTitleAr" type="text" formControlName="JobTitleAr" class="form-control" dir="rtl" lang="ar" maxlength="100" autocomplete="off">
+                                        @if (appUserProfileForm.get('JobTitleAr')?.errors?.maxlength) {
+                                          <div class="text-danger small mt-1">{{ 'validation.maxLength' | transloco: { max: 100 } }}</div>
+                                        }
+                                      </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                      <div class="form-group">
+                                        <label for="upPreferredLanguage">{{ 'security.profile.preferredLanguage' | transloco }}</label>
+                                        <select id="upPreferredLanguage" formControlName="PreferredLanguage" class="form-control">
+                                          <option value="en">{{ 'language.en' | transloco }}</option>
+                                          <option value="ar">{{ 'language.ar' | transloco }}</option>
+                                        </select>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="row">
                                     <div class="col-md-12">
                                       <div class="form-group">
-                                        <label>Address</label>
-                                        <textarea formControlName="Address" class="form-control" rows="4"
-                                        placeholder="Enter address"></textarea>
+                                        <label for="upAddress">{{ 'security.profile.address' | transloco }}</label>
+                                        <textarea id="upAddress" formControlName="Address" class="form-control" dir="auto" rows="4"
+                                        [placeholder]="'security.profile.addressPlaceholder' | transloco"></textarea>
                                       </div>
                                     </div>
                                   </div>
@@ -198,9 +226,9 @@
                           <!-- User Credentials Card (Collapsible) -->
                           <div class="card card-warning">
                             <div class="card-header">
-                              <h3 class="card-title">User Credentials</h3>
+                              <h3 class="card-title">{{ 'security.profile.credentials' | transloco }}</h3>
                               <div class="card-tools">
-                                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                <button type="button" class="btn btn-tool" data-card-widget="collapse" [title]="'security.shared.collapse' | transloco" [attr.aria-label]="'security.shared.collapse' | transloco">
                                   <i class="fas fa-minus"></i>
                                 </button>
                               </div>
@@ -209,15 +237,15 @@
                               <div class="row">
                                 <div class="col-md-4">
                                   <div class="form-group">
-                                    <label>User Name <span class="text-danger">*</span></label>
-                                    <input type="text" formControlName="UserName" class="form-control" [readonly]="isSelfService"
-                                      autocomplete="off" placeholder="User Name">
+                                    <label for="upUserName">{{ 'security.profile.userName' | transloco }} <span class="text-danger">*</span></label>
+                                    <input id="upUserName" type="text" formControlName="UserName" class="form-control" dir="ltr" [readonly]="isSelfService"
+                                      autocomplete="off" [placeholder]="'security.profile.userName' | transloco">
                                       @if (appUserProfileForm.get('UserName')?.touched && appUserProfileForm.get('UserName')?.invalid) {
                                         <div
                                           class="text-danger small mt-1">
                                           @if (appUserProfileForm.get('UserName')?.errors?.required) {
                                             <div>
-                                              User Name is required.
+                                              {{ 'validation.required' | transloco }}
                                             </div>
                                           }
                                         </div>
@@ -226,29 +254,28 @@
                                   </div>
                                   <div class="col-md-4">
                                     <div class="form-group">
-                                      <label>
-                                        Password
+                                      <label for="upPassword">
+                                        {{ 'security.profile.password' | transloco }}
                                         @if (!isEdit) {
                                           <span class="text-danger">*</span>
                                         }
                                         @if (isEdit) {
-                                          <span class="text-muted small">(Leave blank to keep
-                                          current)</span>
+                                          <span class="text-muted small">{{ 'security.profile.keepPasswordHint' | transloco }}</span>
                                         }
                                       </label>
-                                      <input type="password" formControlName="Password" class="form-control"
-                                        autocomplete="new-password" placeholder="Password">
+                                      <input id="upPassword" type="password" formControlName="Password" class="form-control" dir="ltr"
+                                        autocomplete="new-password" [placeholder]="'security.profile.password' | transloco">
                                       </div>
                                     </div>
                                     <div class="col-md-4">
                                       <div class="form-group">
-                                        <label>Confirm Password</label>
-                                        <input type="password" formControlName="ConfirmPassword"
-                                          class="form-control" autocomplete="new-password" placeholder="Confirm Password">
+                                        <label for="upConfirmPassword">{{ 'security.profile.confirmPassword' | transloco }}</label>
+                                        <input id="upConfirmPassword" type="password" formControlName="ConfirmPassword"
+                                          class="form-control" dir="ltr" autocomplete="new-password" [placeholder]="'security.profile.confirmPassword' | transloco">
                                           @if (appUserProfileForm.hasError('mismatch')) {
                                             <div
                                               class="text-danger small mt-1">
-                                              Passwords do not match.
+                                              {{ 'validation.passwordMismatch' | transloco }}
                                             </div>
                                           }
                                         </div>
@@ -263,11 +290,11 @@
                               <div class="card-footer text-right">
                                 <button type="button" class="btn btn-warning mr-2" (click)="resetForm()"
                                   [disabled]="isEdit ? !isUpdate : !isCreate">
-                                  Clear
+                                  {{ 'common.clear' | transloco }}
                                 </button>
                                 <button type="submit" class="btn btn-primary"
                                   [disabled]="isEdit ? !isUpdate : !isCreate">
-                                  {{ isEdit ? 'Update' : 'Save' }}
+                                  {{ (isEdit ? 'common.update' : 'common.save') | transloco }}
                                 </button>
                               </div>
                             </form>
@@ -285,21 +312,21 @@
                                 <!-- Error message -->
                                 @if (error_message) {
                                   <div class="alert alert-danger m-2">
-                                    {{ error_message }}
+                                    {{ errorText }}
                                   </div>
                                 }
                                 <div class="card-body table-responsive p-2">
                                   <table id="appUserProfileTable" class="table table-hover text-nowrap" width="100%">
                                     <thead>
                                       <tr>
-                                        <th>Photo</th>
-                                        <th>Full Name</th>
-                                        <th>Role Name</th>
-                                        <th>Email</th>
-                                        <th>User Role</th>
-                                        <th>User Name</th>
-                                        <th>Active</th>
-                                        <th>Action</th>
+                                        <th>{{ 'security.profile.photo' | transloco }}</th>
+                                        <th>{{ 'security.profile.fullName' | transloco }}</th>
+                                        <th>{{ 'security.profile.jobTitle' | transloco }}</th>
+                                        <th>{{ 'security.profile.email' | transloco }}</th>
+                                        <th>{{ 'security.profile.userRole' | transloco }}</th>
+                                        <th>{{ 'security.profile.userName' | transloco }}</th>
+                                        <th>{{ 'common.active' | transloco }}</th>
+                                        <th>{{ 'common.actions' | transloco }}</th>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -318,11 +345,11 @@
                   @if (!isView) {
                     <div class="content-wrapper">
                       <div class="alert alert-danger text-center">
-                        {{ pageDisplayMessage }}
+                        {{ pageDisplayMessage | transloco }}
                       </div>
                     </div>
                   }
 
-                  <app-confirm-dialog #confirmDialog [title]="'Confirm Deletion'" [message]="deleteConfirmationMessage"
-                    [confirmButtonText]="'Delete'" [confirmButtonClass]="'btn-danger'" (confirmed)="executeDelete()">
+                  <app-confirm-dialog #confirmDialog [title]="'common.confirmDialog.deleteTitle' | transloco" [message]="deleteConfirmationMessage | transloco"
+                    [confirmButtonText]="'common.delete' | transloco" [confirmButtonClass]="'btn-danger'" (confirmed)="executeDelete()">
                   </app-confirm-dialog>

@@ -2,12 +2,12 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Job Grades</h1></div>
+        <div class="col-sm-6"><h1>{{ 'orgsetup.jobGrade.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a [routerLink]="['/business/home']">Home</a></li>
-            <li class="breadcrumb-item">Organization Setup</li>
-            <li class="breadcrumb-item active">Job Grades</li>
+            <li class="breadcrumb-item"><a [routerLink]="['/business/home']">{{ 'common.home' | transloco }}</a></li>
+            <li class="breadcrumb-item">{{ 'orgsetup.shared.module' | transloco }}</li>
+            <li class="breadcrumb-item active">{{ 'orgsetup.jobGrade.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -20,22 +20,22 @@
         <div class="card card-outline card-primary">
           @if (viewMode === 'list') {
             <div class="card-header d-flex justify-content-between align-items-center">
-              <h3 class="card-title mb-0">Job Grade List</h3>
+              <h3 class="card-title mb-0">{{ 'orgsetup.jobGrade.listTitle' | transloco }}</h3>
               @if (isCreate) {
-                <button class="btn btn-primary btn-sm" (click)="openCreate()"><i class="fas fa-plus mr-1"></i> New Grade</button>
+                <button class="btn btn-primary btn-sm" (click)="openCreate()"><i class="fas fa-plus mr-1"></i> {{ 'orgsetup.jobGrade.new' | transloco }}</button>
               }
             </div>
             <div class="card-body">
               <div class="row mb-3">
                 <div class="col-md-4">
                   <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Search..." [(ngModel)]="searchTerm" (keyup.enter)="onSearch()" />
-                    <div class="input-group-append"><button class="btn btn-outline-secondary" (click)="onSearch()"><i class="fas fa-search"></i></button></div>
+                    <input type="text" class="form-control" dir="auto" [placeholder]="'common.table.searchPlaceholder' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="onSearch()" />
+                    <div class="input-group-append"><button class="btn btn-outline-secondary" (click)="onSearch()" [attr.aria-label]="'common.search' | transloco" [title]="'common.search' | transloco"><i class="fas fa-search"></i></button></div>
                   </div>
                 </div>
                 <div class="col-md-8 text-right">
-                  <label class="mr-2">Show</label>
-                  <select [(ngModel)]="pageSize" (change)="onPageSizeChange()" class="form-control d-inline-block" style="width:auto;">
+                  <label class="mr-2">{{ 'common.table.show' | transloco }}</label>
+                  <select [(ngModel)]="pageSize" (change)="onPageSizeChange()" class="form-control d-inline-block" style="width:auto;" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                     @for (s of pageSizeList; track s) {
                       <option [value]="s">{{ s }}</option>
                     }
@@ -44,66 +44,84 @@
               </div>
               <div class="table-responsive">
                 <table class="table table-hover table-bordered">
-                  <thead class="thead-light"><tr><th>Code</th><th>Name</th><th class="text-center">Level</th><th>Band</th><th class="text-right">Ref Min</th><th class="text-right">Ref Mid</th><th class="text-right">Ref Max</th><th class="text-center">Actions</th></tr></thead>
+                  <thead class="thead-light"><tr>
+                    <th>{{ 'common.code' | transloco }}</th><th>{{ 'common.name' | transloco }}</th><th class="text-center">{{ 'orgsetup.jobGrade.level' | transloco }}</th><th>{{ 'orgsetup.jobGrade.band' | transloco }}</th>
+                    <th class="text-right">{{ 'orgsetup.jobGrade.refMin' | transloco }}</th><th class="text-right">{{ 'orgsetup.jobGrade.refMid' | transloco }}</th><th class="text-right">{{ 'orgsetup.jobGrade.refMax' | transloco }}</th>
+                    <th class="text-center">{{ 'common.actions' | transloco }}</th>
+                  </tr></thead>
                   <tbody>
                     @for (row of list; track row) {
                       <tr>
-                        <td>{{ row.gradeCode }}</td><td>{{ row.name }}</td><td class="text-center">{{ row.gradeLevel }}</td>
-                        <td>{{ row.band || '-' }}</td>
-                        <td class="text-right">{{ row.refMinSalary || '-' }}</td><td class="text-right">{{ row.refMidSalary || '-' }}</td><td class="text-right">{{ row.refMaxSalary || '-' }}</td>
+                        <td dir="ltr">{{ row.gradeCode }}</td><td dir="auto">{{ row | locName }}</td><td class="text-center" dir="ltr">{{ row.gradeLevel }}</td>
+                        <td dir="auto">{{ row.band || '-' }}</td>
+                        <td class="text-right" dir="ltr">{{ row.refMinSalary || '-' }}</td><td class="text-right" dir="ltr">{{ row.refMidSalary || '-' }}</td><td class="text-right" dir="ltr">{{ row.refMaxSalary || '-' }}</td>
                         <td class="text-center">
                           @if (isUpdate) {
-                            <button class="btn btn-sm btn-outline-primary mr-1" (click)="openEdit(row)"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-outline-primary mr-1" (click)="openEdit(row)" [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco"><i class="fas fa-edit"></i></button>
                           }
                           @if (isDelete) {
-                            <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(row)"><i class="fas fa-trash"></i></button>
+                            <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(row)" [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco"><i class="fas fa-trash"></i></button>
                           }
                         </td>
                       </tr>
                     }
                     @if (list.length === 0) {
-                      <tr><td colspan="8" class="text-center text-muted">No records found.</td></tr>
+                      <tr><td colspan="8" class="text-center text-muted">{{ 'common.noRecords' | transloco }}</td></tr>
                     }
                   </tbody>
                 </table>
               </div>
               @if (totalRows > 0) {
                 <div class="d-flex justify-content-between align-items-center">
-                  <span>Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
-                  <nav><ul class="pagination mb-0">
-                    <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="onPageChange(currentPage - 1)">Prev</a></li>
-                    <li class="page-item disabled"><span class="page-link">{{ currentPage }} / {{ pageCount }}</span></li>
-                    <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="onPageChange(currentPage + 1)">Next</a></li>
+                  <span>{{ 'common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows } }}</span>
+                  <nav [attr.aria-label]="'common.pagination.pageOf' | transloco: { page: currentPage, pages: pageCount }"><ul class="pagination mb-0">
+                    <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="onPageChange(currentPage - 1)">{{ 'common.pagination.previous' | transloco }}</a></li>
+                    <li class="page-item disabled"><span class="page-link" dir="ltr">{{ currentPage }} / {{ pageCount }}</span></li>
+                    <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="onPageChange(currentPage + 1)">{{ 'common.pagination.next' | transloco }}</a></li>
                   </ul></nav>
                 </div>
               }
             </div>
           }
           @if (viewMode === 'form') {
-            <div class="card-header"><h3 class="card-title mb-0">{{ isEdit ? 'Edit' : 'New' }} Grade</h3></div>
+            <div class="card-header"><h3 class="card-title mb-0">{{ (isEdit ? 'orgsetup.jobGrade.editTitle' : 'orgsetup.jobGrade.newTitle') | transloco }}</h3></div>
             <div class="card-body">
               <form [formGroup]="form" (ngSubmit)="save()">
                 <div class="row">
-                  <div class="col-md-6 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name" placeholder="L4 / Manager Band" /></div>
-                  <div class="col-md-3 form-group"><label>Level <span class="text-danger">*</span></label><input type="number" class="form-control" formControlName="gradeLevel" /></div>
-                  <div class="col-md-3 form-group"><label>Band</label><input class="form-control" formControlName="band" /></div>
-                  <div class="col-md-3 form-group"><label>Ref Min</label><input type="number" class="form-control" formControlName="refMinSalary" /></div>
-                  <div class="col-md-3 form-group"><label>Ref Mid</label><input type="number" class="form-control" formControlName="refMidSalary" /></div>
-                  <div class="col-md-3 form-group"><label>Ref Max</label><input type="number" class="form-control" formControlName="refMaxSalary" /></div>
-                  <div class="col-md-3 form-group"><label>Currency</label><input class="form-control" formControlName="currencyCode" placeholder="AED" /></div>
-                  <div class="col-md-12 form-group"><label>Description</label><textarea class="form-control" rows="2" formControlName="description"></textarea></div>
-                  <div class="col-md-12"><small class="text-muted">Reference pay range is indicative only — actual pay is owned by Payroll.</small></div>
+                  <div class="col-md-6 form-group"><label for="jgName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="jgName" class="form-control" dir="auto" maxlength="150" formControlName="name" [placeholder]="'orgsetup.jobGrade.namePlaceholder' | transloco" /></div>
+                  <div class="col-md-6 form-group">
+                    <label for="jgNameAr">{{ 'common.nameAr' | transloco }}</label>
+                    <input id="jgNameAr" class="form-control" dir="rtl" lang="ar" maxlength="150" formControlName="nameAr" />
+                    @if (form.get('nameAr')?.errors?.['maxlength']) {
+                      <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 150 } }}</small>
+                    }
+                  </div>
+                  <div class="col-md-3 form-group"><label for="jgLevel">{{ 'orgsetup.jobGrade.level' | transloco }} <span class="text-danger">*</span></label><input id="jgLevel" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="gradeLevel" /></div>
+                  <div class="col-md-3 form-group"><label for="jgBand">{{ 'orgsetup.jobGrade.band' | transloco }}</label><input id="jgBand" class="form-control" dir="auto" formControlName="band" /></div>
+                  <div class="col-md-3 form-group"><label for="jgMin">{{ 'orgsetup.jobGrade.refMin' | transloco }}</label><input id="jgMin" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="refMinSalary" /></div>
+                  <div class="col-md-3 form-group"><label for="jgMid">{{ 'orgsetup.jobGrade.refMid' | transloco }}</label><input id="jgMid" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="refMidSalary" /></div>
+                  <div class="col-md-3 form-group"><label for="jgMax">{{ 'orgsetup.jobGrade.refMax' | transloco }}</label><input id="jgMax" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="refMaxSalary" /></div>
+                  <div class="col-md-3 form-group"><label for="jgCurrency">{{ 'orgsetup.jobGrade.currency' | transloco }}</label><input id="jgCurrency" class="form-control" dir="ltr" formControlName="currencyCode" placeholder="AED" /></div>
+                  <div class="col-md-12 form-group"><label for="jgDesc">{{ 'common.description' | transloco }}</label><textarea id="jgDesc" class="form-control" dir="auto" rows="2" formControlName="description"></textarea></div>
+                  <div class="col-md-12 form-group">
+                    <label for="jgDescAr">{{ 'common.descriptionAr' | transloco }}</label>
+                    <textarea id="jgDescAr" class="form-control" dir="rtl" lang="ar" rows="2" maxlength="300" formControlName="descriptionAr"></textarea>
+                    @if (form.get('descriptionAr')?.errors?.['maxlength']) {
+                      <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 300 } }}</small>
+                    }
+                  </div>
+                  <div class="col-md-12"><small class="text-muted">{{ 'orgsetup.jobGrade.payRangeHint' | transloco }}</small></div>
                 </div>
                 <div class="text-right">
-                  <button type="button" class="btn btn-secondary mr-2" (click)="backToList()">Cancel</button>
-                  <button type="submit" class="btn btn-primary" [disabled]="form.invalid">{{ isEdit ? 'Update' : 'Save' }}</button>
+                  <button type="button" class="btn btn-secondary mr-2" (click)="backToList()">{{ 'common.cancel' | transloco }}</button>
+                  <button type="submit" class="btn btn-primary" [disabled]="form.invalid">{{ (isEdit ? 'common.update' : 'common.save') | transloco }}</button>
                 </div>
               </form>
             </div>
           }
         </div>
       } @else {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
     </div>
   </section>

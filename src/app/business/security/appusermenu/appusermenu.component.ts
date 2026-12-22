@@ -8,6 +8,7 @@ import {
   OnInit,
   Renderer2,
   ViewChild,
+  inject,
 } from '@angular/core';
 import {
   AbstractControl,
@@ -37,8 +38,10 @@ import {
   SecurityService,
 } from '@app/core/services';
 import { isCommonErrorShow } from '@environments/environment';
+import { TranslocoService } from '@app/core/i18n';
+import { LanguageService } from '@app/core/services/language.service';
 declare var $: any;
-import { Subject, Subscription } from 'rxjs';
+import { Subject, Subscription, take } from 'rxjs';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -62,7 +65,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   public loading: boolean = false;
 
   // Page display prevention Message
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   // DataTable Properties & Pagination
   public dataTable: any;
@@ -102,8 +105,10 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   public error_message: any;
 
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
-  deleteConfirmationMessage =
-    MessageConstants.APP_USER_MENU_DELETE_CONFIRMATION_MSG;
+  private transloco = inject(TranslocoService);
+  private languageService = inject(LanguageService);
+  /** translation key, shown through the transloco pipe */
+  deleteConfirmationMessage = 'security.menu.deleteConfirm';
   private itemIdToDelete: string | null = null;
 
   constructor(
@@ -127,13 +132,23 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.titleService.setTitle(MessageConstants.APP_USER_MENU_TITLE);
+    this.transloco
+      .load(`security/${this.transloco.getActiveLang()}`)
+      .pipe(take(1))
+      .subscribe(() => this.titleService.setTitle(this.transloco.translate('security.menu.pageTitle')));
     this.createForm();
     this.initializeFormData();
     this.getAllAppUserMenuPagingWithSearch();
   }
 
   ngAfterViewInit() {
+  }
+
+  /** The load error for the alert box: a translation key / text, or an API answer. */
+  get errorText(): string {
+    const e = this.error_message;
+    if (!e) return '';
+    return typeof e === 'string' ? this.transloco.translate(e) : this.notifyService.apiMessage(e, 'common.toast.loadFailed');
   }
 
   loadPermission(url: any): void {
@@ -152,6 +167,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     this.appUserMenuForm = this.formBuilder.group({
       Id: [null],
       Name: ['', [Validators.required, CustomValidators.menuName(1, 100)]],
+      NameAr: ['', [Validators.maxLength(100)]], // optional Arabic caption (D4)
       IsHeader: [false],
       IsModule: [false],
       IsSubModule: [false],
@@ -237,7 +253,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
             }
           } else {
             this.notifyService.showError(
-              MessageConstants.APP_USER_ROLE_MENU_INITIAL_DATA_NOT_FOUND_MEG,
+              'security.shared.initialDataNotFound',
               MessageConstants.GENERAL_ERROR_TITLE
             );
             return;
@@ -247,7 +263,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
           this.error_message = error.error;
           this.notifyService.showError(
             isCommonErrorShow
-              ? MessageConstants.INTERNAL_ERROR_MEG
+              ? 'common.toast.internalError'
               : this.error_message,
             MessageConstants.GENERAL_ERROR_TITLE
           );
@@ -258,7 +274,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       this.error_message = error.error.message;
       this.notifyService.showError(
         isCommonErrorShow
-          ? MessageConstants.INTERNAL_ERROR_MEG
+          ? 'common.toast.internalError'
           : this.error_message,
         MessageConstants.GENERAL_ERROR_TITLE
       );
@@ -325,11 +341,11 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
                 searching: true,
                 responsive: true,
                 destroy: true,
+                language: this.languageService.dataTablesLanguage(),
               });
             }, 0);
           } else {
-            this.error_message =
-              response?.Message || MessageConstants.FETCH_DATA_FAILED_MSG;
+            this.error_message = this.notifyService.apiMessage(response, 'common.toast.loadFailed');
             this.notifyService.showError(
               this.error_message,
               MessageConstants.GENERAL_ERROR_TITLE
@@ -343,7 +359,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
           this.error_message = error.error;
           this.notifyService.showError(
             isCommonErrorShow
-              ? MessageConstants.INTERNAL_ERROR_MEG
+              ? 'common.toast.internalError'
               : this.error_message,
             MessageConstants.GENERAL_ERROR_TITLE
           );
@@ -392,15 +408,15 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     const selfId = form.get('Id').value;
     let allowedParents: string[] = [];
     if (form.get('IsHeader').value) {
-      this.parentMenuHint = 'A header is a top-level sidebar section and has no parent.';
+      this.parentMenuHint = 'security.menu.hintHeader';
     } else if (form.get('IsModule').value) {
       allowedParents = ['Header'];
-      this.parentMenuHint = 'A module goes under a header.';
+      this.parentMenuHint = 'security.menu.hintModule';
     } else if (form.get('IsSubModule').value || form.get('IsComponent').value) {
       allowedParents = ['Module', 'SubModule'];
-      this.parentMenuHint = 'Place it under a module or a sub module.';
+      this.parentMenuHint = 'security.menu.hintComponent';
     } else {
-      this.parentMenuHint = 'Select a menu type first.';
+      this.parentMenuHint = 'security.menu.hintSelectType';
     }
     this.filteredParentMenuList = this.parentMenuList.filter(
       (parent) => allowedParents.includes(parent.Type ?? '') && parent.Id?.toLowerCase() !== selfId?.toLowerCase()
@@ -432,7 +448,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   // CREATE UPDATE & DELETE
   // ===============================================================================================================
   createUpdateAppUserMenu(appUserMenu): void {
-    let appUserMenuRequest: AppUserMenuRequest = new AppUserMenuRequest();
+    let appUserMenuRequest: AppUserMenuRequest & { NameAr?: string | null } = new AppUserMenuRequest();
     this.loadingService.setLoading(true);
     if (this.appUserMenuForm.invalid) {
       this.loadingService.setLoading(false);
@@ -443,6 +459,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       appUserMenuRequest.ActionName = Common.ACTION_NAME_SAVE;
       appUserMenuRequest.Id = null;
       appUserMenuRequest.Name = appUserMenu['Name'];
+      appUserMenuRequest.NameAr = appUserMenu['NameAr'] || null;
       appUserMenuRequest.IsHeader = appUserMenu['IsHeader'];
       appUserMenuRequest.IsModule = appUserMenu['IsModule'];
       appUserMenuRequest.IsSubModule = appUserMenu['IsSubModule'];
@@ -462,6 +479,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       appUserMenuRequest.ActionName = Common.ACTION_NAME_UPDATE;
       appUserMenuRequest.Id = appUserMenu['Id'];
       appUserMenuRequest.Name = appUserMenu['Name'];
+      appUserMenuRequest.NameAr = appUserMenu['NameAr'] || null;
       appUserMenuRequest.IsHeader = appUserMenu['IsHeader'];
       appUserMenuRequest.IsModule = appUserMenu['IsModule'];
       appUserMenuRequest.IsSubModule = appUserMenu['IsSubModule'];
@@ -484,14 +502,14 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadingService.setLoading(false);
         if (response.Success) {
           this.notifyService.showSuccess(
-            response.Message,
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE
           );
           this.getAllAppUserMenuPagingWithSearch();
           this.resetForm();
         } else {
           this.notifyService.showError(
-            response.Message,
+            this.notifyService.apiMessage(response),
             MessageConstants.GENERAL_ERROR_TITLE
           );
         }
@@ -501,7 +519,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
         this.error_message = error.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE
         );
@@ -515,6 +533,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       this.appUserMenuForm.patchValue({
         Id: menu.Id,
         Name: menu.Name,
+        NameAr: (menu as AppUserMenuResponse & { NameAr?: string }).NameAr ?? '',
         IsHeader: menu.IsHeader,
         IsModule: menu.IsModule,
         IsSubModule: menu.IsSubModule ?? false,
@@ -534,7 +553,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       this.applyMenuTypeRules();
     } else {
       this.notifyService.showError(
-        MessageConstants.APP_USER_MENU_NOT_FOUND_TO_UPDATE_MEG,
+        'security.menu.notFoundToUpdate',
         MessageConstants.GENERAL_ERROR_TITLE
       );
     }
@@ -555,13 +574,13 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadingService.setLoading(false);
         if (response.Success) {
           this.notifyService.showSuccess(
-            response.Message,
+            this.notifyService.apiMessage(response, 'common.toast.saved'),
             MessageConstants.GENERAL_SUCCESS_TITLE
           );
           this.getAllAppUserMenuPagingWithSearch();
         } else {
           this.notifyService.showError(
-            response.Message,
+            this.notifyService.apiMessage(response),
             MessageConstants.GENERAL_ERROR_TITLE
           );
         }
@@ -571,7 +590,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
         this.error_message = error.error;
         this.notifyService.showError(
           isCommonErrorShow
-            ? MessageConstants.INTERNAL_ERROR_MEG
+            ? 'common.toast.internalError'
             : this.error_message,
           MessageConstants.GENERAL_ERROR_TITLE
         );
@@ -589,6 +608,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     this.appUserMenuForm = this.formBuilder.group({
       Id: [null],
       Name: ['', [Validators.required, CustomValidators.menuName(1, 100)]],
+      NameAr: ['', [Validators.maxLength(100)]], // optional Arabic caption (D4)
       IsHeader: [false],
       IsModule: [false],
       IsSubModule: [false],
@@ -610,6 +630,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     this.appUserMenuForm.reset({
       Id: null,
       Name: '',
+      NameAr: '',
       IsHeader: false,
       IsModule: false,
       IsSubModule: false,

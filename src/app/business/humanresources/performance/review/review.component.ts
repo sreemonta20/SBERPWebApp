@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import { CommonService, LoaderService, NotificationService } from '@app/core/services';
 import { PerformanceService } from '@app/core/services/performance.service';
@@ -46,6 +47,7 @@ export class ReviewComponent implements OnInit {
   private pendingStatus: number | null = null;
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  private readonly transloco = inject(TranslocoService);
 
   constructor(
     public router: Router,
@@ -89,7 +91,7 @@ export class ReviewComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         const d = res?.result;
-        if (!res?.success || !d) { this.notifyService.showWarning('Could not load review', MessageConstants.GENERAL_WARNING_TITLE); return; }
+        if (!res?.success || !d) { this.notifyService.showWarning('performance.toast.loadReviewFailed', MessageConstants.GENERAL_WARNING_TITLE); return; }
         this.detail = d;
         this.scaleMax = d.RatingScaleMax || d.ratingScaleMax || 5;
         this.selfComments = d.SelfComments || d.selfComments || '';
@@ -137,16 +139,16 @@ export class ReviewComponent implements OnInit {
     this.performanceService.saveReviewRatings(request).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); }
-        else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.saveFailed'), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
   }
 
-  submitSelf(): void { this.confirmStatus(this.STATUS.ManagerReview, 'Submit self-assessment and send to manager?'); }
-  completeManager(): void { this.confirmStatus(this.STATUS.Completed, 'Complete this review? Scores will be finalised.'); }
-  acknowledge(): void { this.confirmStatus(this.STATUS.Acknowledged, 'Acknowledge this review?'); }
+  submitSelf(): void { this.confirmStatus(this.STATUS.ManagerReview, this.transloco.translate('performance.review.confirmSubmitSelf')); }
+  completeManager(): void { this.confirmStatus(this.STATUS.Completed, this.transloco.translate('performance.review.confirmComplete')); }
+  acknowledge(): void { this.confirmStatus(this.STATUS.Acknowledged, this.transloco.translate('performance.review.confirmAcknowledge')); }
 
   private confirmStatus(status: number, msg: string): void {
     if (!this.isUpdate) return;
@@ -165,8 +167,8 @@ export class ReviewComponent implements OnInit {
       createUpdateBy: this.appUserProfileId,
     }).subscribe({
       next: (res: any) => {
-        if (res?.success) { this.notifyService.showSuccess(res.message, MessageConstants.GENERAL_SUCCESS_TITLE); this.back(); this.loadPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.updated'), MessageConstants.GENERAL_SUCCESS_TITLE); this.back(); this.loadPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res, 'performance.toast.actionFailed'), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingStatus = null;
       },
       error: (e) => { this.handleError(e); this.pendingStatus = null; },
@@ -192,6 +194,6 @@ export class ReviewComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : (this.error_message || 'common.toast.unexpected'), MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

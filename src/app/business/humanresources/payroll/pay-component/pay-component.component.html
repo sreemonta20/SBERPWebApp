@@ -2,11 +2,11 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Pay Components</h1></div>
+        <div class="col-sm-6"><h1>{{ 'payroll.component.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a class="bc-link">Payroll</a></li>
-            <li class="breadcrumb-item active">Pay Components</li>
+            <li class="breadcrumb-item"><a class="bc-link">{{ 'payroll.breadcrumb' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'payroll.component.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -16,29 +16,29 @@
   <section class="content">
     <div class="container-fluid">
       @if (!isView) {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
 
       <!-- LIST -->
       @if (isView && viewMode === 'list') {
         <div class="card card-outline card-primary">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mt-1">Component List</h3>
+            <h3 class="card-title mt-1">{{ 'payroll.component.listTitle' | transloco }}</h3>
             @if (isCreate) {
-              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> New Component</button>
+              <button class="btn btn-primary btn-sm" (click)="openCreateForm()"><i class="fas fa-plus mr-1"></i> {{ 'payroll.component.new' | transloco }}</button>
             }
           </div>
           <div class="card-body">
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="input-group input-group-sm">
-                  <input type="text" class="form-control" placeholder="Search by code / name…" [(ngModel)]="searchTerm" (keyup.enter)="search()">
-                  <span class="input-group-append"><button class="btn btn-default" (click)="search()"><i class="fas fa-search"></i></button></span>
+                  <input type="text" class="form-control" dir="auto" [placeholder]="'payroll.searchByCodeName' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="search()">
+                  <span class="input-group-append"><button class="btn btn-default" (click)="search()" [attr.aria-label]="'common.search' | transloco"><i class="fas fa-search"></i></button></span>
                 </div>
               </div>
               <div class="col-md-8 text-right">
-                <label class="mr-2 mb-0">Page size</label>
-                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)">
+                <label class="mr-2 mb-0">{{ 'common.table.rowsPerPage' | transloco }}</label>
+                <select class="form-control form-control-sm d-inline-block" style="width:auto" (change)="changePageSize($event)" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                   @for (s of pageSizeList; track s) {
                     <option [value]="s">{{ s }}</option>
                   }
@@ -48,26 +48,34 @@
             <div class="table-responsive">
               <table class="table table-hover table-bordered list-table">
                 <thead>
-                  <tr><th>Code</th><th>Name</th><th class="text-center">Type</th><th class="text-center">Calc</th><th class="text-center">Default</th><th class="text-center">Prorated</th><th class="text-center" style="width:110px">Actions</th></tr>
+                  <tr>
+                    <th>{{ 'common.code' | transloco }}</th>
+                    <th>{{ 'common.name' | transloco }}</th>
+                    <th class="text-center">{{ 'common.type' | transloco }}</th>
+                    <th class="text-center">{{ 'payroll.calc' | transloco }}</th>
+                    <th class="text-center">{{ 'payroll.component.default' | transloco }}</th>
+                    <th class="text-center">{{ 'payroll.component.prorated' | transloco }}</th>
+                    <th class="text-center" style="width:110px">{{ 'common.actions' | transloco }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @if (list.length === 0) {
-                    <tr><td colspan="7" class="text-center text-muted">No pay components found.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted">{{ 'payroll.component.noRecords' | transloco }}</td></tr>
                   }
                   @for (c of list; track c) {
                     <tr>
-                      <td>{{ c.componentCode }}</td>
-                      <td>{{ c.name }}</td>
-                      <td class="text-center"><span class="badge" [class.badge-success]="c.componentTypeId === TYPE.Earning" [class.badge-danger]="c.componentTypeId === TYPE.Deduction">{{ c.componentTypeName }}</span></td>
-                      <td class="text-center">{{ c.calcMethod === CALC.Percent ? '% of basic' : 'Fixed' }}</td>
-                      <td class="text-center">{{ c.calcMethod === CALC.Percent ? (c.defaultValue + '%') : c.defaultValue }}</td>
-                      <td class="text-center">{{ c.isProrated ? 'Yes' : 'No' }}</td>
+                      <td dir="ltr">{{ c.componentCode }}</td>
+                      <td dir="auto">{{ c | locName }}</td>
+                      <td class="text-center"><span class="badge" [class.badge-success]="c.componentTypeId === TYPE.Earning" [class.badge-danger]="c.componentTypeId === TYPE.Deduction">{{ c | locName:'componentTypeName' }}</span></td>
+                      <td class="text-center">{{ (c.calcMethod === CALC.Percent ? 'payroll.percentOfBasic' : 'payroll.fixed') | transloco }}</td>
+                      <td class="text-center" dir="ltr">{{ c.calcMethod === CALC.Percent ? (c.defaultValue + '%') : c.defaultValue }}</td>
+                      <td class="text-center">{{ (c.isProrated ? 'common.yes' : 'common.no') | transloco }}</td>
                       <td class="text-center action-icons">
                         @if (isUpdate) {
-                          <a title="Edit" (click)="edit(c)"><i class="fas fa-edit text-primary"></i></a>
+                          <a [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco" (click)="edit(c)"><i class="fas fa-edit text-primary"></i></a>
                         }
                         @if (isDelete) {
-                          <a title="Delete" (click)="remove(c)"><i class="fas fa-trash text-danger"></i></a>
+                          <a [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco" (click)="remove(c)"><i class="fas fa-trash text-danger"></i></a>
                         }
                       </td>
                     </tr>
@@ -77,13 +85,13 @@
             </div>
           </div>
           <div class="card-footer clearfix">
-            <span class="float-left text-muted mt-1">Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
+            <span class="float-left text-muted mt-1">{{ totalRows ? ('common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows }) : ('common.table.showingEmpty' | transloco) }}</span>
             <ul class="pagination pagination-sm m-0 float-right">
-              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="changePage(currentPage - 1)">«</a></li>
+              <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" [attr.aria-label]="'common.pagination.previous' | transloco" (click)="changePage(currentPage - 1)">«</a></li>
               @for (x of [].constructor(pageCount); track $index; let i = $index) {
                 <li class="page-item" [class.active]="currentPage === i + 1"><a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a></li>
               }
-              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="changePage(currentPage + 1)">»</a></li>
+              <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" [attr.aria-label]="'common.pagination.next' | transloco" (click)="changePage(currentPage + 1)">»</a></li>
             </ul>
           </div>
         </div>
@@ -92,46 +100,62 @@
       <!-- FORM -->
       @if (isView && viewMode === 'form') {
         <div class="card card-outline card-primary">
-          <div class="card-header"><h3 class="card-title mt-1">{{ isEdit ? 'Edit' : 'New' }} Pay Component</h3></div>
+          <div class="card-header"><h3 class="card-title mt-1">{{ (isEdit ? 'payroll.component.formEdit' : 'payroll.component.formNew') | transloco }}</h3></div>
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="card-body">
               <div class="row">
-                <div class="col-md-3 form-group"><label>Code <span class="text-danger">*</span></label><input class="form-control" formControlName="componentCode"></div>
-                <div class="col-md-5 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name"></div>
+                <div class="col-md-3 form-group"><label for="pcCode">{{ 'common.code' | transloco }} <span class="text-danger">*</span></label><input id="pcCode" class="form-control" dir="ltr" formControlName="componentCode"></div>
+                <div class="col-md-5 form-group"><label for="pcName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="pcName" class="form-control" dir="ltr" formControlName="name"></div>
                 <div class="col-md-2 form-group">
-                  <label>Type <span class="text-danger">*</span></label>
-                  <select class="form-control" formControlName="componentTypeId">
-                    <option [ngValue]="1">Earning</option>
-                    <option [ngValue]="2">Deduction</option>
+                  <label for="pcType">{{ 'common.type' | transloco }} <span class="text-danger">*</span></label>
+                  <select id="pcType" class="form-control" formControlName="componentTypeId">
+                    <option [ngValue]="1">{{ 'payroll.earning' | transloco }}</option>
+                    <option [ngValue]="2">{{ 'payroll.deduction' | transloco }}</option>
                   </select>
                 </div>
                 <div class="col-md-2 form-group">
-                  <label>Calc Method</label>
-                  <select class="form-control" formControlName="calcMethod">
-                    <option [ngValue]="1">Fixed amount</option>
-                    <option [ngValue]="2">% of basic</option>
+                  <label for="pcCalc">{{ 'payroll.component.calcMethod' | transloco }}</label>
+                  <select id="pcCalc" class="form-control" formControlName="calcMethod">
+                    <option [ngValue]="1">{{ 'payroll.fixedAmount' | transloco }}</option>
+                    <option [ngValue]="2">{{ 'payroll.percentOfBasic' | transloco }}</option>
                   </select>
                 </div>
               </div>
               <div class="row">
-                <div class="col-md-3 form-group"><label>Default Value</label><input type="number" step="0.01" class="form-control" formControlName="defaultValue"></div>
-                <div class="col-md-2 form-group"><label>Sort Order</label><input type="number" class="form-control" formControlName="sortOrder"></div>
-                <div class="col-md-2 form-group">
-                  <label class="d-block">Taxable</label>
-                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="isTax" formControlName="isTaxable"><label class="custom-control-label" for="isTax">Yes</label></div>
-                </div>
-                <div class="col-md-2 form-group">
-                  <label class="d-block">Prorated</label>
-                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="isPro" formControlName="isProrated"><label class="custom-control-label" for="isPro">By paid days</label></div>
+                <div class="col-md-5 offset-md-3 form-group">
+                  <label for="pcNameAr">{{ 'common.nameAr' | transloco }}</label>
+                  <input id="pcNameAr" type="text" class="form-control" formControlName="nameAr" dir="rtl" lang="ar" maxlength="200">
+                  @if (form.get('nameAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 200 } }}</small>
+                  }
                 </div>
               </div>
               <div class="row">
-                <div class="col-md-12 form-group"><label>Description</label><input class="form-control" formControlName="description"></div>
+                <div class="col-md-3 form-group"><label for="pcDefault">{{ 'payroll.component.defaultValue' | transloco }}</label><input id="pcDefault" type="number" step="0.01" class="form-control" dir="ltr" sbNormalizeDigits formControlName="defaultValue"></div>
+                <div class="col-md-2 form-group"><label for="pcSort">{{ 'payroll.component.sortOrder' | transloco }}</label><input id="pcSort" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="sortOrder"></div>
+                <div class="col-md-2 form-group">
+                  <label class="d-block">{{ 'payroll.component.taxable' | transloco }}</label>
+                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="isTax" formControlName="isTaxable"><label class="custom-control-label" for="isTax">{{ 'common.yes' | transloco }}</label></div>
+                </div>
+                <div class="col-md-2 form-group">
+                  <label class="d-block">{{ 'payroll.component.prorated' | transloco }}</label>
+                  <div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="isPro" formControlName="isProrated"><label class="custom-control-label" for="isPro">{{ 'payroll.component.byPaidDays' | transloco }}</label></div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 form-group"><label for="pcDescription">{{ 'common.description' | transloco }}</label><input id="pcDescription" class="form-control" dir="auto" formControlName="description"></div>
+                <div class="col-md-6 form-group">
+                  <label for="pcDescriptionAr">{{ 'common.descriptionAr' | transloco }}</label>
+                  <input id="pcDescriptionAr" class="form-control" formControlName="descriptionAr" dir="rtl" lang="ar" maxlength="1000">
+                  @if (form.get('descriptionAr')?.errors?.['maxlength']) {
+                    <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 1000 } }}</small>
+                  }
+                </div>
               </div>
             </div>
             <div class="card-footer">
-              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save</button>
-              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> {{ 'common.save' | transloco }}</button>
+              <button type="button" class="btn btn-default ml-2" (click)="cancelForm()">{{ 'common.cancel' | transloco }}</button>
             </div>
           </form>
         </div>

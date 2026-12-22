@@ -1,6 +1,6 @@
 <!-- Content Wrapper. Contains page content -->
 <ngx-spinner size="medium" type="ball-clip-rotate-pulse">
-  <p class="text-white">Please Wait..</p>
+  <p class="text-white">{{ 'common.pleaseWait' | transloco }}</p>
 </ngx-spinner>
 @if (isView) {
   <div class="content-wrapper">
@@ -9,12 +9,12 @@
       <div class="container-fluid">
         <div class="row mb-2">
           <div class="col-sm-6">
-            <h1>Role Management</h1>
+            <h1>{{ 'security.role.title' | transloco }}</h1>
           </div>
           <div class="col-sm-6">
             <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a href="#" [routerLink]="['/business/home']">Home</a></li>
-              <li class="breadcrumb-item active">Role</li>
+              <li class="breadcrumb-item"><a href="#" [routerLink]="['/business/home']">{{ 'common.home' | transloco }}</a></li>
+              <li class="breadcrumb-item active">{{ 'common.role' | transloco }}</li>
             </ol>
           </div>
         </div>
@@ -24,12 +24,12 @@
       <div class="container-fluid">
         <div class="card card-default">
           <div class="card-header">
-            <h3 class="card-title">Create/Edit/Delete Role</h3>
+            <h3 class="card-title">{{ 'security.role.formTitle' | transloco }}</h3>
             <div class="card-tools">
-              <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <button type="button" class="btn btn-tool" data-card-widget="collapse" [title]="'security.shared.collapse' | transloco" [attr.aria-label]="'security.shared.collapse' | transloco">
                 <i class="fas fa-minus"></i>
               </button>
-              <button type="button" class="btn btn-tool" data-card-widget="remove">
+              <button type="button" class="btn btn-tool" data-card-widget="remove" [title]="'common.close' | transloco" [attr.aria-label]="'common.close' | transloco">
                 <i class="fas fa-times"></i>
               </button>
             </div>
@@ -39,49 +39,54 @@
               <div class="row">
                 <input type="hidden" formControlName="Id" />
                 <input type="hidden" formControlName="CreateUpdateBy" />
-                <div class="col-md-6 col-sm-6 col-lg-6">
+                <div class="col-md-4 col-sm-6 col-lg-4">
                   <div class="form-group">
-                    <label for="txtRoleName">Application User Role<label style="color: red;">*</label></label>
-                    <input type="text" id="txtRoleName" name="RoleName" formControlName="RoleName" class="form-control" />
+                    <label for="txtRoleName">{{ 'security.role.roleName' | transloco }}<label style="color: red;">*</label></label>
+                    <input type="text" id="txtRoleName" name="RoleName" formControlName="RoleName" class="form-control" dir="ltr" maxlength="50" />
                     @if (appUserRoleForm.get('RoleName').touched && appUserRoleForm.get('RoleName').invalid) {
                       <div
                         class="error-message">
                         @if (appUserRoleForm.get('RoleName').errors?.required) {
-                          <div class="text-danger">Role Name is
-                          required.</div>
+                          <div class="text-danger">{{ 'validation.required' | transloco }}</div>
                         }
                         @if (appUserRoleForm.get('RoleName').errors?.englishText) {
-                          <div class="text-danger">{{
-                          appUserRoleForm.get('RoleName').errors?.englishText }}</div>
+                          <div class="text-danger">{{ 'security.shared.englishTextRule' | transloco: { min: 1, max: 50 } }}</div>
                         }
                       </div>
                     }
                   </div>
                 </div>
-                <div class="col-md-6 col-sm-6 col-lg-6">
+                <div class="col-md-4 col-sm-6 col-lg-4">
+                  <div class="form-group">
+                    <label for="txtRoleNameAr">{{ 'security.role.roleNameAr' | transloco }}</label>
+                    <input type="text" id="txtRoleNameAr" name="RoleNameAr" formControlName="RoleNameAr" class="form-control" dir="rtl" lang="ar" maxlength="50" />
+                    @if (appUserRoleForm.get('RoleNameAr')?.errors?.maxlength) {
+                      <div class="text-danger">{{ 'validation.maxLength' | transloco: { max: 50 } }}</div>
+                    }
+                  </div>
+                </div>
+                <div class="col-md-4 col-sm-12 col-lg-4">
                   <div class="form-group form-check">
                     <input type="checkbox" id="chkIsActive" name="IsActive" formControlName="IsActive"
                       class="form-check-input" />
-                      <label for="chkIsActive" class="form-check-label" style="font-weight: bold;">Is Active</label>
+                      <label for="chkIsActive" class="form-check-label" style="font-weight: bold;">{{ 'common.active' | transloco }}</label>
                     </div>
                   </div>
                 </div>
                 <div class="row">
                   <div class="col-12  col-sm-12 col-lg-12">
                     <div class="form-group">
-                      <label for="txtAreaDescription">Description<label style="color: red;">*</label></label>
+                      <label for="txtAreaDescription">{{ 'common.description' | transloco }}<label style="color: red;">*</label></label>
                       <textarea id="txtAreaDescription" name="Description" formControlName="Description"
-                      class="form-control" rows="5" resize="false"></textarea>
+                      class="form-control" dir="ltr" rows="5" resize="false"></textarea>
                       @if (appUserRoleForm.get('Description').touched && appUserRoleForm.get('Description').invalid) {
                         <div
                           class="error-message">
                           @if (appUserRoleForm.get('Description').errors?.required) {
-                            <div class="text-danger">Role Name is
-                            required.</div>
+                            <div class="text-danger">{{ 'validation.required' | transloco }}</div>
                           }
                           @if (appUserRoleForm.get('Description').errors?.englishText) {
-                            <div class="text-danger">{{
-                            appUserRoleForm.get('Description').errors?.englishText }}</div>
+                            <div class="text-danger">{{ 'security.shared.englishTextRule' | transloco: { min: 1, max: 100 } }}</div>
                           }
                         </div>
                       }
@@ -90,10 +95,9 @@
                 </div>
               </div>
               <div class="card-footer text-right">
-                <button type="submit" [disabled]="isEdit? !isUpdate:!isCreate" class="btn btn-sm btn-primary mr-1">{{isEdit?
-                'Update':'Save'}}</button>
+                <button type="submit" [disabled]="isEdit? !isUpdate:!isCreate" class="btn btn-sm btn-primary mr-1">{{ (isEdit ? 'common.update' : 'common.save') | transloco }}</button>
                 <button type="button" [disabled]="isEdit? !isUpdate:!isCreate" class="btn btn-sm btn-warning"
-                (click)="resetForm();">Clear</button>
+                (click)="resetForm();">{{ 'common.clear' | transloco }}</button>
               </div>
             </form>
           </div>
@@ -103,12 +107,12 @@
                 <div class="card-header p-2">
                   <div class="row">
                     <div class="col-2 mr-0 pr-0">
-                      <h3 class="card-title" style="width: 100px;">All Users</h3>
+                      <h3 class="card-title" style="width: 100px;">{{ 'security.role.listTitle' | transloco }}</h3>
                     </div>
                     <div class="col-2">
                       <div class="input-group input-group-sm">
                         <select class="form-control select2" name="pageSize" [(ngModel)]="pageSize"
-                          (change)="changePageSize($event)" style="width: 100px;">
+                          (change)="changePageSize($event)" style="width: 100px;" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                           @for (size of pageSizeList; track size) {
                             <option [value]="size">{{size}}</option>
                           }
@@ -118,9 +122,9 @@
                     <div class="col-8 d-flex justify-content-end">
                       <div class="card-tools">
                         <div class="input-group input-group-sm" style="width: 150px;">
-                          <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+                          <input type="text" name="table_search" class="form-control float-right" dir="auto" [placeholder]="'common.search' | transloco" [attr.aria-label]="'common.search' | transloco">
                           <div class="input-group-append">
-                            <button type="submit" class="btn btn-default">
+                            <button type="submit" class="btn btn-default" [title]="'common.search' | transloco" [attr.aria-label]="'common.search' | transloco">
                               <i class="fas fa-search"></i>
                             </button>
                           </div>
@@ -133,34 +137,34 @@
                   <table class="table table-hover text-nowrap">
                     <thead>
                       <tr>
-                        <th>Role Name</th>
-                        <th>Description</th>
-                        <th>Created By</th>
-                        <th>Created Date</th>
-                        <th>Updated By</th>
-                        <th>Updated Date</th>
-                        <th>Active</th>
-                        <th>Action</th>
+                        <th>{{ 'security.role.roleName' | transloco }}</th>
+                        <th>{{ 'common.description' | transloco }}</th>
+                        <th>{{ 'common.createdBy' | transloco }}</th>
+                        <th>{{ 'common.createdDate' | transloco }}</th>
+                        <th>{{ 'common.updatedBy' | transloco }}</th>
+                        <th>{{ 'common.updatedDate' | transloco }}</th>
+                        <th>{{ 'common.active' | transloco }}</th>
+                        <th>{{ 'common.actions' | transloco }}</th>
                       </tr>
                     </thead>
                     <tbody>
                       @for (appUserRole of appUserRoleList; track appUserRole) {
                         <tr>
-                          <td data-label="Role Name">{{ appUserRole.RoleName }}</td>
-                          <td data-label="Description">{{ appUserRole.Description }}</td>
-                          <td data-label="Created By">{{ appUserRole.CreatedByName }}</td>
-                          <td data-label="Created Date">{{ appUserRole.CreatedDate | date:'medium'}}</td>
-                          <td data-label="Updated By">{{ appUserRole.UpdatedByName }}</td>
-                          <td data-label="Updated Date">{{ appUserRole.UpdatedDate | date:'medium'}} </td>
-                          <td data-label="Active">{{ appUserRole.IsActive ? 'Yes' : 'No' }}</td>
-                          <td data-label="Action">
+                          <td [attr.data-label]="'security.role.roleName' | transloco" dir="auto">{{ appUserRole | locName:'RoleName' }}</td>
+                          <td [attr.data-label]="'common.description' | transloco" dir="auto">{{ appUserRole.Description }}</td>
+                          <td [attr.data-label]="'common.createdBy' | transloco" dir="auto">{{ appUserRole | locName:'CreatedByName' }}</td>
+                          <td [attr.data-label]="'common.createdDate' | transloco">{{ appUserRole.CreatedDate | locDate:'medium' }}</td>
+                          <td [attr.data-label]="'common.updatedBy' | transloco" dir="auto">{{ appUserRole | locName:'UpdatedByName' }}</td>
+                          <td [attr.data-label]="'common.updatedDate' | transloco">{{ appUserRole.UpdatedDate | locDate:'medium' }} </td>
+                          <td [attr.data-label]="'common.active' | transloco">{{ (appUserRole.IsActive ? 'common.yes' : 'common.no') | transloco }}</td>
+                          <td [attr.data-label]="'common.actions' | transloco">
                             <ul class="list-inline m-0">
                               <li class="list-inline-item" [class.disabled]="!isUpdate"
-                                (click)="isUpdate && editAppUserRole(appUserRole)">
+                                (click)="isUpdate && editAppUserRole(appUserRole)" [title]="'common.edit' | transloco">
                                 <i class="fa fa-edit"></i>
                               </li>
                               <li class="list-inline-item" [class.disabled]="!isDelete"
-                                (click)="isDelete && deleteAppUserRole(appUserRole.Id)">
+                                (click)="isDelete && deleteAppUserRole(appUserRole.Id)" [title]="'common.delete' | transloco">
                                 <i class="fa fa-trash"></i>
                               </li>
                             </ul>
@@ -171,7 +175,7 @@
                     @if (appUserRoleList.length === 0) {
                       <tfoot>
                         <tr>
-                          <td colspan="7" class="text-center">No data found</td>
+                          <td colspan="8" class="text-center">{{ 'common.noData' | transloco }}</td>
                         </tr>
                       </tfoot>
                     }
@@ -180,21 +184,17 @@
                 <div class="card-footer clearfix p-2">
                   <div class="row">
                     <div class="col-sm-5">
-                      <div class="dataTables_info" id="example1_info" role="status" aria-live="polite">Showing <span
-                        class="text-success"><b>{{startPage}}</b></span> to <span
-                        class="text-success"><b>{{endPage}}</b></span> of <span
-                        class="text-success"><b>{{totalRows}}</b></span>
-                      entries</div>
+                      <div class="dataTables_info" id="example1_info" role="status" aria-live="polite">{{ 'common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows } }}</div>
                     </div>
                     <div class="col-sm-7">
                       <ul class="pagination pagination-sm m-0 float-right">
                         <li class="page-item" [class.disabled]="currentPage === 1">
-                          <a class="page-link" (click)="changePage(1)" aria-label="First" href="#">
+                          <a class="page-link" (click)="changePage(1)" [attr.aria-label]="'common.pagination.first' | transloco" href="#">
                             <span aria-hidden="true">&laquo;&laquo;</span>
                           </a>
                         </li>
                         <li class="page-item" [class.disabled]="currentPage === 1">
-                          <a class="page-link" (click)="changePage(currentPage - 1)" aria-label="Previous" href="#">
+                          <a class="page-link" (click)="changePage(currentPage - 1)" [attr.aria-label]="'common.pagination.previous' | transloco" href="#">
                             <span aria-hidden="true">&laquo;</span>
                           </a>
                         </li>
@@ -205,12 +205,12 @@
                           </li>
                         }
                         <li class="page-item" [class.disabled]="currentPage === pageCount">
-                          <a class="page-link" (click)="changePage(currentPage + 1)" aria-label="Next" href="#">
+                          <a class="page-link" (click)="changePage(currentPage + 1)" [attr.aria-label]="'common.pagination.next' | transloco" href="#">
                             <span aria-hidden="true">&raquo;</span>
                           </a>
                         </li>
                         <li class="page-item" [class.disabled]="currentPage === pageCount">
-                          <a class="page-link" (click)="changePage(pageCount)" aria-label="Last" href="#">
+                          <a class="page-link" (click)="changePage(pageCount)" [attr.aria-label]="'common.pagination.last' | transloco" href="#">
                             <span aria-hidden="true">&raquo;&raquo;</span>
                           </a>
                         </li>
@@ -228,11 +228,11 @@
   @if (!isView) {
     <div class="content-wrapper">
       <div class="alert alert-danger text-center">
-        {{ pageDisplayMessage }}
+        {{ pageDisplayMessage | transloco }}
       </div>
     </div>
   }
 
-  <app-confirm-dialog #confirmDialog [title]="'Confirm Deletion'" [message]="deleteConfirmationMessage"
-    [confirmButtonText]="'Delete'" [confirmButtonClass]="'btn-danger'" (confirmed)="executeDelete()">
+  <app-confirm-dialog #confirmDialog [title]="'common.confirmDialog.deleteTitle' | transloco" [message]="deleteConfirmationMessage | transloco"
+    [confirmButtonText]="'common.delete' | transloco" [confirmButtonClass]="'btn-danger'" (confirmed)="executeDelete()">
   </app-confirm-dialog>

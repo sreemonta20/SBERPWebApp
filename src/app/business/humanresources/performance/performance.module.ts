@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxSpinnerModule } from 'ngx-spinner';
+import { SB_I18N, provideTranslocoScope } from '@app/core/i18n';
 
 import { PerformanceRoutingModule } from './performance.routes';
 import { AppraisalCycleComponent } from './appraisal-cycle/appraisal-cycle.component';
@@ -28,6 +29,8 @@ import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialo
     NgxSpinnerModule,
     PerformanceRoutingModule,
     ConfirmDialogComponent,
+    ...SB_I18N,
   ],
+  providers: [provideTranslocoScope('performance')],
 })
 export class PerformanceModule {}

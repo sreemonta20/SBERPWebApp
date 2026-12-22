@@ -5,12 +5,12 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1>Simple Tables</h1>
+          <h1>{{ 'appsettings.tables.title' | transloco }}</h1>
         </div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item active">Simple Tables</li>
+            <li class="breadcrumb-item"><a href="#">{{ 'common.home' | transloco }}</a></li>
+            <li class="breadcrumb-item active">{{ 'appsettings.tables.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -24,7 +24,7 @@
         <div class="col-md-6">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Bordered Table</h3>
+              <h3 class="card-title">{{ 'appsettings.tables.bordered' | transloco }}</h3>
             </div>
             <!-- /.card-header -->
             <div class="card-body">
@@ -32,15 +32,15 @@
                 <thead>
                   <tr>
                     <th style="width: 10px">#</th>
-                    <th>Task</th>
-                    <th>Progress</th>
-                    <th style="width: 40px">Label</th>
+                    <th>{{ 'appsettings.tables.task' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.progress' | transloco }}</th>
+                    <th style="width: 40px">{{ 'appsettings.tables.label' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>1.</td>
-                    <td>Update software</td>
+                    <td>{{ 'appsettings.tables.updateSoftware' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs">
                         <div class="progress-bar progress-bar-danger" style="width: 55%"></div>
@@ -50,7 +50,7 @@
                   </tr>
                   <tr>
                     <td>2.</td>
-                    <td>Clean database</td>
+                    <td>{{ 'appsettings.tables.cleanDatabase' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs">
                         <div class="progress-bar bg-warning" style="width: 70%"></div>
@@ -60,7 +60,7 @@
                   </tr>
                   <tr>
                     <td>3.</td>
-                    <td>Cron job running</td>
+                    <td>{{ 'appsettings.tables.cronJob' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs progress-striped active">
                         <div class="progress-bar bg-primary" style="width: 30%"></div>
@@ -70,7 +70,7 @@
                   </tr>
                   <tr>
                     <td>4.</td>
-                    <td>Fix and squish bugs</td>
+                    <td>{{ 'appsettings.tables.fixBugs' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs progress-striped active">
                         <div class="progress-bar bg-success" style="width: 90%"></div>
@@ -96,7 +96,7 @@
 
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Condensed Full Width Table</h3>
+              <h3 class="card-title">{{ 'appsettings.tables.condensed' | transloco }}</h3>
             </div>
             <!-- /.card-header -->
             <div class="card-body p-0">
@@ -104,15 +104,15 @@
                 <thead>
                   <tr>
                     <th style="width: 10px">#</th>
-                    <th>Task</th>
-                    <th>Progress</th>
-                    <th style="width: 40px">Label</th>
+                    <th>{{ 'appsettings.tables.task' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.progress' | transloco }}</th>
+                    <th style="width: 40px">{{ 'appsettings.tables.label' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>1.</td>
-                    <td>Update software</td>
+                    <td>{{ 'appsettings.tables.updateSoftware' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs">
                         <div class="progress-bar progress-bar-danger" style="width: 55%"></div>
@@ -122,7 +122,7 @@
                   </tr>
                   <tr>
                     <td>2.</td>
-                    <td>Clean database</td>
+                    <td>{{ 'appsettings.tables.cleanDatabase' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs">
                         <div class="progress-bar bg-warning" style="width: 70%"></div>
@@ -132,7 +132,7 @@
                   </tr>
                   <tr>
                     <td>3.</td>
-                    <td>Cron job running</td>
+                    <td>{{ 'appsettings.tables.cronJob' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs progress-striped active">
                         <div class="progress-bar bg-primary" style="width: 30%"></div>
@@ -142,7 +142,7 @@
                   </tr>
                   <tr>
                     <td>4.</td>
-                    <td>Fix and squish bugs</td>
+                    <td>{{ 'appsettings.tables.fixBugs' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs progress-striped active">
                         <div class="progress-bar bg-success" style="width: 90%"></div>
@@ -161,7 +161,7 @@
         <div class="col-md-6">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Simple Full Width Table</h3>
+              <h3 class="card-title">{{ 'appsettings.tables.simpleFull' | transloco }}</h3>
 
               <div class="card-tools">
                 <ul class="pagination pagination-sm float-right">
@@ -179,15 +179,15 @@
                 <thead>
                   <tr>
                     <th style="width: 10px">#</th>
-                    <th>Task</th>
-                    <th>Progress</th>
-                    <th style="width: 40px">Label</th>
+                    <th>{{ 'appsettings.tables.task' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.progress' | transloco }}</th>
+                    <th style="width: 40px">{{ 'appsettings.tables.label' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>1.</td>
-                    <td>Update software</td>
+                    <td>{{ 'appsettings.tables.updateSoftware' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs">
                         <div class="progress-bar progress-bar-danger" style="width: 55%"></div>
@@ -197,7 +197,7 @@
                   </tr>
                   <tr>
                     <td>2.</td>
-                    <td>Clean database</td>
+                    <td>{{ 'appsettings.tables.cleanDatabase' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs">
                         <div class="progress-bar bg-warning" style="width: 70%"></div>
@@ -207,7 +207,7 @@
                   </tr>
                   <tr>
                     <td>3.</td>
-                    <td>Cron job running</td>
+                    <td>{{ 'appsettings.tables.cronJob' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs progress-striped active">
                         <div class="progress-bar bg-primary" style="width: 30%"></div>
@@ -217,7 +217,7 @@
                   </tr>
                   <tr>
                     <td>4.</td>
-                    <td>Fix and squish bugs</td>
+                    <td>{{ 'appsettings.tables.fixBugs' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs progress-striped active">
                         <div class="progress-bar bg-success" style="width: 90%"></div>
@@ -234,7 +234,7 @@
 
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Striped Full Width Table</h3>
+              <h3 class="card-title">{{ 'appsettings.tables.striped' | transloco }}</h3>
             </div>
             <!-- /.card-header -->
             <div class="card-body p-0">
@@ -242,15 +242,15 @@
                 <thead>
                   <tr>
                     <th style="width: 10px">#</th>
-                    <th>Task</th>
-                    <th>Progress</th>
-                    <th style="width: 40px">Label</th>
+                    <th>{{ 'appsettings.tables.task' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.progress' | transloco }}</th>
+                    <th style="width: 40px">{{ 'appsettings.tables.label' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>1.</td>
-                    <td>Update software</td>
+                    <td>{{ 'appsettings.tables.updateSoftware' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs">
                         <div class="progress-bar progress-bar-danger" style="width: 55%"></div>
@@ -260,7 +260,7 @@
                   </tr>
                   <tr>
                     <td>2.</td>
-                    <td>Clean database</td>
+                    <td>{{ 'appsettings.tables.cleanDatabase' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs">
                         <div class="progress-bar bg-warning" style="width: 70%"></div>
@@ -270,7 +270,7 @@
                   </tr>
                   <tr>
                     <td>3.</td>
-                    <td>Cron job running</td>
+                    <td>{{ 'appsettings.tables.cronJob' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs progress-striped active">
                         <div class="progress-bar bg-primary" style="width: 30%"></div>
@@ -280,7 +280,7 @@
                   </tr>
                   <tr>
                     <td>4.</td>
-                    <td>Fix and squish bugs</td>
+                    <td>{{ 'appsettings.tables.fixBugs' | transloco }}</td>
                     <td>
                       <div class="progress progress-xs progress-striped active">
                         <div class="progress-bar bg-success" style="width: 90%"></div>
@@ -302,11 +302,11 @@
         <div class="col-12">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Responsive Hover Table</h3>
+              <h3 class="card-title">{{ 'appsettings.tables.responsiveHover' | transloco }}</h3>
 
               <div class="card-tools">
                 <div class="input-group input-group-sm" style="width: 150px;">
-                  <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+                  <input type="text" name="table_search" class="form-control float-right" [placeholder]="'common.search' | transloco">
 
                   <div class="input-group-append">
                     <button type="submit" class="btn btn-default">
@@ -321,11 +321,11 @@
               <table class="table table-hover text-nowrap">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>User</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Reason</th>
+                    <th>{{ 'appsettings.tables.id' | transloco }}</th>
+                    <th>{{ 'common.user' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.date' | transloco }}</th>
+                    <th>{{ 'common.status' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.reason' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -333,29 +333,29 @@
                     <td>183</td>
                     <td>John Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-success">Approved</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-success">{{ 'appsettings.tables.approved' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>219</td>
                     <td>Alexander Pierce</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-warning">Pending</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-warning">{{ 'appsettings.tables.pending' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>657</td>
                     <td>Bob Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-primary">Approved</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-primary">{{ 'appsettings.tables.approved' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>175</td>
                     <td>Mike Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-danger">Denied</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-danger">{{ 'appsettings.tables.denied' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -370,11 +370,11 @@
         <div class="col-12">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Fixed Header Table</h3>
+              <h3 class="card-title">{{ 'appsettings.tables.fixedHeader' | transloco }}</h3>
 
               <div class="card-tools">
                 <div class="input-group input-group-sm" style="width: 150px;">
-                  <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+                  <input type="text" name="table_search" class="form-control float-right" [placeholder]="'common.search' | transloco">
 
                   <div class="input-group-append">
                     <button type="submit" class="btn btn-default">
@@ -389,11 +389,11 @@
               <table class="table table-head-fixed text-nowrap">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>User</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Reason</th>
+                    <th>{{ 'appsettings.tables.id' | transloco }}</th>
+                    <th>{{ 'common.user' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.date' | transloco }}</th>
+                    <th>{{ 'common.status' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.reason' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -401,57 +401,57 @@
                     <td>183</td>
                     <td>John Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-success">Approved</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-success">{{ 'appsettings.tables.approved' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>219</td>
                     <td>Alexander Pierce</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-warning">Pending</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-warning">{{ 'appsettings.tables.pending' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>657</td>
                     <td>Bob Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-primary">Approved</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-primary">{{ 'appsettings.tables.approved' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>175</td>
                     <td>Mike Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-danger">Denied</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-danger">{{ 'appsettings.tables.denied' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>134</td>
                     <td>Jim Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-success">Approved</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-success">{{ 'appsettings.tables.approved' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>494</td>
                     <td>Victoria Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-warning">Pending</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-warning">{{ 'appsettings.tables.pending' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>832</td>
                     <td>Michael Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-primary">Approved</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-primary">{{ 'appsettings.tables.approved' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr>
                     <td>982</td>
                     <td>Rocky Doe</td>
                     <td>11-7-2014</td>
-                    <td><span class="tag tag-danger">Denied</span></td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td><span class="tag tag-danger">{{ 'appsettings.tables.denied' | transloco }}</span></td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -466,7 +466,7 @@
         <div class="col-12">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Expandable Table</h3>
+              <h3 class="card-title">{{ 'appsettings.tables.expandable' | transloco }}</h3>
             </div>
             <!-- ./card-header -->
             <div class="card-body">
@@ -474,10 +474,10 @@
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>User</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Reason</th>
+                    <th>{{ 'common.user' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.date' | transloco }}</th>
+                    <th>{{ 'common.status' | transloco }}</th>
+                    <th>{{ 'appsettings.tables.reason' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -485,8 +485,8 @@
                     <td>183</td>
                     <td>John Doe</td>
                     <td>11-7-2014</td>
-                    <td>Approved</td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td>{{ 'appsettings.tables.approved' | transloco }}</td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr class="expandable-body">
                     <td colspan="5">
@@ -505,8 +505,8 @@
                     <td>219</td>
                     <td>Alexander Pierce</td>
                     <td>11-7-2014</td>
-                    <td>Pending</td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td>{{ 'appsettings.tables.pending' | transloco }}</td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr class="expandable-body">
                     <td colspan="5">
@@ -525,8 +525,8 @@
                     <td>657</td>
                     <td>Alexander Pierce</td>
                     <td>11-7-2014</td>
-                    <td>Approved</td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td>{{ 'appsettings.tables.approved' | transloco }}</td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr class="expandable-body">
                     <td colspan="5">
@@ -545,8 +545,8 @@
                     <td>175</td>
                     <td>Mike Doe</td>
                     <td>11-7-2014</td>
-                    <td>Denied</td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td>{{ 'appsettings.tables.denied' | transloco }}</td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr class="expandable-body">
                     <td colspan="5">
@@ -565,8 +565,8 @@
                     <td>134</td>
                     <td>Jim Doe</td>
                     <td>11-7-2014</td>
-                    <td>Approved</td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td>{{ 'appsettings.tables.approved' | transloco }}</td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr class="expandable-body">
                     <td colspan="5">
@@ -585,8 +585,8 @@
                     <td>494</td>
                     <td>Victoria Doe</td>
                     <td>11-7-2014</td>
-                    <td>Pending</td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td>{{ 'appsettings.tables.pending' | transloco }}</td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr class="expandable-body">
                     <td colspan="5">
@@ -605,8 +605,8 @@
                     <td>832</td>
                     <td>Michael Doe</td>
                     <td>11-7-2014</td>
-                    <td>Approved</td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td>{{ 'appsettings.tables.approved' | transloco }}</td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr class="expandable-body">
                     <td colspan="5">
@@ -625,8 +625,8 @@
                     <td>982</td>
                     <td>Rocky Doe</td>
                     <td>11-7-2014</td>
-                    <td>Denied</td>
-                    <td>Bacon ipsum dolor sit amet salami venison chicken flank fatback doner.</td>
+                    <td>{{ 'appsettings.tables.denied' | transloco }}</td>
+                    <td>{{ 'appsettings.tables.sampleReason' | transloco }}</td>
                   </tr>
                   <tr class="expandable-body">
                     <td colspan="5">
@@ -654,7 +654,7 @@
         <div class="col-12">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Expandable Table Tree</h3>
+              <h3 class="card-title">{{ 'appsettings.tables.expandableTree' | transloco }}</h3>
             </div>
             <!-- ./card-header -->
             <div class="card-body p-0">

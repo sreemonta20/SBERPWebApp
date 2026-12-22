@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -11,6 +11,8 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
+import { TranslocoService, localizedName } from '@app/core/i18n';
+import { LanguageService } from '@app/core/services/language.service';
 
 /**
  * Door terminals (fingerprint / face devices). A ZKTeco terminal is recognised by its serial
@@ -26,7 +28,7 @@ import { take } from 'rxjs';
 export class AttendanceDeviceComponent implements OnInit {
   public appUserProfileId = '';
   public isView = false; public isCreate = false; public isUpdate = false; public isDelete = false;
-  public pageDisplayMessage = MessageConstants.PAGE_DISPLAY_PROHIBITION_MSG;
+  public pageDisplayMessage = 'common.toast.pageNotAllowed';
 
   public viewMode: 'list' | 'form' = 'list';
   public isEdit = false;
@@ -41,15 +43,20 @@ export class AttendanceDeviceComponent implements OnInit {
   public newDeviceKey: string | null = null;
 
   public protocols = [
-    { id: 1, name: 'ZKTeco ADMS (Push)' },
-    { id: 2, name: 'Generic JSON API' },
+    { id: 1, key: 'attendance.device.protocolZk' },
+    { id: 2, key: 'attendance.device.protocolJson' },
   ];
+
+  protocolKey(id: number): string { return this.protocols.find((p) => p.id === +id)?.key ?? ''; }
 
   public deviceForm!: FormGroup;
   public deleteConfirmationMessage = '';
   private pendingDeleteId = '';
   public error_message: any;
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
 
   constructor(
     public router: Router,
@@ -73,6 +80,7 @@ export class AttendanceDeviceComponent implements OnInit {
       id: [null],
       deviceCode: ['', Validators.required],
       name: ['', Validators.required],
+      nameAr: ['', [Validators.maxLength(100)]],
       vendor: ['ZKTeco'],
       model: [''],
       serialNumber: ['', Validators.required],
@@ -120,7 +128,7 @@ export class AttendanceDeviceComponent implements OnInit {
     this.newDeviceKey = null;
     this.initializeForm();
     this.deviceForm.patchValue({
-      id: row.id, deviceCode: row.deviceCode, name: row.name, vendor: row.vendor, model: row.model,
+      id: row.id, deviceCode: row.deviceCode, name: row.name, nameAr: row.nameAr ?? '', vendor: row.vendor, model: row.model,
       serialNumber: row.serialNumber, protocol: row.protocol, location: row.location,
       ipAddress: row.ipAddress, remarks: row.remarks, isActive: row.isActive !== false,
     });
@@ -132,7 +140,7 @@ export class AttendanceDeviceComponent implements OnInit {
   saveDevice(): void {
     if (this.deviceForm.invalid) {
       this.deviceForm.markAllAsTouched();
-      this.notifyService.showWarning('Please fill the required fields', MessageConstants.GENERAL_WARNING_TITLE);
+      this.notifyService.showWarning('validation.formInvalid', MessageConstants.GENERAL_WARNING_TITLE);
       return;
     }
     const v = this.deviceForm.value;
@@ -142,10 +150,10 @@ export class AttendanceDeviceComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.setLoading(false);
         if (res?.success) {
-          this.notifyService.showSuccess(res.message || 'Saved', MessageConstants.GENERAL_SUCCESS_TITLE);
+          this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.saved'), MessageConstants.GENERAL_SUCCESS_TITLE);
           this.newDeviceKey = res.result?.deviceKey || null;
           this.viewMode = 'list'; this.loadDevicesPaging();
-        } else this.notifyService.showWarning(res?.message || 'Save failed', MessageConstants.GENERAL_WARNING_TITLE);
+        } else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
       },
       error: (e) => this.handleError(e),
     });
@@ -154,7 +162,9 @@ export class AttendanceDeviceComponent implements OnInit {
   deleteDevice(row: any): void {
     if (!this.isDelete || !row?.id) return;
     this.pendingDeleteId = row.id;
-    this.deleteConfirmationMessage = `Device ${row.name} will be inactivated and its punches refused. Continue?`;
+    this.deleteConfirmationMessage = this.transloco.translate('attendance.device.confirmInactivate', {
+      name: localizedName(row, 'name', this.language.lang()),
+    });
     this.confirmDialog?.open();
   }
 
@@ -164,8 +174,8 @@ export class AttendanceDeviceComponent implements OnInit {
     this.attendanceService.deleteAttendanceDevice(this.pendingDeleteId).subscribe({
       next: (res: any) => {
         this.loadingService.setLoading(false);
-        if (res?.success) { this.notifyService.showSuccess(res.message || 'Removed', MessageConstants.GENERAL_SUCCESS_TITLE); this.loadDevicesPaging(); }
-        else this.notifyService.showWarning(res?.message || 'Remove failed', MessageConstants.GENERAL_WARNING_TITLE);
+        if (res?.success) { this.notifyService.showSuccess(this.notifyService.apiMessage(res, 'common.toast.deleted'), MessageConstants.GENERAL_SUCCESS_TITLE); this.loadDevicesPaging(); }
+        else this.notifyService.showWarning(this.notifyService.apiMessage(res), MessageConstants.GENERAL_WARNING_TITLE);
         this.pendingDeleteId = '';
       },
       error: (e) => { this.handleError(e); this.pendingDeleteId = ''; },
@@ -180,6 +190,7 @@ export class AttendanceDeviceComponent implements OnInit {
   private handleError(error: any): void {
     this.loadingService.setLoading(false);
     this.error_message = error?.error;
-    this.notifyService.showError(isCommonErrorShow ? MessageConstants.INTERNAL_ERROR_MEG : this.error_message, MessageConstants.GENERAL_ERROR_TITLE);
+    // HttpErrorResponse -> api.<messageCode> text when known, else the server's (localized) message
+    this.notifyService.showError(isCommonErrorShow ? 'common.toast.internalError' : error, MessageConstants.GENERAL_ERROR_TITLE);
   }
 }

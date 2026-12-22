@@ -2,12 +2,12 @@
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
-        <div class="col-sm-6"><h1>Holiday Calendar</h1></div>
+        <div class="col-sm-6"><h1>{{ 'orgsetup.holiday.title' | transloco }}</h1></div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a [routerLink]="['/business/home']">Home</a></li>
-            <li class="breadcrumb-item">Organization Setup</li>
-            <li class="breadcrumb-item active">Holiday Calendar</li>
+            <li class="breadcrumb-item"><a [routerLink]="['/business/home']">{{ 'common.home' | transloco }}</a></li>
+            <li class="breadcrumb-item">{{ 'orgsetup.shared.module' | transloco }}</li>
+            <li class="breadcrumb-item active">{{ 'orgsetup.holiday.title' | transloco }}</li>
           </ol>
         </div>
       </div>
@@ -21,22 +21,22 @@
           <!-- ===== LIST ===== -->
           @if (viewMode === 'list') {
             <div class="card-header d-flex justify-content-between align-items-center">
-              <h3 class="card-title mb-0">Holiday Calendar List</h3>
+              <h3 class="card-title mb-0">{{ 'orgsetup.holiday.listTitle' | transloco }}</h3>
               @if (isCreate) {
-                <button class="btn btn-primary btn-sm" (click)="openCreate()"><i class="fas fa-plus mr-1"></i> New Calendar</button>
+                <button class="btn btn-primary btn-sm" (click)="openCreate()"><i class="fas fa-plus mr-1"></i> {{ 'orgsetup.holiday.new' | transloco }}</button>
               }
             </div>
             <div class="card-body">
               <div class="row mb-3">
                 <div class="col-md-4">
                   <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Search calendars..." [(ngModel)]="searchTerm" (keyup.enter)="onSearch()" />
-                    <div class="input-group-append"><button class="btn btn-outline-secondary" (click)="onSearch()"><i class="fas fa-search"></i></button></div>
+                    <input type="text" class="form-control" dir="auto" [placeholder]="'orgsetup.holiday.searchPlaceholder' | transloco" [attr.aria-label]="'common.search' | transloco" [(ngModel)]="searchTerm" (keyup.enter)="onSearch()" />
+                    <div class="input-group-append"><button class="btn btn-outline-secondary" (click)="onSearch()" [attr.aria-label]="'common.search' | transloco" [title]="'common.search' | transloco"><i class="fas fa-search"></i></button></div>
                   </div>
                 </div>
                 <div class="col-md-8 text-right">
-                  <label class="mr-2">Show</label>
-                  <select [(ngModel)]="pageSize" (change)="onPageSizeChange()" class="form-control d-inline-block" style="width:auto;">
+                  <label class="mr-2">{{ 'common.table.show' | transloco }}</label>
+                  <select [(ngModel)]="pageSize" (change)="onPageSizeChange()" class="form-control d-inline-block" style="width:auto;" [attr.aria-label]="'common.table.rowsPerPage' | transloco">
                     @for (s of pageSizeList; track s) {
                       <option [value]="s">{{ s }}</option>
                     }
@@ -45,39 +45,42 @@
               </div>
               <div class="table-responsive">
                 <table class="table table-hover table-bordered">
-                  <thead class="thead-light"><tr><th>Code</th><th>Name</th><th class="text-center">Year</th><th>Country</th><th class="text-center">Holidays</th><th class="text-center">Actions</th></tr></thead>
+                  <thead class="thead-light"><tr>
+                    <th>{{ 'common.code' | transloco }}</th><th>{{ 'common.name' | transloco }}</th><th class="text-center">{{ 'orgsetup.holiday.year' | transloco }}</th>
+                    <th>{{ 'orgsetup.holiday.country' | transloco }}</th><th class="text-center">{{ 'orgsetup.holiday.holidays' | transloco }}</th><th class="text-center">{{ 'common.actions' | transloco }}</th>
+                  </tr></thead>
                   <tbody>
                     @for (row of list; track row) {
                       <tr>
-                        <td>{{ row.calendarCode }}</td>
-                        <td>{{ row.name }}</td>
-                        <td class="text-center">{{ row.year || '-' }}</td>
-                        <td>{{ row.country || '-' }}</td>
+                        <td dir="ltr">{{ row.calendarCode }}</td>
+                        <td dir="auto">{{ row | locName }}</td>
+                        <td class="text-center" dir="ltr">{{ row.year || '-' }}</td>
+                        <td dir="auto">{{ row.country || '-' }}</td>
                         <td class="text-center"><span class="badge badge-secondary">{{ row.holidayCount }}</span></td>
                         <td class="text-center">
-                          <button class="btn btn-sm btn-outline-info mr-1" (click)="manageDates(row)" title="Manage holidays"><i class="fas fa-calendar-day"></i></button>
+                          <button class="btn btn-sm btn-outline-info mr-1" (click)="manageDates(row)" [title]="'orgsetup.holiday.manage' | transloco" [attr.aria-label]="'orgsetup.holiday.manage' | transloco"><i class="fas fa-calendar-day"></i></button>
                           @if (isUpdate) {
-                            <button class="btn btn-sm btn-outline-primary mr-1" (click)="openEdit(row)"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-outline-primary mr-1" (click)="openEdit(row)" [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco"><i class="fas fa-edit"></i></button>
                           }
                           @if (isDelete) {
-                            <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(row)"><i class="fas fa-trash"></i></button>
+                            <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(row)" [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco"><i class="fas fa-trash"></i></button>
                           }
                         </td>
                       </tr>
                     }
                     @if (list.length === 0) {
-                      <tr><td colspan="6" class="text-center text-muted">No calendars found.</td></tr>
+                      <tr><td colspan="6" class="text-center text-muted">{{ 'orgsetup.holiday.empty' | transloco }}</td></tr>
                     }
                   </tbody>
                 </table>
               </div>
               @if (totalRows > 0) {
                 <div class="d-flex justify-content-between align-items-center">
-                  <span>Showing {{ startPage }}–{{ endPage }} of {{ totalRows }}</span>
-                  <nav><ul class="pagination mb-0">
-                    <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="onPageChange(currentPage - 1)">Prev</a></li>
-                    <li class="page-item disabled"><span class="page-link">{{ currentPage }} / {{ pageCount }}</span></li>
-                    <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="onPageChange(currentPage + 1)">Next</a></li>
+                  <span>{{ 'common.table.showing' | transloco: { from: startPage, to: endPage, total: totalRows } }}</span>
+                  <nav [attr.aria-label]="'common.pagination.pageOf' | transloco: { page: currentPage, pages: pageCount }"><ul class="pagination mb-0">
+                    <li class="page-item" [class.disabled]="currentPage === 1"><a class="page-link" (click)="onPageChange(currentPage - 1)">{{ 'common.pagination.previous' | transloco }}</a></li>
+                    <li class="page-item disabled"><span class="page-link" dir="ltr">{{ currentPage }} / {{ pageCount }}</span></li>
+                    <li class="page-item" [class.disabled]="currentPage === pageCount"><a class="page-link" (click)="onPageChange(currentPage + 1)">{{ 'common.pagination.next' | transloco }}</a></li>
                   </ul></nav>
                 </div>
               }
@@ -85,18 +88,32 @@
           }
           <!-- ===== FORM ===== -->
           @if (viewMode === 'form') {
-            <div class="card-header"><h3 class="card-title mb-0">{{ isEdit ? 'Edit' : 'New' }} Holiday Calendar</h3></div>
+            <div class="card-header"><h3 class="card-title mb-0">{{ (isEdit ? 'orgsetup.holiday.editTitle' : 'orgsetup.holiday.newTitle') | transloco }}</h3></div>
             <div class="card-body">
               <form [formGroup]="form" (ngSubmit)="save()">
                 <div class="row">
-                  <div class="col-md-6 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name" placeholder="UAE 2026" /></div>
-                  <div class="col-md-3 form-group"><label>Year</label><input type="number" class="form-control" formControlName="year" /></div>
-                  <div class="col-md-3 form-group"><label>Country</label><input class="form-control" formControlName="country" /></div>
-                  <div class="col-md-12 form-group"><label>Description</label><textarea class="form-control" rows="2" formControlName="description"></textarea></div>
+                  <div class="col-md-6 form-group"><label for="hcName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="hcName" class="form-control" dir="auto" maxlength="200" formControlName="name" [placeholder]="'orgsetup.holiday.namePlaceholder' | transloco" /></div>
+                  <div class="col-md-6 form-group">
+                    <label for="hcNameAr">{{ 'common.nameAr' | transloco }}</label>
+                    <input id="hcNameAr" class="form-control" dir="rtl" lang="ar" maxlength="200" formControlName="nameAr" />
+                    @if (form.get('nameAr')?.errors?.['maxlength']) {
+                      <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 200 } }}</small>
+                    }
+                  </div>
+                  <div class="col-md-3 form-group"><label for="hcYear">{{ 'orgsetup.holiday.year' | transloco }}</label><input id="hcYear" type="number" class="form-control" dir="ltr" sbNormalizeDigits formControlName="year" /></div>
+                  <div class="col-md-3 form-group"><label for="hcCountry">{{ 'orgsetup.holiday.country' | transloco }}</label><input id="hcCountry" class="form-control" dir="auto" formControlName="country" /></div>
+                  <div class="col-md-12 form-group"><label for="hcDesc">{{ 'common.description' | transloco }}</label><textarea id="hcDesc" class="form-control" dir="auto" rows="2" formControlName="description"></textarea></div>
+                  <div class="col-md-12 form-group">
+                    <label for="hcDescAr">{{ 'common.descriptionAr' | transloco }}</label>
+                    <textarea id="hcDescAr" class="form-control" dir="rtl" lang="ar" rows="2" maxlength="300" formControlName="descriptionAr"></textarea>
+                    @if (form.get('descriptionAr')?.errors?.['maxlength']) {
+                      <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 300 } }}</small>
+                    }
+                  </div>
                 </div>
                 <div class="text-right">
-                  <button type="button" class="btn btn-secondary mr-2" (click)="backToList()">Cancel</button>
-                  <button type="submit" class="btn btn-primary" [disabled]="form.invalid">{{ isEdit ? 'Update' : 'Save' }}</button>
+                  <button type="button" class="btn btn-secondary mr-2" (click)="backToList()">{{ 'common.cancel' | transloco }}</button>
+                  <button type="submit" class="btn btn-primary" [disabled]="form.invalid">{{ (isEdit ? 'common.update' : 'common.save') | transloco }}</button>
                 </div>
               </form>
             </div>
@@ -105,11 +122,11 @@
           @if (viewMode === 'dates') {
             <div class="card-header d-flex justify-content-between align-items-center">
               <h3 class="card-title mb-0">
-                <button class="btn btn-sm btn-outline-secondary mr-2" (click)="backToCalendars()"><i class="fas fa-arrow-left"></i></button>
-                Holidays — {{ activeCalendar?.name }}
+                <button class="btn btn-sm btn-outline-secondary mr-2" (click)="backToCalendars()" [title]="'common.back' | transloco" [attr.aria-label]="'common.back' | transloco"><i class="fas fa-arrow-left icon-dir"></i></button>
+                {{ 'orgsetup.holiday.holidays' | transloco }} — <bdi>{{ activeCalendar | locName }}</bdi>
               </h3>
               @if (isCreate && !showDateForm) {
-                <button class="btn btn-primary btn-sm" (click)="addDate()"><i class="fas fa-plus mr-1"></i> Add Holiday</button>
+                <button class="btn btn-primary btn-sm" (click)="addDate()"><i class="fas fa-plus mr-1"></i> {{ 'orgsetup.holiday.addHoliday' | transloco }}</button>
               }
             </div>
             <div class="card-body">
@@ -118,57 +135,67 @@
                 <div class="border rounded p-3 mb-3 bg-light">
                   <form [formGroup]="dateForm" (ngSubmit)="saveDate()">
                     <div class="row">
-                      <div class="col-md-4 form-group"><label>Name <span class="text-danger">*</span></label><input class="form-control" formControlName="name" placeholder="Eid al-Fitr" /></div>
-                      <div class="col-md-3 form-group"><label>Date <span class="text-danger">*</span></label><input type="date" class="form-control" formControlName="holidayDate" /></div>
-                      <div class="col-md-3 form-group">
-                        <label>Type</label>
-                        <select class="form-control" formControlName="holidayTypeId">
+                      <div class="col-md-4 form-group"><label for="hdName">{{ 'common.name' | transloco }} <span class="text-danger">*</span></label><input id="hdName" class="form-control" dir="auto" maxlength="200" formControlName="name" [placeholder]="'orgsetup.holiday.holidayNamePlaceholder' | transloco" /></div>
+                      <div class="col-md-4 form-group">
+                        <label for="hdNameAr">{{ 'common.nameAr' | transloco }}</label>
+                        <input id="hdNameAr" class="form-control" dir="rtl" lang="ar" maxlength="200" formControlName="nameAr" />
+                        @if (dateForm.get('nameAr')?.errors?.['maxlength']) {
+                          <small class="text-danger">{{ 'validation.maxLength' | transloco: { max: 200 } }}</small>
+                        }
+                      </div>
+                      <div class="col-md-4 form-group"><label for="hdDate">{{ 'common.date' | transloco }} <span class="text-danger">*</span></label><input id="hdDate" type="date" class="form-control" formControlName="holidayDate" /></div>
+                      <div class="col-md-4 form-group">
+                        <label for="hdType">{{ 'common.type' | transloco }}</label>
+                        <select id="hdType" class="form-control" formControlName="holidayTypeId">
                           @for (t of holidayTypes; track t) {
-                            <option [value]="t.id">{{ t.name }}</option>
+                            <option [value]="t.id">{{ t.key | transloco }}</option>
                           }
                         </select>
                       </div>
                       <div class="col-md-2 form-group">
-                        <label class="d-block">Recurring</label>
+                        <label class="d-block">{{ 'orgsetup.holiday.recurring' | transloco }}</label>
                         <div class="custom-control custom-checkbox mt-2">
                           <input type="checkbox" class="custom-control-input" id="isRecurring" formControlName="isRecurring" />
-                          <label class="custom-control-label" for="isRecurring">Yearly</label>
+                          <label class="custom-control-label" for="isRecurring">{{ 'orgsetup.holiday.yearly' | transloco }}</label>
                         </div>
                       </div>
-                      <div class="col-md-12 form-group"><label>Note</label><input class="form-control" formControlName="description" /></div>
+                      <div class="col-md-6 form-group"><label for="hdNote">{{ 'common.notes' | transloco }}</label><input id="hdNote" class="form-control" dir="auto" formControlName="description" /></div>
                     </div>
                     <div class="text-right">
-                      <button type="button" class="btn btn-sm btn-secondary mr-2" (click)="showDateForm=false">Cancel</button>
-                      <button type="submit" class="btn btn-sm btn-primary" [disabled]="dateForm.invalid">{{ isDateEdit ? 'Update' : 'Add' }}</button>
+                      <button type="button" class="btn btn-sm btn-secondary mr-2" (click)="showDateForm=false">{{ 'common.cancel' | transloco }}</button>
+                      <button type="submit" class="btn btn-sm btn-primary" [disabled]="dateForm.invalid">{{ (isDateEdit ? 'common.update' : 'common.add') | transloco }}</button>
                     </div>
                   </form>
                 </div>
               }
               <div class="table-responsive">
                 <table class="table table-hover table-bordered">
-                  <thead class="thead-light"><tr><th>Name</th><th>Date</th><th>Type</th><th class="text-center">Recurring</th><th>Note</th><th class="text-center">Actions</th></tr></thead>
+                  <thead class="thead-light"><tr>
+                    <th>{{ 'common.name' | transloco }}</th><th>{{ 'common.date' | transloco }}</th><th>{{ 'common.type' | transloco }}</th>
+                    <th class="text-center">{{ 'orgsetup.holiday.recurring' | transloco }}</th><th>{{ 'common.notes' | transloco }}</th><th class="text-center">{{ 'common.actions' | transloco }}</th>
+                  </tr></thead>
                   <tbody>
                     @for (d of holidayDates; track d) {
                       <tr>
-                        <td>{{ d.name }}</td>
-                        <td>{{ d.holidayDate | date: 'mediumDate' }}</td>
-                        <td>{{ d.holidayTypeName }}</td>
+                        <td dir="auto">{{ d | locName }}</td>
+                        <td>{{ d.holidayDate | locDate: 'mediumDate' }}</td>
+                        <td dir="auto">{{ d | locName:'holidayTypeName' }}</td>
                         <td class="text-center">@if (d.isRecurring) {
-                          <span class="badge badge-info">Yearly</span>
+                          <span class="badge badge-info">{{ 'orgsetup.holiday.yearly' | transloco }}</span>
                         }</td>
-                        <td>{{ d.description || '-' }}</td>
+                        <td dir="auto">{{ d.description || '-' }}</td>
                         <td class="text-center">
                           @if (isUpdate) {
-                            <button class="btn btn-sm btn-outline-primary mr-1" (click)="editDate(d)"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-outline-primary mr-1" (click)="editDate(d)" [title]="'common.edit' | transloco" [attr.aria-label]="'common.edit' | transloco"><i class="fas fa-edit"></i></button>
                           }
                           @if (isDelete) {
-                            <button class="btn btn-sm btn-outline-danger" (click)="confirmDeleteDate(d)"><i class="fas fa-trash"></i></button>
+                            <button class="btn btn-sm btn-outline-danger" (click)="confirmDeleteDate(d)" [title]="'common.delete' | transloco" [attr.aria-label]="'common.delete' | transloco"><i class="fas fa-trash"></i></button>
                           }
                         </td>
                       </tr>
                     }
                     @if (holidayDates.length === 0) {
-                      <tr><td colspan="6" class="text-center text-muted">No holidays yet. Add the first one.</td></tr>
+                      <tr><td colspan="6" class="text-center text-muted">{{ 'orgsetup.holiday.noHolidays' | transloco }}</td></tr>
                     }
                   </tbody>
                 </table>
@@ -177,7 +204,7 @@
           }
         </div>
       } @else {
-        <div class="alert alert-warning">{{ pageDisplayMessage }}</div>
+        <div class="alert alert-warning">{{ pageDisplayMessage | transloco }}</div>
       }
     </div>
   </section>

@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxSpinnerModule } from 'ngx-spinner';
+import { SB_I18N, provideTranslocoScope } from '@app/core/i18n';
 
 import { RecruitmentRoutingModule } from './recruitment.routes';
 import { RequisitionComponent } from './requisition/requisition.component';
@@ -27,6 +28,8 @@ import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialo
     FormsModule,
     NgxSpinnerModule,
     ConfirmDialogComponent,
+    ...SB_I18N,
   ],
+  providers: [provideTranslocoScope('recruitment')],
 })
 export class RecruitmentModule {}
