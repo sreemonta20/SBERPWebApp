@@ -27,12 +27,14 @@ import { MenuItem } from '@app/core/interface/common';
 import {
   AuthService,
   CommonService,
+  LanguageService,
   LoaderService,
   NotificationService,
   SessionStorageService,
   ValidationFormsService,
 } from '@app/core/services/index';
 import { NgxSpinnerService } from 'ngx-spinner';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -70,7 +72,9 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     private notifyService: NotificationService,
     private validationService: ValidationFormsService,
     private spinnerService: NgxSpinnerService,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private languageService: LanguageService,
+    private transloco: TranslocoService
   ) {
     this.createForm();
   }
@@ -134,13 +138,19 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
               this.commonService.parseMenu(this.profileMenuResponse.userMenus)
             );
 
+            // the profile's language wins over the one picked on the login page (and is copied to
+            // the sberp_lang cookie): login response first, then the profile
+            await this.languageService.applyPreferredLanguage(
+              this.tokenResponse?.PreferredLanguage ?? this.profileMenuResponse.user?.PreferredLanguage
+            );
+
             this.router.navigateByUrl(this.safeReturnUrl());
           } else {
             this.authService.logout();
           }
         } else {
           this.notifyService.showError(
-            response.Message,
+            this.notifyService.apiMessage(response, 'auth.login.failed'),
             MessageConstants.GENERAL_ERROR_TITLE
           );
         }
@@ -150,10 +160,9 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
         // 423 = locked after too many failed attempts (message from the server);
         // 429 = gateway rate limit, which has no response body
         const message =
-          error?.error?.Message ||
-          (error?.status === 429
-            ? 'Too many login attempts. Please wait a minute and try again.'
-            : 'Login failed. Please try again.');
+          error?.status === 429
+            ? this.transloco.translate('auth.login.tooManyAttempts')
+            : this.notifyService.apiMessage(error, 'auth.login.failed');
         this.notifyService.showError(message, MessageConstants.GENERAL_ERROR_TITLE);
       },
     });

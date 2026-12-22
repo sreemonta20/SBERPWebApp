@@ -1,0 +1,10 @@
+/*
+ * Left-to-right theme bundle (English) -> dist/sberp-ltr.css (angular.json, "inject": false).
+ * index.html / LanguageService load exactly one of sberp-ltr.css / sberp-rtl.css.
+ * Keep the list in step with scripts/build-rtl.mjs and theme-rtl.css.
+ */
+@import '../../node_modules/ngx-toastr/toastr.css';
+@import '../../node_modules/datatables.net-bs4/css/dataTables.bootstrap4.min.css';
+@import '../../node_modules/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css';
+@import '../../node_modules/admin-lte/plugins/overlayScrollbars/css/OverlayScrollbars.min.css';
+@import '../assets/css/adminlte.min.css';

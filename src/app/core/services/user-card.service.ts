@@ -12,8 +12,11 @@ import { DEFAULT_AVATAR_URL, PhotoService } from './photo.service';
 export interface UserCard {
   profileId: string;
   fullName: string;
+  /** Arabic full name, when filled in (shown with the locName pipe: card | locName:'fullName'). */
+  fullNameAr?: string;
   /** Profile role name / designation (JobTitle), else the linked employee's designation; empty otherwise. */
   title: string;
+  titleAr?: string;
   memberSince?: Date | string;
   photoUrl: string;
 }
@@ -24,6 +27,7 @@ interface EmployeeBrief {
   employeeCode?: string;
   fullName?: string;
   designationName?: string;
+  designationNameAr?: string;
   departmentName?: string;
   photoId?: string | null;
 }
@@ -77,14 +81,19 @@ export class UserCardService {
     const base: UserCard = {
       profileId: user.Id,
       fullName: user.FullName ?? user.UserName ?? '',
+      fullNameAr: user.FullNameAr?.trim() || '',
       title: user.JobTitle?.trim() || '',
+      titleAr: user.JobTitleAr?.trim() || '',
       memberSince: user.CreatedDate,
       photoUrl: DEFAULT_AVATAR_URL,
     };
     return this.myEmployee(user).pipe(
       switchMap((employee) => {
         this.employeeId = employee?.id ?? null;
-        const card: UserCard = { ...base, title: base.title || employee?.designationName || '' };
+        // the Arabic title follows the English one: profile title, else the employee's designation
+        const card: UserCard = base.title
+          ? base
+          : { ...base, title: employee?.designationName || '', titleAr: employee?.designationNameAr || '' };
         const photo$ = employee?.photoId
           ? this.photoService.photoUrl('employee', employee.id, employee.photoId)
           : this.photoService.photoUrl('user', user.Id);

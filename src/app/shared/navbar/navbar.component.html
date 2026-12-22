@@ -2,9 +2,9 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
   <!-- Brand Logo -->
   <a routerLink="/business/home" class="brand-link bg-lightblue">
-    <img src="assets/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3"
+    <img src="assets/img/AdminLTELogo.png" [alt]="'shell.sidebar.logoAlt' | transloco" class="brand-image img-circle elevation-3"
       style="opacity: .8">
-      <span class="brand-text font-weight-light">SB Web</span>
+      <span class="brand-text font-weight-light">{{ 'shell.sidebar.brand' | transloco }}</span>
     </a>
 
     <!-- Sidebar -->
@@ -12,18 +12,18 @@
       <!-- Sidebar user panel (optional) -->
       <div class="user-panel mt-3 pb-3 mb-3 d-flex">
         <div class="image">
-          <img [src]="card.photoUrl" class="img-circle elevation-2 user-panel-photo" alt="User Image">
+          <img [src]="card.photoUrl" class="img-circle elevation-2 user-panel-photo" [alt]="'shell.header.userImage' | transloco">
         </div>
         <div class="info">
           <a routerLink="/business/security/appuserprofile" [queryParams]="{ profile: card.profileId }" class="d-block"
-          [title]="card.title">{{ card.fullName }}</a>
+          [title]="card | locName:'title'"><bdi>{{ card | locName:'fullName' }}</bdi></a>
         </div>
       </div>
 
       <!-- SidebarSearch Form -->
       <div class="form-inline">
         <div class="input-group" data-widget="sidebar-search">
-          <input class="form-control form-control-sidebar" type="search" placeholder="Search" aria-label="Search">
+          <input class="form-control form-control-sidebar" type="search" [placeholder]="'shell.sidebar.search' | transloco" [attr.aria-label]="'shell.sidebar.search' | transloco">
           <div class="input-group-append">
             <button class="btn btn-sidebar">
               <i class="fas fa-search fa-fw"></i>
@@ -38,11 +38,11 @@
       jQuery Treeview, so the treeview data-widget is intentionally not used here. -->
       <nav class="mt-2">
         @if (menuList?.length) {
-          <ul class="nav nav-pills nav-sidebar flex-column sb-menu" role="menu">
+          <ul class="nav nav-pills nav-sidebar flex-column sb-menu" role="menu" [attr.aria-label]="'shell.sidebar.menu' | transloco">
             @for (item of menuList; track trackById($index, item)) {
               @if (item.IsHeader) {
                 @if (hasVisibleChildren(item)) {
-                  <li class="nav-header">{{ item.Name }}</li>
+                  <li class="nav-header">{{ item | locName:'Name' }}</li>
                 }
                 <ng-container
                   *ngTemplateOutlet="menuItems; context: { $implicit: item.Children, siblings: item.Children, level: 1 }">
@@ -71,7 +71,7 @@
           <a href="#" [ngClass]="linkClass(item)" [class.active]="isActive(item)" [attr.aria-expanded]="isOpen(item)"
             (click)="toggleMenu(item, siblings, $event)">
             <i class="{{ item.Icon }}"></i>
-            <p>{{ item.Name }}
+            <p>{{ item | locName:'Name' }}
               <i class="{{ item.DropdownIcon || 'fas fa-angle-left right' }}"></i>
             </p>
           </a>
@@ -88,7 +88,7 @@
           <a [routerLink]="[item.RouteLink]" [ngClass]="linkClass(item)" [class.active]="isActive(item)"
             (click)="onLinkClick($event)">
             <i class="{{ item.Icon }}"></i>
-            <p>{{ item.Name }}</p>
+            <p>{{ item | locName:'Name' }}</p>
           </a>
         </li>
       }

@@ -51,11 +51,11 @@
 
 /* indent each level below a sub module so the depth is visible */
 .sb-menu .nav-treeview .nav-treeview > .nav-item > .nav-link {
-  padding-left: 1.5rem;
+  padding-inline-start: 1.5rem;
 }
 
 .sb-menu .nav-treeview .nav-treeview .nav-treeview > .nav-item > .nav-link {
-  padding-left: 2.5rem;
+  padding-inline-start: 2.5rem;
 }
 
 /* sidebar user panel: square crop of any uploaded photo */

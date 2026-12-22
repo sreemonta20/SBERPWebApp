@@ -7,7 +7,12 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "build:dev": "ng build --configuration=development"
+    "build:dev": "ng build --configuration=development",
+    "build:rtl": "node scripts/build-rtl.mjs",
+    "prestart": "npm run build:rtl",
+    "prebuild": "npm run build:rtl && npm run check:i18n",
+    "prebuild:dev": "npm run build:rtl",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "private": true,
   "dependencies": {
@@ -22,6 +27,9 @@
     "@angular/router": "^19.2.25",
     "@angular/ssr": "^19.2.27",
     "@auth0/angular-jwt": "^5.2.0",
+    "@fontsource/noto-sans-arabic": "^5.3.1",
+    "@fontsource/source-sans-pro": "^5.3.1",
+    "@jsverse/transloco": "^8.4.1",
     "@popperjs/core": "^2.11.8",
     "admin-lte": "^3.2.0",
     "ngx-spinner": "^17.0.0",
@@ -48,6 +56,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "rtlcss": "^4.5.0",
     "typescript": "~5.8.0"
   }
 }

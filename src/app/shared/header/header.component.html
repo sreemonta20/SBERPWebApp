@@ -12,13 +12,13 @@
   <!-- Left navbar links -->
   <ul class="navbar-nav">
     <li class="nav-item">
-      <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      <a class="nav-link" data-widget="pushmenu" href="#" role="button" [attr.aria-label]="'shell.header.toggleMenu' | transloco"><i class="fas fa-bars"></i></a>
     </li>
     <li class="nav-item d-none d-sm-inline-block">
-      <a routerLink="/business/home" class="nav-link">Home</a>
+      <a routerLink="/business/home" class="nav-link">{{ 'shell.header.home' | transloco }}</a>
     </li>
     <li class="nav-item d-none d-sm-inline-block">
-      <a href="#" class="nav-link">Contact</a>
+      <a href="#" class="nav-link">{{ 'shell.header.contact' | transloco }}</a>
     </li>
   </ul>
 
@@ -26,13 +26,13 @@
   <ul class="navbar-nav ml-auto">
     <!-- Navbar Search -->
     <li class="nav-item">
-      <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+      <a class="nav-link" data-widget="navbar-search" href="#" role="button" [attr.aria-label]="'shell.header.search' | transloco">
         <i class="fas fa-search"></i>
       </a>
       <div class="navbar-search-block">
         <form class="form-inline">
           <div class="input-group input-group-sm">
-            <input class="form-control form-control-navbar" type="search" placeholder="Search" aria-label="Search">
+            <input class="form-control form-control-navbar" type="search" [placeholder]="'shell.header.search' | transloco" [attr.aria-label]="'shell.header.search' | transloco">
             <div class="input-group-append">
               <button class="btn btn-navbar" type="submit">
                 <i class="fas fa-search"></i>
@@ -46,9 +46,16 @@
       </div>
     </li>
 
+    <!-- Language: English | العربية (reloads the signed-in layout in the new direction) -->
+    <li class="nav-item">
+      <div class="nav-link sb-nav-lang">
+        <app-language-switcher [reload]="true"></app-language-switcher>
+      </div>
+    </li>
+
     <!-- Messages Dropdown Menu -->
     <li class="nav-item dropdown">
-      <a class="nav-link" data-toggle="dropdown" href="#">
+      <a class="nav-link" data-toggle="dropdown" href="#" [attr.aria-label]="'shell.header.messages' | transloco">
         <i class="far fa-comments"></i>
         <span class="badge badge-danger navbar-badge">3</span>
       </a>
@@ -63,7 +70,7 @@
                 <span class="float-right text-sm text-danger"><i class="fas fa-star"></i></span>
               </h3>
               <p class="text-sm">Call me whenever you can...</p>
-              <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> 4 Hours Ago</p>
+              <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> {{ 'shell.header.hoursAgoLong' | transloco: { count: 4 } }}</p>
             </div>
           </div>
           <!-- Message End -->
@@ -79,7 +86,7 @@
                 <span class="float-right text-sm text-muted"><i class="fas fa-star"></i></span>
               </h3>
               <p class="text-sm">I got your message bro</p>
-              <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> 4 Hours Ago</p>
+              <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> {{ 'shell.header.hoursAgoLong' | transloco: { count: 4 } }}</p>
             </div>
           </div>
           <!-- Message End -->
@@ -95,47 +102,47 @@
                 <span class="float-right text-sm text-warning"><i class="fas fa-star"></i></span>
               </h3>
               <p class="text-sm">The subject goes here</p>
-              <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> 4 Hours Ago</p>
+              <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i> {{ 'shell.header.hoursAgoLong' | transloco: { count: 4 } }}</p>
             </div>
           </div>
           <!-- Message End -->
         </a>
         <div class="dropdown-divider"></div>
-        <a href="#" class="dropdown-item dropdown-footer">See All Messages</a>
+        <a href="#" class="dropdown-item dropdown-footer">{{ 'shell.header.seeAllMessages' | transloco }}</a>
       </div>
     </li>
     <!-- Notifications Dropdown Menu -->
     <li class="nav-item dropdown">
-      <a class="nav-link" data-toggle="dropdown" href="#">
+      <a class="nav-link" data-toggle="dropdown" href="#" [attr.aria-label]="'shell.header.notifications' | transloco">
         <i class="far fa-bell"></i>
         <span class="badge badge-warning navbar-badge">15</span>
       </a>
       <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-        <span class="dropdown-item dropdown-header">15 Notifications</span>
+        <span class="dropdown-item dropdown-header">{{ 'shell.header.notificationsCount' | transloco: { count: 15 } }}</span>
         <div class="dropdown-divider"></div>
         <a href="#" class="dropdown-item">
-          <i class="fas fa-envelope mr-2"></i> 4 new messages
-          <span class="float-right text-muted text-sm">3 mins</span>
+          <i class="fas fa-envelope mr-2"></i> {{ 'shell.header.newMessages' | transloco: { count: 4 } }}
+          <span class="float-right text-muted text-sm">{{ 'shell.header.minutesAgo' | transloco: { count: 3 } }}</span>
         </a>
         <div class="dropdown-divider"></div>
         <a href="#" class="dropdown-item">
-          <i class="fas fa-users mr-2"></i> 8 friend requests
-          <span class="float-right text-muted text-sm">12 hours</span>
+          <i class="fas fa-users mr-2"></i> {{ 'shell.header.friendRequests' | transloco: { count: 8 } }}
+          <span class="float-right text-muted text-sm">{{ 'shell.header.hoursAgo' | transloco: { count: 12 } }}</span>
         </a>
         <div class="dropdown-divider"></div>
         <a href="#" class="dropdown-item">
-          <i class="fas fa-file mr-2"></i> 3 new reports
-          <span class="float-right text-muted text-sm">2 days</span>
+          <i class="fas fa-file mr-2"></i> {{ 'shell.header.newReports' | transloco: { count: 3 } }}
+          <span class="float-right text-muted text-sm">{{ 'shell.header.daysAgo' | transloco: { count: 2 } }}</span>
         </a>
         <div class="dropdown-divider"></div>
-        <a href="#" class="dropdown-item dropdown-footer">See All Notifications</a>
+        <a href="#" class="dropdown-item dropdown-footer">{{ 'shell.header.seeAllNotifications' | transloco }}</a>
       </div>
     </li>
     <!-- User Account: style can be found in dropdown.less -->
     <li class="nav-item dropdown user user-menu">
       <a class="nav-link" data-toggle="dropdown" href="#">
-        <img [src]="card.photoUrl" class="user-image img-circle mr-2" alt="User Image">
-        <span class="hidden-xs">{{user?.UserName}}</span>
+        <img [src]="card.photoUrl" class="user-image img-circle mr-2" [alt]="'shell.header.userImage' | transloco">
+        <span class="hidden-xs" dir="ltr">{{user?.UserName}}</span>
       </a>
 
       <!-- <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
@@ -152,14 +159,14 @@
 
     <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
       <li class="user-header">
-        <img [src]="card.photoUrl" class="img-circle elevation-2" alt="User Image">
+        <img [src]="card.photoUrl" class="img-circle elevation-2" [alt]="'shell.header.userImage' | transloco">
 
         <p>
-          {{card.fullName}}@if (card.title) {
-          - {{card.title}}
+          <bdi>{{ card | locName:'fullName' }}</bdi>@if (card.title) {
+          - <bdi>{{ card | locName:'title' }}</bdi>
         }
         @if (card.memberSince) {
-          <small>Member since {{ card.memberSince | date: 'MMMM yyyy' }}</small>
+          <small>{{ 'shell.header.memberSince' | transloco: { date: (card.memberSince | locDate: 'MMMM yyyy') } }}</small>
         }
       </p>
     </li>
@@ -167,21 +174,21 @@
     <li class="user-body" hidden>
       <div class="row">
         <div class="col-12 text-center">
-          <a href="#">Sales</a>
+          <a href="#">{{ 'shell.header.sales' | transloco }}</a>
         </div>
       </div>
     </li>
     <li class="user-footer">
       <div class="row">
         <div class="col-6 text-left">
-          <a routerLink="/business/security/appuserprofile" [queryParams]="{ profile: card.profileId }" class="btn btn-default btn-flat">Profile</a>
+          <a routerLink="/business/security/appuserprofile" [queryParams]="{ profile: card.profileId }" class="btn btn-default btn-flat">{{ 'shell.header.profile' | transloco }}</a>
         </div>
         <!-- <div class="col-6 text-right">
         <a href="#" *ngIf="isUserAuthenticated()" (click)="signOut()" class="btn btn-default btn-flat">Sign out</a>
       </div> -->
       <div class="col-6 text-right">
         @if (isLoggedIn) {
-          <a href="#" (click)="signOut()" class="btn btn-default btn-flat">Sign out</a>
+          <a href="#" (click)="signOut(); $event.preventDefault()" class="btn btn-default btn-flat">{{ 'shell.header.signOut' | transloco }}</a>
         }
       </div>
     </div>
@@ -190,12 +197,12 @@
 </div>
 </li>
 <li class="nav-item">
-  <a class="nav-link" data-widget="fullscreen" href="#" role="button">
+  <a class="nav-link" data-widget="fullscreen" href="#" role="button" [attr.aria-label]="'shell.header.fullscreen' | transloco">
     <i class="fas fa-expand-arrows-alt"></i>
   </a>
 </li>
 <li class="nav-item">
-  <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button">
+  <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button" [attr.aria-label]="'shell.header.controlSidebar' | transloco">
     <i class="fas fa-th-large"></i>
   </a>
 </li>

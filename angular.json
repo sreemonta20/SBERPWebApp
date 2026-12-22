@@ -33,6 +33,11 @@
                 "output": "assets/js"
               },
               {
+                "glob": "**/*.json",
+                "input": "src/assets/i18n",
+                "output": "assets/i18n"
+              },
+              {
                 "glob": "Chart.min.js",
                 "input": "node_modules/admin-lte/plugins/chart.js",
                 "output": "assets/plugins/chart.js"
@@ -59,14 +64,20 @@
               }
             ],
             "styles": [
+              "src/styles/i18n.css",
               "src/styles.css",
-              "node_modules/ngx-toastr/toastr.css",
               "node_modules/admin-lte/plugins/fontawesome-free/css/all.min.css",
-              "node_modules/datatables.net-bs4/css/dataTables.bootstrap4.min.css",
-              "node_modules/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css",
-              "node_modules/admin-lte/plugins/overlayScrollbars/css/OverlayScrollbars.min.css",
-              "src/assets/css/adminlte.min.css",
-              "node_modules/ngx-spinner/animations/ball-clip-rotate-pulse.css"
+              "node_modules/ngx-spinner/animations/ball-clip-rotate-pulse.css",
+              {
+                "input": "src/styles/theme-ltr.css",
+                "bundleName": "sberp-ltr",
+                "inject": false
+              },
+              {
+                "input": "src/styles/theme-rtl.css",
+                "bundleName": "sberp-rtl",
+                "inject": false
+              }
             ],
             "scripts": [
               "node_modules/admin-lte/plugins/jquery/jquery.min.js",

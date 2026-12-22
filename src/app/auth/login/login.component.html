@@ -7,14 +7,14 @@
 <div class="login-box">
   <div class="card card-outline card-primary">
     <div class="card-header text-center">
-      <a href="javascript: void(0);" [routerLink]="['/auth/login']" class="h1"><b>SBWeb</b> Login</a>
+      <a href="javascript: void(0);" [routerLink]="['/auth/login']" class="h1"><b>{{ 'auth.brand' | transloco }}</b> {{ 'auth.login.heading' | transloco }}</a>
     </div>
     <div class="card-body">
-      <p class="login-box-msg">Sign in to start your session</p>
+      <p class="login-box-msg">{{ 'auth.login.intro' | transloco }}</p>
 
       <form id="loginForm" [formGroup]="loginForm" novalidate #fb="ngForm" (ngSubmit)="signIn()">
         <div class="input-group mb-3">
-          <input type="text" class="form-control" id="userName" name="userName" placeholder="User Name"
+          <input type="text" class="form-control" id="userName" name="userName" dir="ltr" [placeholder]="'auth.login.userName' | transloco"
             formControlName="userName" class="form-control"
             [ngClass]="{ 'is-invalid': f.userName.errors && f.userName.invalid && (f.userName.dirty || f.userName.touched)  }"
             required autocomplete="off">
@@ -28,17 +28,16 @@
               <div
                 class="invalid-feedback">
                 @if (f.userName.errors.required) {
-                  <div>User Name is required</div>
+                  <div>{{ 'auth.login.userNameRequired' | transloco }}</div>
                 }
                 @if (f.userName.errors.noWhiteSpace) {
-                  <div>White and empty spaces
-                  are not allowed</div>
+                  <div>{{ 'validation.noWhiteSpace' | transloco }}</div>
                 }
               </div>
             }
           </div>
           <div class="input-group mb-3">
-            <input type="password" class="form-control" id="password" name="password" placeholder="Password"
+            <input type="password" class="form-control" id="password" name="password" dir="ltr" [placeholder]="'auth.login.password' | transloco"
               formControlName="password" class="form-control"
               [ngClass]="{ 'is-invalid': f.password.errors && f.password.invalid && (f.password.dirty || f.password.touched) }"
               required autocomplete="off">
@@ -52,25 +51,24 @@
                 <div
                   class="invalid-feedback">
                   @if (f.password.errors.required) {
-                    <div>Password is required</div>
+                    <div>{{ 'auth.login.passwordRequired' | transloco }}</div>
                   }
                   @if (f.password.errors?.noWhiteSpace) {
-                    <div><i>White and empty spaces
-                    are not allowed</i></div>
+                    <div><i>{{ 'validation.noWhiteSpace' | transloco }}</i></div>
                   }
                 </div>
               }
             </div>
             <div class="row">
-              <div class="col-8">
+              <div class="col-7">
                 <div class="icheck-primary">
-                  <input type="checkbox" id="remember" style="margin-right: 2%;" />
-                  <label for="remember"> Remember Me </label>
+                  <input type="checkbox" id="remember" style="margin-inline-end: 2%;" />
+                  <label for="remember"> {{ 'auth.login.rememberMe' | transloco }} </label>
                 </div>
               </div>
-              <div class="col-4">
+              <div class="col-5">
                 <button type="submit" class="btn btn-primary btn-block">
-                  Sign In
+                  {{ 'auth.login.signIn' | transloco }}
                 </button>
               </div>
             </div>
@@ -78,19 +76,21 @@
 
           <div class="social-auth-links text-center mt-2 mb-3">
             <a href="javascript: void(0);" class="btn btn-block btn-primary">
-              <i class="fab fa-facebook mr-2"></i> Sign in using Facebook
+              <i class="fab fa-facebook mr-2"></i> {{ 'auth.login.signInFacebook' | transloco }}
             </a>
             <a href="javascript: void(0);" class="btn btn-block btn-danger">
-              <i class="fab fa-google-plus mr-2"></i> Sign in using Google+
+              <i class="fab fa-google-plus mr-2"></i> {{ 'auth.login.signInGoogle' | transloco }}
             </a>
           </div>
 
           <p class="mb-1">
-            <a href="javascript: void(0);" [routerLink]="['/auth/resetpassword']">I forgot my password</a>
+            <a href="javascript: void(0);" [routerLink]="['/auth/resetpassword']">{{ 'auth.login.forgotPassword' | transloco }}</a>
           </p>
           <p class="mb-0">
-            <a href="javascript: void(0);" [routerLink]="['/auth/register']" class="text-center">Register a new
-            membership</a>
+            <a href="javascript: void(0);" [routerLink]="['/auth/register']" class="text-center">{{ 'auth.login.register' | transloco }}</a>
+          </p>
+          <p class="mt-3 mb-0 text-center">
+            <app-language-switcher></app-language-switcher>
           </p>
         </div>
       </div>

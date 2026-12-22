@@ -64,6 +64,8 @@ export const APIConstants = {
   API_UPLOAD_USER_PROFILE_PHOTO_URL: '/gateway/user/uploadAppUserProfilePhoto',
   API_GET_USER_PROFILE_PHOTO_URL: '/gateway/user/getAppUserProfilePhoto',
   API_REMOVE_USER_PROFILE_PHOTO_URL: '/gateway/user/removeAppUserProfilePhoto',
+  // the signed-in user's own UI language (en | ar); user id comes from the token
+  API_UPDATE_PREFERRED_LANGUAGE_URL: '/gateway/user/updatePreferredLanguage',
 
   API_GET_ALL_APP_USER_ROLE_MENU_INITIAL_DATA_URL: '/gateway/rolemenu/getAppUserRoleMenuInitialData',
   API_GET_ALL_APP_USER_MENU_PAGING_WITH_SEARCH_TERM_URL: '/gateway/rolemenu/getAllAppUserMenuPagingWithSearch',

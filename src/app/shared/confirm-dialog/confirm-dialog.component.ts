@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { TranslocoModule } from '@jsverse/transloco';
 import {
   Component,
   EventEmitter,
@@ -12,16 +13,18 @@ declare var $: any;
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoModule],
   templateUrl: './confirm-dialog.component.html',
   styleUrl: './confirm-dialog.component.css',
 })
 export class ConfirmDialogComponent {
-  @Input() title: string = 'Confirm Action';
-  @Input() message: string = 'Are you sure you want to proceed?';
-  @Input() confirmButtonText: string = 'Confirm';
+  // Empty = the translated default (common.confirmDialog.*). Pass already translated texts, e.g.
+  // [title]="'common.confirmDialog.deleteTitle' | transloco".
+  @Input() title: string = '';
+  @Input() message: string = '';
+  @Input() confirmButtonText: string = '';
   @Input() confirmButtonClass: string = 'btn-danger'; // danger, primary, success, warning...
-  @Input() cancelButtonText: string = 'Cancel';
+  @Input() cancelButtonText: string = '';
 
   @Output() confirmed = new EventEmitter<void>();
   @Output() cancelled = new EventEmitter<void>();

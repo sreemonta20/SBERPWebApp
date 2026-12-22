@@ -1,0 +1,38 @@
+/*
+ * Hand-written fixes for the Arabic (RTL) theme, loaded last in sberp-rtl.css.
+ * The generated rtl/*.rtl.css files already flip margins, paddings, floats, left/right offsets,
+ * border radii, background positions, translate() and text-align (dropdowns, input groups, form
+ * checks, DataTables search/paging/sort icons, toastr position, modal close button, breadcrumbs).
+ * Only what rtlcss cannot infer belongs here. Physical properties are intended: this file is only
+ * ever loaded when <html dir="rtl">.
+ */
+
+/* ---- Sidebar treeview arrow (fas fa-angle-left right, from the menu data) ----
+   rtlcss turns the "open" rotate(-90deg) into rotate(90deg), which points the arrow up. In RTL the
+   closed arrow points right (towards the text, mirrored) and the open arrow points down. */
+.nav-sidebar .nav-link i.right,
+.nav-sidebar .nav-link svg.right {
+  transform: rotate(180deg);
+}
+.nav-sidebar .menu-is-opening > .nav-link i.right,
+.nav-sidebar .menu-is-opening > .nav-link svg.right,
+.nav-sidebar .menu-open > .nav-link i.right,
+.nav-sidebar .menu-open > .nav-link svg.right {
+  transform: rotate(-90deg);
+}
+
+/* ---- The app's fixed sidebar (styles.css, .sb-layout) is anchored on the right ---- */
+.wrapper.sb-layout .main-sidebar {
+  right: 0;
+  left: auto;
+}
+
+/* ---- Pagination "previous / next" chevrons drawn with Font Awesome point the reading way ---- */
+.pagination .page-link .fa-chevron-left,
+.pagination .page-link .fa-chevron-right,
+.pagination .page-link .fa-angle-left,
+.pagination .page-link .fa-angle-right,
+.pagination .page-link .fa-angle-double-left,
+.pagination .page-link .fa-angle-double-right {
+  transform: scaleX(-1);
+}

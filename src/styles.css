@@ -8,8 +8,8 @@
   
     .table td {
       display: block;
-      text-align: right;
-      padding-left: 50%; /* Adjust this based on the length of your data-labels */
+      text-align: end;
+      padding-inline-start: 50%; /* Adjust this based on the length of your data-labels */
       position: relative;
       word-wrap: break-word; /* Ensures words will break if too long */
       white-space: normal; /* Ensures the text wraps to the next line */
@@ -19,12 +19,12 @@
     .table td::before {
       content: attr(data-label);
       position: absolute;
-      left: 0;
+      inset-inline-start: 0;
       width: 50%; /* Adjust based on your layout */
-      padding-left: 10px;
+      padding-inline-start: 10px;
       font-weight: bold;
       white-space: nowrap; 
-      text-align: left;
+      text-align: start;
       /* margin-bottom: 5px; */
     }
   }
@@ -82,7 +82,7 @@
 .list-table td { vertical-align: middle; font-size:.88rem; }
 .action-icons a { cursor:pointer; margin:0 6px; }
 .bc-link { cursor:pointer; }
-.dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-inline-end:6px; vertical-align:middle; }
 .grant-year { width:80px; display:inline-block; }
 
 

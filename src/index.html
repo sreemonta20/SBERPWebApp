@@ -14,14 +14,36 @@
       history.replaceState(null, '', location.hash.substring(1));
     }
   </script>
-  <!-- open the font connections early: the stylesheet and the font files come from two hosts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+  <!-- Fonts (Source Sans Pro, Noto Sans Arabic) are self-hosted: src/styles/i18n.css. -->
+  <!-- Language before the first paint: sberp_lang cookie, then the browser language, then English
+       (same rule as LanguageService). Arabic pages are prerendered in English, so their content
+       stays hidden until the Arabic texts are loaded (LanguageService removes the class; the
+       timeout is a safety net if the app fails to start). -->
+  <style>html.sberp-i18n-pending app-root { visibility: hidden; }</style>
+  <script>
+    (function () {
+      var m = document.cookie.match(/(?:^|;\s*)sberp_lang=([^;]*)/);
+      var v = (m ? decodeURIComponent(m[1]) : (navigator.language || '')).toLowerCase().slice(0, 2);
+      var lang = v === 'ar' ? 'ar' : 'en';
+      var html = document.documentElement;
+      html.setAttribute('lang', lang);
+      html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      if (lang === 'ar') {
+        html.classList.add('sberp-i18n-pending');
+        setTimeout(function () { html.classList.remove('sberp-i18n-pending'); }, 5000);
+      }
+    })();
+  </script>
 </head>
 
 <body class="text-sm" style="height: auto;">
+  <!-- Theme (Bootstrap 4.6 + AdminLTE 3.2 + plugins): exactly one of the left-to-right or the
+       rtlcss-generated right-to-left build. Written here, after the main stylesheet, so the cascade
+       order stays as before; LanguageService swaps it when the language changes. -->
+  <script>
+    document.write('<link id="sberp-theme" rel="stylesheet" href="' +
+      (document.documentElement.getAttribute('dir') === 'rtl' ? 'sberp-rtl.css' : 'sberp-ltr.css') + '">');
+  </script>
   <app-root></app-root>
 </body>
 

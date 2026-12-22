@@ -1,6 +1,8 @@
 export interface MenuItem {
     Id: string;
     Name: string;
+    /** Arabic menu text (optional): shown through the locName pipe when the UI is Arabic. */
+    NameAr?: string;
     IsHeader: boolean;
     IsModule: boolean;
     IsSubModule?: boolean;

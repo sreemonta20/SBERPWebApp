@@ -13,8 +13,10 @@ import { ToastrModule } from 'ngx-toastr';
 import { NgxSpinnerModule } from 'ngx-spinner';
 
 import {
-  AuthReqInterceptor
+  AuthReqInterceptor,
+  LanguageInterceptor
 } from '@app/core/interceptor';
+import { provideSberpI18n } from '@app/core/i18n';
 import { AppRoutingModule } from './app.routes';
 import { AppComponent } from './app.component';
 
@@ -40,11 +42,14 @@ import { AppComponent } from './app.component';
     provideHttpClient(
       withFetch(),
       withInterceptors([
+        LanguageInterceptor,
         AuthReqInterceptor
       ])
     ),
     // the animations package (~60 kB) is loaded on first use (first toast / spinner), not at start-up
     provideAnimationsAsync(),
+    // English / Arabic (Transloco) + the start-up language, direction and theme: see docs/i18n.md
+    provideSberpI18n(),
     // reuse the server-rendered DOM of prerendered pages (login) instead of re-creating it;
     // clicks / typing made before the app is ready are replayed once it is
     provideClientHydration(withEventReplay()),

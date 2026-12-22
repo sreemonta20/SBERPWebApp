@@ -9,3 +9,4 @@ export * from './common.service';
 export * from './api.service';
 export * from './photo.service';
 export * from './user-card.service';
+export * from './language.service';
