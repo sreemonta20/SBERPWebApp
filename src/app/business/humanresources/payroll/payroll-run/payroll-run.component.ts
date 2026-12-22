@@ -79,8 +79,8 @@ export class PayrollRunComponent implements OnInit {
     this.form = this.formBuilder.group({
       payMonth: [m, Validators.required],
       payYear: [y, Validators.required],
-      periodStart: [first.toISOString().slice(0, 10), Validators.required],
-      periodEnd: [last.toISOString().slice(0, 10), Validators.required],
+      periodStart: [this.toYmd(first), Validators.required],
+      periodEnd: [this.toYmd(last), Validators.required],
       workingDays: [last.getDate(), Validators.required],
       createUpdateBy: [this.appUserProfileId],
     });
@@ -107,6 +107,11 @@ export class PayrollRunComponent implements OnInit {
     });
   }
 
+  /** Local yyyy-MM-dd (toISOString() is UTC and gave the previous day in UTC+ time zones). */
+  private toYmd(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   openProcessForm(): void { if (!this.isCreate) return; this.initForm(); this.viewMode = 'form'; }
   cancelForm(): void { this.viewMode = 'list'; }
 
@@ -117,8 +122,8 @@ export class PayrollRunComponent implements OnInit {
     const first = new Date(payYear, payMonth - 1, 1);
     const last = new Date(payYear, payMonth, 0);
     this.form.patchValue({
-      periodStart: first.toISOString().slice(0, 10),
-      periodEnd: last.toISOString().slice(0, 10),
+      periodStart: this.toYmd(first),
+      periodEnd: this.toYmd(last),
       workingDays: last.getDate(),
     });
   }

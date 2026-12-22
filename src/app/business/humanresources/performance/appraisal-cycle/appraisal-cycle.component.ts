@@ -112,7 +112,8 @@ export class AppraisalCycleComponent implements OnInit {
 
   private toDateInput(v: any): string | null {
     if (!v) return null;
-    const d = new Date(v); return isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10); // API date: no UTC shift
+    const d = new Date(v); return isNaN(d.getTime()) ? null : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
   cancelForm(): void { this.viewMode = 'list'; this.isEdit = false; }
