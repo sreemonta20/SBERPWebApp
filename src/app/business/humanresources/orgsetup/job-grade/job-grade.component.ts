@@ -114,7 +114,7 @@ export class JobGradeComponent implements OnInit {
   onPageChange(page: number): void { if (page < 1 || page > this.pageCount) return; this.currentPage = page; this.loadPaging(); }
   onPageSizeChange(): void { this.currentPage = 1; this.loadPaging(); }
 
-  /** The list row being edited (its query has no descriptionAr: see keepUnloadedArabic). */
+  /** The list row being edited (if its list query omits descriptionAr, keepUnloadedArabic keeps the stored value). */
   private editRow: any = null;
 
   openCreate(): void { this.isEdit = false; this.editRow = null; this.initForm(); this.viewMode = 'form'; }

@@ -133,7 +133,7 @@ export class HolidayCalendarComponent implements OnInit {
   onPageSizeChange(): void { this.currentPage = 1; this.loadPaging(); }
 
   openCreate(): void { this.isEdit = false; this.initForm(); this.viewMode = 'form'; }
-  /** The calendar row being edited (its list query has no descriptionAr: see keepUnloadedArabic). */
+  /** The calendar row being edited (if its list query omits descriptionAr, keepUnloadedArabic keeps the stored value). */
   private editRow: any = null;
   openEdit(row: any): void { this.isEdit = true; this.editRow = row; this.initForm(); this.form.patchValue({ ...row, createUpdateBy: this.appUserProfileId }); this.viewMode = 'form'; }
   backToList(): void { this.viewMode = 'list'; this.loadPaging(); }

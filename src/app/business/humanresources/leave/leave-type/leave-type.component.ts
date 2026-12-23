@@ -100,7 +100,7 @@ export class LeaveTypeComponent implements OnInit {
     });
   }
 
-  /** The list row being edited (its query has no descriptionAr: see keepUnloadedArabic). */
+  /** The list row being edited (if its list query omits descriptionAr, keepUnloadedArabic keeps the stored value). */
   private editRow: any = null;
 
   openCreateForm(): void { if (!this.isCreate) return; this.isEdit = false; this.editRow = null; this.initForm(); this.viewMode = 'form'; }
