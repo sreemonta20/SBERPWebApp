@@ -3,6 +3,7 @@ import { LocDatePipe } from './loc-date.pipe';
 import { LocNamePipe } from './loc-name.pipe';
 import { NormalizeDigitsDirective } from './normalize-digits.directive';
 
+export * from './arabic-fields';
 export * from './i18n.providers';
 export * from './loc-date.pipe';
 export * from './loc-name.pipe';

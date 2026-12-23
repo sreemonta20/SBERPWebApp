@@ -28,7 +28,7 @@ import {
   SecurityService,
 } from '@app/core/services';
 import { isCommonErrorShow } from '@environments/environment';
-import { TranslocoService } from '@app/core/i18n';
+import { TranslocoService, arabicFieldValue } from '@app/core/i18n';
 declare var $: any;
 import { Subscription, take } from 'rxjs';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
@@ -197,7 +197,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
   // CREATE UPDATE & DELETE
   // ===============================================================================================================
   createUpdateAppUserRole(appUserRole): void {
-    let roleRequest: RoleSaveUpdateRequest & { RoleNameAr?: string } = new RoleSaveUpdateRequest();
+    let roleRequest: RoleSaveUpdateRequest & { RoleNameAr?: string | null } = new RoleSaveUpdateRequest();
     this.loadingService.setLoading(true);
     if (this.appUserRoleForm.invalid) {
       this.loadingService.setLoading(false);
@@ -208,7 +208,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
       roleRequest.ActionName = 'Save';
       roleRequest.Id = null;
       roleRequest.RoleName = appUserRole['RoleName'];
-      roleRequest.RoleNameAr = appUserRole['RoleNameAr'] || null;
+      roleRequest.RoleNameAr = arabicFieldValue(appUserRole['RoleNameAr'], this.isEdit);
       roleRequest.Description = appUserRole['Description'];
       roleRequest.CreateUpdateBy = appUserRole['CreateUpdateBy'];
       roleRequest.IsActive = appUserRole['IsActive'];
@@ -216,7 +216,7 @@ export class AppUserRoleComponent implements OnInit, AfterViewInit, OnDestroy {
       roleRequest.ActionName = 'Update';
       roleRequest.Id = appUserRole['Id'];
       roleRequest.RoleName = appUserRole['RoleName'];
-      roleRequest.RoleNameAr = appUserRole['RoleNameAr'] || null;
+      roleRequest.RoleNameAr = arabicFieldValue(appUserRole['RoleNameAr'], this.isEdit);
       roleRequest.Description = appUserRole['Description'];
       roleRequest.CreateUpdateBy = appUserRole['CreateUpdateBy'];
       roleRequest.IsActive = appUserRole['IsActive'];

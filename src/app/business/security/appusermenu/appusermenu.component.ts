@@ -38,7 +38,7 @@ import {
   SecurityService,
 } from '@app/core/services';
 import { isCommonErrorShow } from '@environments/environment';
-import { TranslocoService } from '@app/core/i18n';
+import { TranslocoService, arabicFieldValue } from '@app/core/i18n';
 import { LanguageService } from '@app/core/services/language.service';
 declare var $: any;
 import { Subject, Subscription, take } from 'rxjs';
@@ -459,7 +459,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       appUserMenuRequest.ActionName = Common.ACTION_NAME_SAVE;
       appUserMenuRequest.Id = null;
       appUserMenuRequest.Name = appUserMenu['Name'];
-      appUserMenuRequest.NameAr = appUserMenu['NameAr'] || null;
+      appUserMenuRequest.NameAr = arabicFieldValue(appUserMenu['NameAr'], this.isEdit);
       appUserMenuRequest.IsHeader = appUserMenu['IsHeader'];
       appUserMenuRequest.IsModule = appUserMenu['IsModule'];
       appUserMenuRequest.IsSubModule = appUserMenu['IsSubModule'];
@@ -479,7 +479,7 @@ export class AppUserMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       appUserMenuRequest.ActionName = Common.ACTION_NAME_UPDATE;
       appUserMenuRequest.Id = appUserMenu['Id'];
       appUserMenuRequest.Name = appUserMenu['Name'];
-      appUserMenuRequest.NameAr = appUserMenu['NameAr'] || null;
+      appUserMenuRequest.NameAr = arabicFieldValue(appUserMenu['NameAr'], this.isEdit);
       appUserMenuRequest.IsHeader = appUserMenu['IsHeader'];
       appUserMenuRequest.IsModule = appUserMenu['IsModule'];
       appUserMenuRequest.IsSubModule = appUserMenu['IsSubModule'];

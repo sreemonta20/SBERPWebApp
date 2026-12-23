@@ -9,7 +9,7 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
-import { TranslocoService, localizedName } from '@app/core/i18n';
+import { TranslocoService, keepUnloadedArabic, localizedName } from '@app/core/i18n';
 import { LanguageService } from '@app/core/services/language.service';
 
 /** Pay component definitions: earnings/deductions, fixed or % of basic. */
@@ -101,11 +101,15 @@ export class PayComponentComponent implements OnInit {
     });
   }
 
-  openCreateForm(): void { if (!this.isCreate) return; this.isEdit = false; this.initForm(); this.viewMode = 'form'; }
+  /** The list row being edited (its query has no descriptionAr: see keepUnloadedArabic). */
+  private editRow: any = null;
+
+  openCreateForm(): void { if (!this.isCreate) return; this.isEdit = false; this.editRow = null; this.initForm(); this.viewMode = 'form'; }
 
   edit(row: any): void {
     if (!this.isUpdate) return;
     this.isEdit = true;
+    this.editRow = row;
     this.initForm();
     this.form.patchValue({ ...row, nameAr: row.nameAr ?? '', descriptionAr: row.descriptionAr ?? '', createUpdateBy: this.appUserProfileId });
     this.viewMode = 'form';
@@ -120,6 +124,7 @@ export class PayComponentComponent implements OnInit {
       return;
     }
     const request = { actionName: this.isEdit ? 'Update' : 'Save', ...this.form.value, createUpdateBy: this.appUserProfileId };
+    if (this.isEdit) keepUnloadedArabic(request, this.form, this.editRow, ['descriptionAr']);
     this.loadingService.setLoading(true);
     this.payrollService.createUpdatePayComponent(request).subscribe({
       next: (res: any) => {

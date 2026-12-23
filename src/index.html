@@ -23,7 +23,9 @@
   <script>
     (function () {
       var m = document.cookie.match(/(?:^|;\s*)sberp_lang=([^;]*)/);
-      var v = (m ? decodeURIComponent(m[1]) : (navigator.language || '')).toLowerCase().slice(0, 2);
+      // a cookie value that is not en / ar is ignored, as in LanguageService (no decoding: it can throw)
+      var c = m ? m[1].replace(/^\s+/, '').toLowerCase().slice(0, 2) : '';
+      var v = c === 'ar' || c === 'en' ? c : (navigator.language || '').toLowerCase().slice(0, 2);
       var lang = v === 'ar' ? 'ar' : 'en';
       var html = document.documentElement;
       html.setAttribute('lang', lang);

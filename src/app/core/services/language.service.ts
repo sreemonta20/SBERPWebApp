@@ -190,7 +190,15 @@ export class LanguageService {
   private readCookie(): string | null {
     const cookies = this.isBrowser ? this.document.cookie : this.request?.headers.get('cookie') ?? '';
     const match = (cookies || '').match(new RegExp(`(?:^|;\\s*)${LANGUAGE_COOKIE}=([^;]*)`));
-    return match ? decodeURIComponent(match[1]) : null;
+    if (!match) {
+      return null;
+    }
+    try {
+      return decodeURIComponent(match[1]);
+    } catch {
+      // a malformed value (e.g. "%E0%A4%A") must not stop the app initializer (blank page)
+      return null;
+    }
   }
 
   private writeCookie(lang: AppLanguage): void {

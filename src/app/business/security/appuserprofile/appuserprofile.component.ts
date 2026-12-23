@@ -41,7 +41,7 @@ import {
 } from '@app/core/services/photo.service';
 import { MessageConstants, Common } from '@app/core/constants/index';
 import { isCommonErrorShow } from '@environments/environment';
-import { TranslocoService, localizedName } from '@app/core/i18n';
+import { TranslocoService, arabicFieldValue, localizedName } from '@app/core/i18n';
 import { LanguageService } from '@app/core/services/language.service';
 declare var $: any;
 
@@ -398,9 +398,9 @@ export class AppUserProfileComponent
         ? Common.ACTION_NAME_UPDATE
         : Common.ACTION_NAME_SAVE,
       FullName: formValue.FullName,
-      FullNameAr: formValue.FullNameAr?.trim() || null,
+      FullNameAr: arabicFieldValue(formValue.FullNameAr, this.isEdit),
       JobTitle: formValue.JobTitle?.trim() || null,
-      JobTitleAr: formValue.JobTitleAr?.trim() || null,
+      JobTitleAr: arabicFieldValue(formValue.JobTitleAr, this.isEdit),
       PreferredLanguage: formValue.PreferredLanguage || 'en',
       Address: formValue.Address,
       Email: formValue.Email,

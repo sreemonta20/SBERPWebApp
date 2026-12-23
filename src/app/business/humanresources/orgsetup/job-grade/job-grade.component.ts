@@ -9,7 +9,7 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
-import { TranslocoService, localizedName } from '@app/core/i18n';
+import { TranslocoService, keepUnloadedArabic, localizedName } from '@app/core/i18n';
 
 @Component({
   selector: 'app-job-grade',
@@ -114,9 +114,13 @@ export class JobGradeComponent implements OnInit {
   onPageChange(page: number): void { if (page < 1 || page > this.pageCount) return; this.currentPage = page; this.loadPaging(); }
   onPageSizeChange(): void { this.currentPage = 1; this.loadPaging(); }
 
-  openCreate(): void { this.isEdit = false; this.initForm(); this.viewMode = 'form'; }
+  /** The list row being edited (its query has no descriptionAr: see keepUnloadedArabic). */
+  private editRow: any = null;
+
+  openCreate(): void { this.isEdit = false; this.editRow = null; this.initForm(); this.viewMode = 'form'; }
   openEdit(row: any): void {
     this.isEdit = true;
+    this.editRow = row;
     this.initForm();
     this.form.patchValue({ ...row, createUpdateBy: this.appUserProfileId });
     this.viewMode = 'form';
@@ -126,6 +130,7 @@ export class JobGradeComponent implements OnInit {
   save(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const payload = { ...this.form.value, actionName: this.isEdit ? 'Update' : 'Save', createUpdateBy: this.appUserProfileId };
+    if (this.isEdit) keepUnloadedArabic(payload, this.form, this.editRow, ['descriptionAr']);
     this.loadingService.setLoading(true);
     this.service.createUpdate(payload).subscribe({
       next: (res: any) => {

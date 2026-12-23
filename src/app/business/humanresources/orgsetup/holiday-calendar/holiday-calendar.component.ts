@@ -9,7 +9,7 @@ import { isCommonErrorShow } from '@environments/environment';
 import { PagingSearchFilter } from '@app/core/interface/common';
 import { ConfirmDialogComponent } from '@app/shared/confirm-dialog/confirm-dialog.component';
 import { take } from 'rxjs';
-import { TranslocoService, localizedName } from '@app/core/i18n';
+import { TranslocoService, keepUnloadedArabic, localizedName } from '@app/core/i18n';
 
 /**
  * Holiday calendars — list + form, plus a child panel to manage the individual
@@ -133,12 +133,15 @@ export class HolidayCalendarComponent implements OnInit {
   onPageSizeChange(): void { this.currentPage = 1; this.loadPaging(); }
 
   openCreate(): void { this.isEdit = false; this.initForm(); this.viewMode = 'form'; }
-  openEdit(row: any): void { this.isEdit = true; this.initForm(); this.form.patchValue({ ...row, createUpdateBy: this.appUserProfileId }); this.viewMode = 'form'; }
+  /** The calendar row being edited (its list query has no descriptionAr: see keepUnloadedArabic). */
+  private editRow: any = null;
+  openEdit(row: any): void { this.isEdit = true; this.editRow = row; this.initForm(); this.form.patchValue({ ...row, createUpdateBy: this.appUserProfileId }); this.viewMode = 'form'; }
   backToList(): void { this.viewMode = 'list'; this.loadPaging(); }
 
   save(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const payload = { ...this.form.value, actionName: this.isEdit ? 'Update' : 'Save', createUpdateBy: this.appUserProfileId };
+    if (this.isEdit) keepUnloadedArabic(payload, this.form, this.editRow, ['descriptionAr']);
     this.loadingService.setLoading(true);
     this.service.createUpdate(payload).subscribe({
       next: (res: any) => {
