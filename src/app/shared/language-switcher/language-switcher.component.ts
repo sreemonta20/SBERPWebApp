@@ -1,53 +1,39 @@
-import { Component, Input, inject } from '@angular/core';
-import { TranslocoModule } from '@jsverse/transloco';
+import { Component, Input, computed, inject } from '@angular/core';
 import { AppLanguage, LanguageService } from '@app/core/services/language.service';
 
 /**
- * "English | العربية" switch. Each language name is written in its own language and script (never
- * a flag). In the signed-in layout use [reload]="true": AdminLTE / DataTables widgets are set up
+ * Language toggle: one round icon for the language you can switch to ("ع" on an English page,
+ * "EN" on an Arabic page; never a flag). The full language name is the tooltip and the accessible name.
+ * In the signed-in layout use [reload]="true": AdminLTE / DataTables widgets are set up
  * once, so the page reloads in the new direction (plan 8.1). On the auth pages it switches live.
- * The markup is the same in both languages (only classes change), so hydration is not affected.
+ * The markup is the same in both languages (only text and attributes change), so hydration is not affected.
  */
 @Component({
   selector: 'app-language-switcher',
   standalone: true,
-  imports: [TranslocoModule],
   template: `
-    <span class="sb-lang-switch" role="group" [attr.aria-label]="'language.label' | transloco">
-      <i class="fas fa-globe mie-1" aria-hidden="true"></i>
-      <a href="#" class="sb-lang-option" [class]="linkClass" lang="en" dir="ltr"
-        [class.active]="language.lang() === 'en'" [attr.aria-current]="language.lang() === 'en' ? 'true' : null"
-        (click)="choose('en', $event)">English</a>
-      <span class="sb-lang-sep mx-1" aria-hidden="true">|</span>
-      <a href="#" class="sb-lang-option" [class]="linkClass" lang="ar" dir="rtl"
-        [class.active]="language.lang() === 'ar'" [attr.aria-current]="language.lang() === 'ar' ? 'true' : null"
-        (click)="choose('ar', $event)">العربية</a>
-    </span>
+    <button type="button" class="sb-lang-switch" [attr.lang]="target()" [title]="name()" [attr.aria-label]="name()"
+      (click)="toggle()">{{ target() === 'ar' ? 'ع' : 'EN' }}</button>
   `,
-  styles: [
-    `
-      .sb-lang-switch { white-space: nowrap; }
-      .mie-1 { margin-inline-end: 0.25rem; }
-    `,
-  ],
 })
 export class LanguageSwitcherComponent {
   /** Reload the page after switching (signed-in layout). */
   @Input() reload = false;
-  /** Extra classes for the two links, e.g. 'text-white'. */
-  @Input() linkClass = '';
 
   readonly language = inject(LanguageService);
+  /** The language a click switches to. */
+  readonly target = computed<AppLanguage>(() => (this.language.lang() === 'ar' ? 'en' : 'ar'));
+  /** Its name, in its own language. */
+  readonly name = computed(() => (this.target() === 'ar' ? 'العربية' : 'English'));
   private busy = false;
 
-  async choose(lang: AppLanguage, event: Event): Promise<void> {
-    event.preventDefault();
-    if (this.busy || lang === this.language.lang()) {
+  async toggle(): Promise<void> {
+    if (this.busy) {
       return;
     }
     this.busy = true;
     try {
-      await this.language.setLanguage(lang, { reload: this.reload });
+      await this.language.setLanguage(this.target(), { reload: this.reload });
     } finally {
       this.busy = false;
     }

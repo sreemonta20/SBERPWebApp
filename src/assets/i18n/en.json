@@ -197,8 +197,6 @@
       "passwordRequired": "Password is required",
       "rememberMe": "Remember Me",
       "signIn": "Sign In",
-      "signInFacebook": "Sign in using Facebook",
-      "signInGoogle": "Sign in using Google+",
       "forgotPassword": "I forgot my password",
       "register": "Register a new membership",
       "failed": "Login failed. Please try again.",
@@ -214,8 +212,6 @@
       "agreePrefix": "I agree to the",
       "terms": "terms",
       "submit": "Register",
-      "signUpFacebook": "Sign up using Facebook",
-      "signUpGoogle": "Sign up using Google+",
       "haveMembership": "I already have a membership"
     },
     "reset": {

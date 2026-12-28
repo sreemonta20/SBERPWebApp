@@ -108,13 +108,32 @@ html.sberp-i18n-pending app-root {
 }
 
 /* Language switcher (header and auth pages) */
-.sb-lang-switch .sb-lang-option {
+.sb-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: #007bff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
   cursor: pointer;
 }
-.sb-nav-lang .sb-lang-option {
-  color: inherit;
+.sb-lang-switch:lang(ar) {
+  font-size: 1.1rem;
 }
-.sb-lang-switch .sb-lang-option.active {
-  font-weight: 700;
-  text-decoration: underline;
+.sb-lang-switch:hover {
+  background: rgba(0, 123, 255, 0.12);
+}
+/* header: no taller than the other nav icons */
+.sb-nav-lang .sb-lang-switch {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-block: -0.125rem;
+  color: inherit;
 }

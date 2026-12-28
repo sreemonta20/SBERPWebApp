@@ -197,8 +197,6 @@
       "passwordRequired": "كلمة المرور مطلوبة",
       "rememberMe": "تذكرني",
       "signIn": "تسجيل الدخول",
-      "signInFacebook": "تسجيل الدخول عبر فيسبوك",
-      "signInGoogle": "تسجيل الدخول عبر جوجل",
       "forgotPassword": "نسيت كلمة المرور",
       "register": "تسجيل عضوية جديدة",
       "failed": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
@@ -214,8 +212,6 @@
       "agreePrefix": "أوافق على",
       "terms": "الشروط",
       "submit": "تسجيل",
-      "signUpFacebook": "التسجيل عبر فيسبوك",
-      "signUpGoogle": "التسجيل عبر جوجل",
       "haveMembership": "لدي عضوية بالفعل"
     },
     "reset": {

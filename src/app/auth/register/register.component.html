@@ -54,17 +54,6 @@
         </div>
       </form>
 
-      <div class="social-auth-links text-center">
-        <a href="javascript: void(0);" class="btn btn-block btn-primary">
-          <i class="fab fa-facebook mr-2"></i>
-          {{ 'auth.register.signUpFacebook' | transloco }}
-        </a>
-        <a href="javascript: void(0);" class="btn btn-block btn-danger">
-          <i class="fab fa-google-plus mr-2"></i>
-          {{ 'auth.register.signUpGoogle' | transloco }}
-        </a>
-      </div>
-
       <a href="javascript: void(0);" [routerLink]="['/auth/login']" class="text-center">{{ 'auth.register.haveMembership' | transloco }}</a>
       <p class="mt-3 mb-0 text-center">
         <app-language-switcher></app-language-switcher>
